@@ -3,263 +3,610 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>C-PHAST: Compositional Physics for Candidate Futures</title>
-  <meta name="description" content="C-PHAST composes port-Hamiltonian world-model blocks, rolls out candidate futures, and exposes named physical consequences for planners and action cards.">
-  <meta property="og:title" content="C-PHAST: Compositional Physics for Candidate Futures">
-  <meta property="og:description" content="From observables to typed consequences, planner-facing factors, and objective-conditioned action cards.">
+  <title>C-PHAST: Compositional Port-Hamiltonian World Models for Structured Dynamics Transfer</title>
+  <meta name="description" content="World models like DreamerV3 and Robotic World Model (RWM) break when you cut motor power, add 50 kg, swap robots, or rewire a power grid. C-PHAST learns reusable part-level energy laws that transfer and edit without retraining.">
+  <meta property="og:title" content="C-PHAST: Compositional Port-Hamiltonian World Models">
+  <meta property="og:description" content="35.5k-parameter compositional world model matching or beating 39x-190x larger RWM and DreamerV3 on real Spot hardware while passing 4/4 zero-refit causal physics tests.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="images/spot_real_query_context.png">
+  <meta property="og:image" content="images/v2/poster_stress_coast.png">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="katex/katex.min.css">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/auto-render.min.js"></script>
   <script defer src="script.js"></script>
 </head>
 <body>
-  <header class="hero" id="top">
-    <nav class="nav" aria-label="Project navigation">
-      <a class="nav-brand" href="#top">C-PHAST</a>
-      <a href="#interface">Interface</a>
-      <a href="#spot">Real Spot</a>
-      <a href="#evidence">Rollouts</a>
-      <a href="#domains">Domains</a>
-      <a href="#citation">BibTeX</a>
-    </nav>
-
-    <div class="hero-shell">
-      <div class="hero-copy">
-        <p class="eyebrow">Compositional port-Hamiltonian world models</p>
-        <h1>Compare physical futures before choosing an action.</h1>
-        <p class="hero-subtitle">
-          C-PHAST learns reusable physics blocks, recomposes them for a target deployment, and turns candidate rollouts into named physical consequences.
-        </p>
-        <p class="lede">
-          The model does not emit one opaque score. It predicts quantities a planner can reason about: energy use, support/contact margin, sensing value, voltage or current margin, and residual mismatch.
-        </p>
-        <div class="button-row" aria-label="Project resources">
-          <a class="button primary" href="#spot">Real robot result</a>
-          <a class="button" href="explorer/#microgrid">Interactive explorer</a>
-          <a class="button" href="#interface">Action-card interface</a>
-          <a class="button" href="main_cphast.pdf" target="_blank" rel="noopener">Paper</a>
-          <a class="button" href="#citation">Citation</a>
-        </div>
-      </div>
-
-      <figure class="hero-media">
-        <video class="hero-video"
-               src="videos/cphast_candidate_futures_interpreted_h264.mp4"
-               poster="videos/cphast_exact_branch_futures_px2p25_start70_go2_interpreted_preview.png"
-               muted loop playsinline preload="metadata"
-               aria-label="C-PHAST candidate future rollout comparison"></video>
-        <figcaption>
-          Same observed Go2 state, different candidate futures. The interface makes the physical tradeoff visible before a downstream planner chooses.
-        </figcaption>
-      </figure>
-    </div>
-
-    <div class="result-strip hero-results" aria-label="Key project results">
-      <div>
-        <span class="metric">0.880 / 0.860</span>
-        <span class="label">Pearson / Spearman agreement on held-out real Spot windows</span>
-      </div>
-      <div>
-        <span class="metric">ANYmal-D to Go2</span>
-        <span class="label">cross-robot structured dynamics transfer in Isaac Lab</span>
-      </div>
-      <div>
-        <span class="metric">FHN + microgrid</span>
-        <span class="label">repeated-cell and typed node-edge recomposition beyond legged robots</span>
-      </div>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">CP</span>
+        <span>C-PHAST</span>
+        <span class="brand-sub">UT Austin &middot; arXiv 2026</span>
+      </a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#overview">Why It Matters</a>
+        <a href="#spot-lab">3D Spot Stress Tests</a>
+        <a href="#spot-hardware">Real Spot &amp; RWM</a>
+        <a href="#robotics">Cross-Robot</a>
+        <a href="#microgrid-lab">Microgrid Lab</a>
+        <a href="#citation">BibTeX</a>
+        <a class="nav-cta" href="main_cphast.pdf" target="_blank" rel="noopener">Paper PDF ↗</a>
+      </nav>
     </div>
   </header>
 
-  <main>
-    <section class="section interface" id="interface">
-      <div class="section-head center">
-        <p class="eyebrow">What the model exposes</p>
-        <h2>From observables to action cards.</h2>
-        <p>
-          A typed consequence is a named physical quantity with a role: reward, cost, safety envelope, or residual check. Objective cards reuse the same predicted consequences, then change weights or veto rules.
+  <!-- DARK CINEMATIC FLAGSHIP HERO WITH REAL 3D AUTO-PLAYING MODEL ROLLOUTS -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-head">
+        <span class="pill-tag"><span class="pill-dot"></span>arXiv 2026 &middot; Preprint</span>
+        <h1><span class="accent">C-PHAST</span>: Compositional Port-Hamiltonian<br>World Models for Structured Dynamics Transfer</h1>
+        <p class="hero-summary">
+          <strong style="color:var(--mint);">TL;DR:</strong> Neural world models like <strong>DreamerV3</strong> and <strong>Robotic World Model (RWM)</strong> look accurate on replay, yet break when you cut motor power, add 50&nbsp;kg of cargo, swap quadrupeds, or rewire a power grid. <strong>C-PHAST</strong> learns one reusable energy law per part type and wires parts through lossless ports — beating <strong>39&times;&ndash;190&times; larger</strong> models on real Spot work accuracy while passing every causal test they fail.
         </p>
+
+        <div class="pipe-strip" aria-label="C-PHAST mechanism pipeline">
+          <span class="pipe-chip">1. Learn 1 part law</span>
+          <span class="pipe-arrow">&rarr;</span>
+          <span class="pipe-chip">2. Lossless ports (\(\hat{y}^{\top}\hat{u} = 0\))</span>
+          <span class="pipe-arrow">&rarr;</span>
+          <span class="pipe-chip">3. Infer hidden state</span>
+          <span class="pipe-arrow">&rarr;</span>
+          <span class="pipe-chip run">&check; Zero-refit transfer</span>
+        </div>
+
+        <p class="hero-authors">
+          <a href="https://shubham-bhardwaj.com/" target="_blank" rel="noopener">Shubham Bhardwaj</a><sup>1,2</sup>
+          &nbsp;&middot;&nbsp;
+          <a href="https://www.cs.utexas.edu/~bajaj/" target="_blank" rel="noopener">Chandrajit Bajaj</a><sup>1</sup>
+        </p>
+        <p class="hero-affil">
+          <sup>1</sup>Department of Computer Science &amp; Oden Institute, The University of Texas at Austin &nbsp;&middot;&nbsp; <sup>2</sup>Mihawk.ai
+        </p>
+
+        <div class="btn-row">
+          <a class="btn btn-mint" href="main_cphast.pdf" target="_blank" rel="noopener">Read Paper (PDF)</a>
+          <a class="btn btn-ghost" href="#spot-lab">Watch All 4 3D Stress Tests &darr;</a>
+          <a class="btn btn-ghost" href="#microgrid-lab">Interactive Microgrid Lab &darr;</a>
+          <a class="btn btn-ghost" href="explorer/#microgrid" target="_blank" rel="noopener">Operator Explorer ↗</a>
+          <a class="btn btn-ghost" href="#citation">Cite (BibTeX)</a>
+        </div>
       </div>
-      <figure class="media-card paper-figure pipeline-figure">
-        <img src="images/signals_to_action_cards_web.png"
-             alt="Pipeline from raw observables to typed consequences, planner factors, and action cards.">
-        <figcaption>
-          The same candidate forecast can support efficient, safe, mapping, balanced, or inspection objectives without retraining the dynamics model.
+
+      <!-- FEATURED NATIVE-RESOLUTION 3D MODEL ROLLOUT ABOVE THE FOLD (0 CLICKS) -->
+      <figure class="hero-feature-video" data-video-modal>
+        <div class="feature-media">
+          <video class="auto-video" src="videos/spot_stress_coast.mp4" poster="images/v2/poster_stress_coast.png" muted loop playsinline preload="auto"></video>
+          <span class="video-expand-hint">Click to expand</span>
+        </div>
+        <figcaption class="feature-cap">
+          <div>
+            <span class="reel-tag">REAL FROZEN MODEL ROLLOUTS &middot; 35.5k C-PHAST vs. 1.38M RWM (39&times; LARGER)</span>
+            <strong>What happens if you switch ALL motors off mid-stride?</strong>
+          </div>
+          <p>
+            Every frame above is rolled out directly from the trained Spot checkpoints with zero motor torque (\(u = 0\)). <strong>C-PHAST (35.5k)</strong> dissipates energy smoothly to rest (0.06&nbsp;rad/s), while an <strong>MLP (88.6k)</strong> drifts and <strong>Robotic World Model / RWM (1.38M)</strong> keeps phantom-kicking at 5.37&nbsp;rad/s — speeding up without power on 15% of runs.
+          </p>
         </figcaption>
       </figure>
-      <div class="interface-grid">
-        <article>
-          <span class="step">1</span>
-          <h3>Observe</h3>
-          <p>Recent robot, circuit, or grid measurements refresh the deployed state.</p>
-        </article>
-        <article>
-          <span class="step">2</span>
-          <h3>Roll out</h3>
-          <p>Candidate futures are simulated with the target blocks, graph, ports, and sensing interface.</p>
-        </article>
-        <article>
-          <span class="step">3</span>
-          <h3>Name the consequences</h3>
-          <p>Rollouts become physical readouts such as work, support margin, map value, voltage margin, or residual mismatch.</p>
-        </article>
-        <article>
-          <span class="step">4</span>
-          <h3>Choose by objective</h3>
-          <p>Downstream objectives turn the same consequence vector into action cards, rankings, or vetoes.</p>
-        </article>
+
+      <!-- TWO WIDE 16:9 AUTO-PLAYING HIGHLIGHTS -->
+      <div class="hero-subreel" aria-label="Real Spot battery pricing and cross-robot transfer highlights">
+        <figure class="reel-card" data-video-modal>
+          <div class="reel-media">
+            <video class="auto-video" src="videos/spot_lab_simulator.mp4" poster="images/v2/spot_lab_simulator_poster.png" muted loop playsinline preload="metadata"></video>
+            <span class="video-expand-hint">Click to expand</span>
+          </div>
+          <figcaption>
+            <span class="reel-tag">REAL SPOT HARDWARE &middot; 82 HELD-OUT WALKS</span>
+            <strong>Price Real Spot Battery Cost (190&times; Smaller than DreamerV3)</strong>
+            One shared leg law achieves <strong>90.5%</strong> near-best battery choices and <strong>64.5&nbsp;J</strong> work error — cutting error 39% vs. RWM (105.8&nbsp;J) and 5.6&times; vs. DreamerV3 RSSM (361.9&nbsp;J).
+          </figcaption>
+        </figure>
+
+        <figure class="reel-card" data-video-modal>
+          <div class="reel-media">
+            <video class="auto-video" src="videos/anymal_to_go2_source_target_comparison_slow8.mp4" muted loop playsinline preload="metadata"></video>
+            <span class="video-expand-hint">Click to expand</span>
+          </div>
+          <figcaption>
+            <span class="reel-tag">ZERO-SHOT ROBOT TRANSFER &middot; 0.125&times; SLOW-MO</span>
+            <strong>Train on ANYmal-D &rarr; Deploy on Unitree Go2 Without Retraining</strong>
+            Lowest unseen-robot error (<strong>0.073&nbsp;rad<sup>2</sup></strong>) across all horizons, beating Fixed-dim GRUs (0.112) that fit ANYmal-D 9&times; tighter yet blow up 21&times; on Go2.
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="kpi-strip" aria-label="Headline quantitative results">
+        <div class="kpi-card">
+          <span class="kpi-val">39&times;&ndash;190&times;</span>
+          <span class="kpi-label">Smaller than <strong>RWM</strong> (1.38M, &minus;39% work error) and <strong>DreamerV3 RSSM</strong> (6.73M, 5.6&times; lower work error) on real Spot</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-val">4 / 4 vs. 0 / 4</span>
+          <span class="kpi-label">Zero-refit Spot physics stress tests passed by C-PHAST — while <strong>RWM</strong> and <strong>MLP</strong> fail all four</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-val">65&ndash;301&times;</span>
+          <span class="kpi-label">Lower unseen 5-unit microgrid error vs. Compositional pHNN (160/160 finite, 60/60 attachments screened)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-val">0.073 rad<sup>2</sup></span>
+          <span class="kpi-label">Best zero-shot ANYmal-D &rarr; Go2 transfer (vs. 0.112 Fixed-GRU) plus +5.25 executed push recovery steps</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <!-- VERBATIM PAPER ABSTRACT -->
+    <section class="sec sec-abstract" id="abstract">
+      <div class="wrap">
+        <div class="abstract-card">
+          <p class="eyebrow">Paper Abstract</p>
+          <p class="abstract-text">
+            Predicting how a physical system behaves after a structural change, such as wiring a new generator into a power grid or reusing a leg model on another robot, is hard because the proposed configuration has no training data and testing it directly risks failure. We introduce C-PHAST, a compositional port-Hamiltonian world model that separates how components store and dissipate energy from how they interact. Repeated components share one learned local law, while power-preserving interconnections assemble them into new configurations without retraining and infer hidden starting states from partial measurement histories. For linear networks, we prove when lossless wiring creates <em>emergent properties</em>, routing disturbances to remote damping or exposing hidden states to existing sensors, and derive error margins certifying when candidate comparisons remain reliable. Across microgrid reconfiguration, partial-sensing forecasting, and zero-shot quadruped transfer, C-PHAST outperforms compositional and black-box baselines. On real Boston Dynamics Spot recordings, a compact composed model matches far larger unconstrained world models on battery-cost movement selection. Probing those exact trained models without refitting exposes what trajectory replay conceals. Unconstrained baselines fit gait correlations and break under direct torque, coasting, or payload changes, whereas C-PHAST learns causal mechanics that stay passive, equivariant, and physically editable without retraining.
+          </p>
+        </div>
       </div>
     </section>
 
-    <section class="section split spot-section" id="spot">
-      <div class="section-copy">
-        <p class="eyebrow">Real robot evidence</p>
-        <h2>Spot-with-arm logs test the telemetry-to-card path.</h2>
-        <p>
-          Six teleoperated Spot-with-arm episodes are replayed offline. C-PHAST reads recent telemetry and synchronized perception summaries, predicts named future consequences for a possible next behavior, and writes objective-conditioned action cards beside the logged run.
-        </p>
-        <p>
-          This is shadow mode: no autonomous commands are sent to Spot. The result validates the real sensing and decision interface, while the Isaac experiments below validate branchable same-state alternatives in simulation.
-        </p>
-        <div class="result-strip compact">
-          <div>
-            <span class="metric">1,070</span>
-            <span class="label">five-second behavior windows</span>
+    <!-- 1. WHY STANDARD WORLD MODELS BREAK (CRISP WHITE CONTRAST) -->
+    <section class="sec" id="overview">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">01 &middot; Why Standard World Models Break</p>
+          <h2>A model that memorizes one machine fails the moment you change it.</h2>
+          <p>
+            Whether you train an MLP, a GRU, <strong>DreamerV3</strong>, or <strong>Robotic World Model (RWM)</strong>, standard world models pack an entire robot or power grid into one fixed neural network. They look great on recorded replay because replay never asks a physical <em>what-if</em>: What if motor power cuts out? What if you bolt 50&nbsp;kg onto the torso? What if you wire a fifth generator into a microgrid? <strong>C-PHAST</strong> solves this by separating each part's local energy law from how parts are wired together.
+          </p>
+        </div>
+
+        <div class="mech-grid">
+          <article class="mech-card">
+            <span class="mech-num">1</span>
+            <h3>Learn one energy law per part type</h3>
+            <p>All four quadruped legs — or every generator in a grid — share one learned energy function \(H_i(x_i)\) and positive-semidefinite dissipation \(R_i(x_i) \succeq 0\), so energy can never be created out of thin air.</p>
+          </article>
+          <article class="mech-card">
+            <span class="mech-num">2</span>
+            <h3>Wire parts through lossless power ports</h3>
+            <p>Skew-symmetric coupling (\(\hat{u} = -\hat{C}\hat{y},\; \hat{C}^{\top} = -\hat{C}\)) guarantees interconnection power cancels identically across every junction (\(\hat{y}^{\top}\hat{u} = 0\)). Adding a generator or swapping a body topology requires <strong>zero retraining</strong>.</p>
+          </article>
+          <article class="mech-card">
+            <span class="mech-num">3</span>
+            <h3>Infer hidden states through physics</h3>
+            <p>When line currents or internal states are unmeasured, C-PHAST fits the hidden starting state directly through the frozen component laws before simulating candidate futures.</p>
+          </article>
+        </div>
+
+        <div class="power-banner">
+          <div class="power-side">
+            <strong>Voltage &times; Current</strong>
+            <span>Electrical power port (DC microgrid)</span>
           </div>
-          <div>
-            <span class="metric">173</span>
-            <span class="label">held-out windows</span>
+          <div class="power-sym">=</div>
+          <div class="power-eq">
+            \[\dot{x}_i = \bigl(J_i - R_i\bigr)\nabla H_i(x_i) + B_i u_i \quad\Big|\quad \hat{y}^{\top}\hat{u} = 0\]
           </div>
-          <div>
-            <span class="metric">5 cards</span>
-            <span class="label">efficient, safe, mapping, balanced, inspection</span>
+          <div class="power-sym">=</div>
+          <div class="power-side">
+            <strong>Torque &times; Angular Velocity</strong>
+            <span>Mechanical power port (Quadruped leg)</span>
+          </div>
+        </div>
+
+        <div class="theory-strip">
+          <div class="theory-card">
+            <h4>Why lossless wiring unlocks network-level guarantees (Theorems 3.2 &amp; 3.4)</h4>
+            <p>We prove exact Gramian conditions showing how a lossless cable or joint routes disturbance energy to a remote damper and exposes hidden states to a distant sensor — explaining why composing local laws preserves global stability.</p>
+          </div>
+          <div class="theory-card">
+            <h4>Certifying which option wins under shared uncertainty (Section 3.8)</h4>
+            <p>Because competing actions or wiring layouts branch from the same uncertain starting state, bounding their score difference jointly keeps shared uncertainty intact — certifying <strong>74/81</strong> cross-graph rankings vs. <strong>62/81</strong> for separate bounds.</p>
           </div>
         </div>
       </div>
-      <figure class="media-card paper-figure spot-figure">
-        <img src="images/spot_real_query_context.png"
-             alt="Real Spot-with-arm shadow-mode query from logged context to candidate behavior and action-card selection.">
-        <figcaption>
-          Real Spot query: logged context, candidate behavior descriptors, and objective-specific selected futures.
-        </figcaption>
-      </figure>
     </section>
 
-    <section class="section demo-band" id="evidence">
-      <div class="section-head center">
-        <p class="eyebrow">Branchable rollout evidence</p>
-        <h2>Simulation asks the counterfactual question.</h2>
-        <p>
-          Real logs show whether the interface works on hardware data. Simulator rollouts let us hold the state fixed and ask what would happen under alternative candidate futures.
-        </p>
-      </div>
+    <!-- 2. FOUR REAL 3D MUJOCO ROLLOUT STRESS TESTS (DARK CINEMA CLIMAX) -->
+    <section class="sec sec-dark" id="spot-lab">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">02 &middot; Real 3D Model Rollouts — Four Zero-Refit Causal Stress Tests</p>
+          <h2>Replay looks fine. Four physical stress tests expose broken world models.</h2>
+          <p>
+            No synthetic cartoons or hand-drawn animations: every 3D video below is rendered directly from the <strong>frozen trained Spot checkpoints</strong> — pitting <strong>C-PHAST (35.5k)</strong> side-by-side against <strong>MLP (88.6k)</strong> and <strong>Robotic World Model / RWM (1.38M, 39&times; larger)</strong> on the exact same inputs, with zero retraining. All four clips auto-play on scroll; click any clip to inspect full-screen.
+          </p>
+        </div>
 
-      <div class="media-grid four">
-        <figure class="media-card dark">
-          <video class="preview-video" muted loop playsinline preload="metadata"
-                 poster="videos/cphast_exact_branch_futures_px2p25_start70_go2_interpreted_preview.png"
-                 src="videos/cphast_candidate_futures_interpreted_h264.mp4"></video>
-          <figcaption>
-            <strong>Candidate futures.</strong>
-            Same state, different commanded futures, different physical consequences.
-          </figcaption>
-        </figure>
-        <figure class="media-card dark">
-          <video class="preview-video" muted loop playsinline preload="metadata" src="videos/go2_lateral_push_envelope_3tile.mp4"></video>
-          <figcaption>
-            <strong>Push boundary.</strong>
-            The same policy recovers, struggles, or fails as perturbation grows.
-          </figcaption>
-        </figure>
-        <figure class="media-card dark">
-          <video class="preview-video" muted loop playsinline preload="metadata" src="videos/anymal_to_go2_source_target_comparison_slow8.mp4"></video>
-          <figcaption>
-            <strong>Embodiment transfer.</strong>
-            Train on ANYmal-D, deploy on Unitree Go2 without retraining.
-          </figcaption>
-        </figure>
-        <figure class="media-card dark">
-          <video class="preview-video" muted loop playsinline preload="metadata" src="videos/go2_zero_shot_model_failure_comparison_slow8.mp4"></video>
-          <figcaption>
-            <strong>Baseline contrast.</strong>
-            Unstructured target rollouts drift where the typed pH composition stays physically anchored.
-          </figcaption>
-        </figure>
+        <div class="cinema-stack">
+          <!-- TEST 1: MOTORS-OFF COASTING -->
+          <article class="cinema-card">
+            <div class="cinema-head">
+              <div>
+                <span class="quad-k">Test 1 &middot; Strict Passivity (\(u = 0\))</span>
+                <h3>Cut all motor power mid-stride</h3>
+              </div>
+              <span class="cinema-verdict">&check; C-PHAST stops (0.067 rad/s) &nbsp;&middot;&nbsp; &cross; RWM kicks at 4.54 rad/s (67&times;)</span>
+            </div>
+            <div class="cinema-video-box" data-video-modal>
+              <video class="auto-video" src="videos/spot_stress_coast.mp4" poster="images/v2/poster_stress_coast.png" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <div class="cinema-foot">
+              <div class="cinema-story">
+                <strong>Why this matters:</strong> If a robot loses motor power mid-walk (\(u = 0\)), friction must slow the legs to rest. Because C-PHAST enforces \(R_i \succeq 0\) and lossless ports, total mechanical energy never rises (\(\Delta H \le 0\) on 100% of starts). Without those laws, MLP keeps coasting (1.36&nbsp;rad/s) and 39&times; larger <strong>RWM</strong> invents phantom energy — kicking at 4.54&nbsp;rad/s and actually <em>accelerating</em> on 15% of zero-input starts.
+              </div>
+              <div class="mini-bars" id="bars-coast"></div>
+            </div>
+          </article>
+
+          <!-- TEST 2: CAUSAL TORQUE PULSE -->
+          <article class="cinema-card">
+            <div class="cinema-head">
+              <div>
+                <span class="quad-k">Test 2 &middot; Causal Actuation (Counterfactual Torque Pulse)</span>
+                <h3>Fire a torque pulse into one lifted knee</h3>
+              </div>
+              <span class="cinema-verdict">&check; C-PHAST obeys \(M(q)^{-1}\tau\) (+0.158 vs 0.151) &nbsp;&middot;&nbsp; &cross; RWM &amp; MLP frozen (1,490&times;&ndash;5,060&times; too weak)</span>
+            </div>
+            <div class="cinema-video-box" data-video-modal>
+              <video class="auto-video" src="videos/spot_stress_torque.mp4" poster="images/v2/poster_stress_torque.png" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <div class="cinema-foot">
+              <div class="cinema-story">
+                <strong>Why this matters:</strong> A world model used for control must know that pushing harder on a motor moves that joint faster. We isolate the counterfactual response \(q(+25\,\mathrm{N\!\cdot\!m}) - q(0)\) on a lifted rear-left knee. <strong>C-PHAST</strong> swings cleanly away from the unpulsed ghost (slope +0.158&nbsp;rad/s per N&middot;m vs. physical Spot +0.151). Both <strong>MLP</strong> and <strong>RWM</strong> freeze like concrete statues — 1,490&times;&ndash;5,060&times; too weak, and MLP even flips sign on seed 1.
+              </div>
+              <div class="mini-bars" id="bars-torque"></div>
+            </div>
+          </article>
+
+          <!-- TEST 3: ZERO-REFIT +50 KG PAYLOAD -->
+          <article class="cinema-card">
+            <div class="cinema-head">
+              <div>
+                <span class="quad-k">Test 3 &middot; Zero-Refit Physical Editability</span>
+                <h3>Bolt +50 kg onto Spot's back without retraining</h3>
+              </div>
+              <span class="cinema-verdict">&check; C-PHAST slows 0.20&times; (&minus;80%) &nbsp;&middot;&nbsp; &cross; RWM &amp; MLP blind (1.00&times;)</span>
+            </div>
+            <div class="cinema-video-box" data-video-modal>
+              <video class="auto-video" src="videos/spot_stress_payload.mp4" poster="images/v2/poster_stress_payload.png" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <div class="cinema-foot">
+              <div class="cinema-story">
+                <strong>Why this matters:</strong> Real robots carry changing payloads, sensors, and tools. In C-PHAST, torso mass lives explicitly inside the body inertia matrix \(M_b\): editing \(m_b \to m_b + 50\,\mathrm{kg}\) with <strong>zero retraining</strong> immediately cuts Spot's 200&nbsp;N push displacement to 0.20&times; (&minus;80%), stopping far short of the unloaded +0&nbsp;kg mark. Black-box <strong>MLP</strong> and <strong>RWM</strong> have no physical mass knob and slide 100% as if the 50&nbsp;kg cargo weren't there.
+              </div>
+              <div class="mini-bars" id="bars-payload"></div>
+            </div>
+          </article>
+
+          <!-- TEST 4: LEFT-RIGHT MIRROR SYMMETRY -->
+          <article class="cinema-card">
+            <div class="cinema-head">
+              <div>
+                <span class="quad-k">Test 4 &middot; Equivariant Left &harr; Right Symmetry</span>
+                <h3>Mirror a real walk left-to-right (original vs. back-mirrored overlay)</h3>
+              </div>
+              <span class="cinema-verdict">&check; C-PHAST: 23.8 mrad (+1.2% work) &nbsp;&middot;&nbsp; &cross; MLP +37.6% work &middot; RWM 64.7 mrad</span>
+            </div>
+            <div class="cinema-video-box" data-video-modal>
+              <video class="auto-video" src="videos/spot_stress_mirror.mp4" poster="images/v2/poster_stress_mirror.png" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <div class="cinema-foot">
+              <div class="cinema-story">
+                <strong>Why this matters:</strong> A symmetric quadruped walking left should mirror its own walk to the right with identical energy cost. Here we overlay the original rollout against the mirrored-then-unmirrored rollout (red highlights where the legs split apart). Because C-PHAST shares one leg law and an equivariant contact port across all four legs, the poses overlap tightly (+1.2% work), whereas <strong>MLP</strong> shifts predicted work by <strong>+37.6%</strong> and <strong>RWM</strong> splits 2.7&times; wider (64.7&nbsp;mrad).
+              </div>
+              <div class="mini-bars" id="bars-mirror"></div>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section class="section domains" id="domains">
-      <div class="section-head center">
-        <p class="eyebrow">Same contract, different physics</p>
-        <h2>Transfer is expressed in each domain's own language.</h2>
-        <p>
-          C-PHAST is not a single robot trick. The same contract appears as repeated joint or leg blocks, repeated excitable cells, and typed converter-line blocks in a power network.
-        </p>
-      </div>
+    <!-- 3. REAL SPOT HARDWARE GROUNDING & 5-MODEL BENCHMARK (CRISP WHITE) -->
+    <section class="sec" id="spot-hardware">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">03 &middot; Real Hardware Grounding &amp; Five-Model Benchmark</p>
+          <h2>Trained on real Spot onboard recordings — head-to-head against RWM &amp; DreamerV3.</h2>
+          <p>
+            All five models in Table 9 train strictly on real Boston Dynamics Spot hardware recordings using identical 22-D physical inputs (body wrenches, 12-D motor torques, 4-D stance flags), frozen leave-one-bag-out electrical calibrations, and 4,152 real battery-selection menus across 82 held-out 20-second walks.
+          </p>
+        </div>
 
-      <div class="domain-grid">
-        <article class="domain-card">
-          <figure>
-            <img src="images/isaaclab_source_target_transfer_hero.png" alt="ANYmal-D to Go2 transfer snapshot.">
+        <div class="trust-banner">
+          <strong>REAL HARDWARE PROVENANCE: 5 SPOT RECORDINGS &middot; 82 HELD-OUT 20 s WALKS &middot; 4,152 MENUS</strong>
+          <span>Zero simulator-trained weights enter the Spot benchmark or the four causal stress tests above.</span>
+        </div>
+
+        <div class="two-col" style="margin-top:0;">
+          <figure class="figure-card" style="margin-top:0;">
+            <img src="images/v2/opening_spot_context.png" class="zoomable" alt="Real Spot onboard camera views at 3s, 7s, and 11s linked to the registered lab scan and auxiliary simulation twin.">
+            <figcaption>
+              <strong>Real hardware grounding (Figure 10):</strong> Spot's actual onboard camera frames (top) aligned with its recorded trajectory on the registered 3D lab scan (middle) and auxiliary simulation view (bottom).
+            </figcaption>
           </figure>
-          <h3>Legged robots</h3>
-          <p>Reusable mechanical blocks are recomposed for a target embodiment and support/contact pattern.</p>
-        </article>
-        <article class="domain-card">
-          <figure>
-            <img src="images/cphast_rollout_contract.png" alt="C-PHAST deployment contract figure.">
+          <figure class="figure-card" style="margin-top:0;">
+            <img src="images/v2/opening_spot.png" class="zoomable" alt="Four instances of one shared leg law pricing held-out Spot inspection routes.">
+            <figcaption>
+              <strong>Shared-leg battery pricing (Figure 2):</strong> One shared leg law instantiated across all four legs agrees with Spot's onboard battery meter that Movement B draws <strong>1.25&nbsp;kJ less (&minus;14%)</strong>.
+            </figcaption>
           </figure>
-          <h3>Repeated excitable cells</h3>
-          <p>FitzHugh-Nagumo chains test whether repeated cell blocks transfer under changes in cell count and diffusive graph.</p>
-        </article>
-        <article class="domain-card">
-          <figure>
-            <img src="images/microgrid_redeployment_current.png" alt="Microgrid redeployment visual with candidate network futures.">
+        </div>
+
+        <div class="table-card">
+          <div class="table-card-head">
+            <h3>Matched Five-Model Benchmark on Real Spot (Identical 22-D Physical Inputs, 2-Seed Means)</h3>
+            <span>35.5k C-PHAST vs. 1.38M RWM &amp; 6.73M DreamerV3 RSSM</span>
+          </div>
+          <table class="bench">
+            <thead>
+              <tr>
+                <th>Dynamics Model</th>
+                <th class="num">Params</th>
+                <th class="num">Power err. (W) &darr;</th>
+                <th class="num">20 s work err. (J) &darr;</th>
+                <th class="num">Within 1% of best (%) &uarr;</th>
+                <th class="num">Extra energy (%) &darr;</th>
+                <th>Causal physics (no refit)</th>
+              </tr>
+            </thead>
+            <tbody id="spot-bench-body"></tbody>
+          </table>
+        </div>
+
+        <div class="two-col">
+          <figure class="figure-card" style="margin-top:0;">
+            <img src="images/v2/spot_perturbation_evidence.png" class="zoomable" alt="Paper Figure 13: Four physical stress tests on the trained Spot models.">
+            <figcaption><strong>Figure 13 (Paper):</strong> Exact 2-seed curves and range bars across all four physical stress tests on the trained Spot models.</figcaption>
           </figure>
-          <h3>DC microgrids</h3>
-          <p>DGU node blocks and line edge blocks are recomposed under topology and sensing changes.</p>
-        </article>
+          <figure class="figure-card" style="margin-top:0;">
+            <img src="images/v2/spot_decision_evidence.png" class="zoomable" alt="Paper Figure 12: Predicted leg work cuts power error and excess battery energy.">
+            <figcaption><strong>Figure 12 (Paper):</strong> Predicted leg mechanical work cuts battery power error to <strong>10.96&nbsp;W</strong> (vs. 18.77&nbsp;W path/arm regression) and halves excess energy.</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
 
-    <section class="section split method-figure" id="method">
-      <figure class="media-card paper-figure">
-        <img src="images/cphast_rollout_contract.png"
-             alt="C-PHAST rollout contract from deployment specification to typed readouts and planner logic.">
-        <figcaption>
-          The learned block library stays fixed; the deployment specification declares the target blocks, interconnection, observation interface, and readout roles.
-        </figcaption>
-      </figure>
-      <div class="section-copy">
-        <p class="eyebrow">Model contract</p>
-        <h2>Reusable blocks, deployment-specific wiring.</h2>
-        <p>
-          The method separates local physics from the way a target system is assembled. This is why the paper can compare subsystem-count changes, cross-robot transfer, repeated excitable circuits, and microgrid topology or sensing changes under one interface.
-        </p>
-        <ul class="fact-list">
-          <li><strong>Local blocks</strong> store and dissipate energy.</li>
-          <li><strong>Ports</strong> describe how power enters, leaves, or moves between blocks.</li>
-          <li><strong>Interconnections</strong> wire the deployed system without changing the learned local library.</li>
-          <li><strong>Typed readouts</strong> expose what a planner or operator needs to compare futures.</li>
-        </ul>
+    <!-- 4. ZERO-SHOT CROSS-ROBOT TRANSFER (DARK GALLERY) -->
+    <section class="sec sec-dark" id="robotics">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">04 &middot; Zero-Shot Embodiment Transfer &amp; Executed Push Recovery (0 Clicks)</p>
+          <h2>Train on ANYmal-D. Deploy on Unitree Go2 with zero retraining.</h2>
+          <p>
+            Can a leg law learned on one quadruped transfer cold to a completely different robot with different mass, geometry, and actuators? A Fixed-dim GRU fits ANYmal-D <strong>9&times; tighter</strong> than C-PHAST (0.005 vs. 0.045&nbsp;rad<sup>2</sup>), yet blows up <strong>21&times;</strong> on Unitree Go2. <strong>C-PHAST</strong> wins zero-shot Go2 transfer at every horizon (<strong>0.073</strong> vs. 0.112 Fixed-dim GRU, 0.145 Monolithic PHAST, 0.178 Shared-GRU) and extends executed push survival by <strong>+5.25 steps</strong>.
+          </p>
+        </div>
+
+        <div class="video-grid">
+          <figure class="video-card" data-video-modal>
+            <div class="video-wrap">
+              <video class="auto-video" src="videos/anymal_to_go2_source_target_comparison_slow8.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <span class="video-badge">ANYmal-D &rarr; Go2 &middot; 0.125&times; SLOW-MO</span>
+              <strong>Cross-robot embodiment transfer</strong>
+              One shared leg law trained strictly on ANYmal-D transfers directly to Go2 with zero Go2 training trajectories or body parameters.
+              <div class="outcome-strip">
+                <span class="oc-good">&check; C-PHAST: 0.073 rad&sup2; (1.6&times; shift)</span>
+                <span class="oc-bad">&cross; Fixed-dim GRU: 0.112 (21&times; blowup)</span>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="video-card" data-video-modal>
+            <div class="video-wrap">
+              <video class="auto-video" src="videos/go2_zero_shot_model_failure_comparison_slow8.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <span class="video-badge">ZERO-SHOT STABILITY &middot; 0.125&times; SLOW-MO</span>
+              <strong>Structured physics vs. unconstrained drift</strong>
+              Unconstrained shared-leg baselines lose phase or diverge under shifted masses and actuators, while C-PHAST stays bounded across every seed.
+              <div class="outcome-strip">
+                <span class="oc-good">&check; C-PHAST: 0/5 diverged seeds</span>
+                <span class="oc-bad">&cross; Shared-GRU / DeepSets: diverged seeds</span>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="video-card" data-video-modal>
+            <div class="video-wrap">
+              <video class="auto-video" src="videos/go2_lateral_push_envelope_3tile.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <span class="video-badge">EXECUTED RECOVERY &middot; 20 PUSH SCENARIOS</span>
+              <strong>Lateral push envelope (1.50 / 2.25 / 3.00 m/s)</strong>
+              Choosing recovery commands online from 8-step C-PHAST forecasts extends independently executed survival across normal and slippery floors.
+              <div class="outcome-strip">
+                <span class="oc-good">&check; C-PHAST selector: 121.80 steps</span>
+                <span class="oc-bad">&cross; Nominal / Best fixed: 114.65 / 116.55</span>
+              </div>
+            </figcaption>
+          </figure>
+
+          <figure class="video-card" data-video-modal>
+            <div class="video-wrap">
+              <video class="auto-video" src="videos/cphast_candidate_futures_interpreted_h264.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <span class="video-badge">BRANCHABLE FUTURES &middot; SAME STARTING STATE</span>
+              <strong>Comparing branchable futures before acting</strong>
+              From one observed Go2 state, C-PHAST rolls out competing commands so a selector weighs physical consequences before committing.
+              <div class="outcome-strip">
+                <span class="oc-good">&check; Full readout: 14/20 best-survival</span>
+                <span class="oc-bad">&cross; State-only selector: 11/20</span>
+              </div>
+            </figcaption>
+          </figure>
+        </div>
+
+        <figure class="figure-card" style="margin-top:1.6rem;border-color:rgba(255,255,255,0.14);">
+          <img src="images/v2/isaaclab_rollout_vs_horizon.png" class="zoomable" alt="Zero-shot transfer from ANYmal-D to Go2 across 1 to 50 prediction steps.">
+          <figcaption style="background:var(--obs-card);color:#cbd5e1;border-top-color:var(--obs-line);">
+            <strong style="color:#fff;">Figure 8 (Paper) &mdash; The Source-to-Target Crossover:</strong> GRUs fit ANYmal-D tighter (top), yet C-PHAST achieves the lowest zero-shot error on Go2 across every single horizon from 1 to 50 steps (bottom), beating persistence by more than 2&times; (0.073 vs. 0.152).
+          </figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="section citation" id="citation">
-      <p class="eyebrow">Citation</p>
-      <h2>BibTeX</h2>
-      <pre><code>@article{bhardwaj2026cphast,
+    <!-- 5. ZERO-CLICK AUTO-PLAYING MICROGRID LAB (SOFT ALABASTER) -->
+    <section class="sec sec-alt" id="microgrid-lab">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">05 &middot; Same Architecture, Second Physical Domain — Interactive DC Microgrid Lab</p>
+          <h2>Catch a 4.5 mA corridor overload before flipping the switch.</h2>
+          <p>
+            Because electrical power (Voltage&nbsp;&times;&nbsp;Current) obeys the exact same port-Hamiltonian conservation structure as mechanical power (Torque&nbsp;&times;&nbsp;Velocity), C-PHAST learns an isolated generator law once and wires it into unseen 5-unit grids with zero retraining. Below, watch <strong>C-PHAST</strong> catch a subtle <strong>404.54&nbsp;mA</strong> overload (&gt;400&nbsp;mA) on the Bus&nbsp;2&nbsp;&harr;&nbsp;Bus&nbsp;3 corridor while <strong>Compositional pHNN</strong> under-predicts (395.31&nbsp;mA) and falsely approves an unsafe hookup.
+          </p>
+        </div>
+
+        <div class="lab-shell">
+          <div class="lab-toolbar">
+            <div class="lab-controls-group">
+              <span class="lab-label">Scenario</span>
+              <select id="mg-scenario" class="lab-select" aria-label="Select microgrid stress scenario"></select>
+            </div>
+            <div class="lab-controls-group">
+              <span class="lab-label">Attach Unit 5 at</span>
+              <div class="segmented" role="tablist" aria-label="Candidate attachment bus">
+                <button type="button" role="tab" aria-selected="false" data-mg-cand="A">Bus 1 (Candidate A)</button>
+                <button type="button" role="tab" aria-selected="true" data-mg-cand="B">Bus 3 (Candidate B)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-body">
+            <p id="mg-desc" style="margin:0 0 0.9rem;font-size:0.9rem;color:var(--ink-soft);"></p>
+            <div class="mg-stage">
+              <div class="mg-pane">
+                <div class="mg-pane-title">
+                  <h3>Live 5-Unit Network Topology</h3>
+                  <span id="mg-ref-pill" class="status-pill fail">Loading&hellip;</span>
+                </div>
+                <svg id="mg-svg" viewBox="0 0 460 245" role="img" aria-label="Interactive five-unit DC microgrid schematic"></svg>
+                <div style="font-size:0.76rem;color:var(--muted);margin-top:0.35rem;">
+                  Real-time line load: <strong style="color:var(--teal)">&lt;320 mA safe</strong> &middot; <strong style="color:var(--amber)">320&ndash;400 mA high</strong> &middot; <strong style="color:var(--crimson-dark)">&gt;400 mA overload</strong>.
+                </div>
+              </div>
+
+              <div class="mg-pane">
+                <div class="mg-pane-title">
+                  <h3>Monitored Corridor (Bus 2 &harr; Bus 3, 0&ndash;20 s)</h3>
+                  <span style="font-family:var(--mono);font-size:0.74rem;color:var(--muted);">Limit = 400.0 mA</span>
+                </div>
+                <canvas id="mg-canvas" width="560" height="238"></canvas>
+                <div class="mg-scrubber">
+                  <button type="button" class="btn" id="mg-play" style="padding:0.32rem 0.72rem;font-size:0.8rem;">Pause</button>
+                  <button type="button" class="btn" id="mg-reset" style="padding:0.32rem 0.62rem;font-size:0.8rem;">Reset</button>
+                  <input type="range" id="mg-slider" min="0" max="159" value="0" aria-label="Scrub microgrid time">
+                  <span class="mono-clock" id="mg-clock">0.00 s</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mg-verdict-row">
+              <div class="verdict-box">
+                <div class="v-name">Physical Reference</div>
+                <div class="v-val" id="mg-v-ref">&mdash;</div>
+                <div class="v-note" id="mg-n-ref">&mdash;</div>
+              </div>
+              <div class="verdict-box ours">
+                <div class="v-name">C-PHAST Forecast</div>
+                <div class="v-val" id="mg-v-cph">&mdash;</div>
+                <div class="v-note" id="mg-n-cph">&mdash;</div>
+              </div>
+              <div class="verdict-box">
+                <div class="v-name">Compositional pHNN</div>
+                <div class="v-val" id="mg-v-phnn">&mdash;</div>
+                <div class="v-note" id="mg-n-phnn">&mdash;</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <figure class="figure-card">
+          <img src="images/v2/electrical_summary_evidence.png" class="zoomable" alt="Electrical composition and voltage-only hidden-current recovery results.">
+          <figcaption>
+            <strong>Figure 7 (Paper):</strong> (a) Isolated-unit training composed onto unseen 5-unit grids cuts error <strong>65&ndash;301&times;</strong> vs. Compositional pHNN while completing <strong>160/160</strong> runs. (b) Under 0.02&nbsp;V voltage noise with all currents hidden, physics-coupled history fitting cuts hidden-current error <strong>67.6%</strong> vs. CT-SUBNET and <strong>47&ndash;63%</strong> vs. a learned observer on identical frozen dynamics.
+            &nbsp;<a href="explorer/#microgrid" target="_blank" rel="noopener">Open full Operator Explorer ↗</a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 6. SYNTHESIS & CITATION -->
+    <section class="sec" id="citation">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">06 &middot; Synthesis &amp; Citation</p>
+          <h2>Three architectural levers explain every result on this page.</h2>
+        </div>
+
+        <div class="mech-grid" style="margin-bottom:2.3rem;">
+          <article class="mech-card">
+            <span class="mech-num">L1</span>
+            <h3>Factorized composition &amp; shared equivariant blocks</h3>
+            <p>Eliminates Monolithic PHAST's dense 18&times;18 SPD failures, 4.4&times; five-second drift, and broken L&harr;R symmetry on Spot (23.8 vs. 70.9&nbsp;mrad), and halves zero-shot Go2 transfer error (0.073 vs. 0.145&nbsp;rad<sup>2</sup>).</p>
+          </article>
+          <article class="mech-card">
+            <span class="mech-num">L2</span>
+            <h3>Port-Hamiltonian mechanics &amp; explicit physical mass</h3>
+            <p>Pairs near-ceiling real Spot battery selection (90.5%) with exact causal torque response (+0.158 vs. 1,490&times;&ndash;5,060&times; weaker MLP/RWM), strict passivity (\(\Delta H \le 0\)), and zero-refit +50&nbsp;kg scaling (&minus;80%).</p>
+          </article>
+          <article class="mech-card">
+            <span class="mech-num">L3</span>
+            <h3>Physics-coupled hidden-state inference</h3>
+            <p>Fitting unmeasured starting states directly through frozen component laws cuts noisy voltage-only hidden-current error by 67.6% vs. CT-SUBNET and 47&ndash;63% vs. a learned observer on identical dynamics.</p>
+          </article>
+        </div>
+
+        <h3 style="margin:0 0 0.7rem;font-family:var(--serif);font-size:1.45rem;">BibTeX</h3>
+        <div class="bibtex-box">
+          <button type="button" class="copy-btn" id="copy-bib">Copy BibTeX</button>
+          <pre><code id="bib-code">@article{bhardwaj2026cphast,
   title   = {C-PHAST: Compositional Port-Hamiltonian World Models for Structured Dynamics Transfer},
   author  = {Bhardwaj, Shubham and Bajaj, Chandrajit},
   journal = {arXiv preprint},
-  year    = {2026}
+  year    = {2026},
+  url     = {https://shubham-bhardwaj.com/cphast/}
 }</code></pre>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <a href="#top">Back to top</a>
-    <span>C-PHAST project page.</span>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span><strong>C-PHAST</strong> &middot; Shubham Bhardwaj &amp; Chandrajit Bajaj &middot; UT Austin &amp; Mihawk.ai</span>
+      <span>
+        <a href="main_cphast.pdf" target="_blank" rel="noopener">Paper PDF</a> &middot;
+        <a href="explorer/#microgrid" target="_blank" rel="noopener">Operator Explorer</a> &middot;
+        <a href="#top">Back to top &uarr;</a>
+      </span>
+    </div>
   </footer>
+
+  <!-- Full-resolution Lightbox -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded media view">
+    <div class="lightbox-panel">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close expanded view">&times;</button>
+      <div class="lightbox-content" id="lightbox-content"></div>
+      <div class="lightbox-cap" id="lightbox-cap"></div>
+    </div>
+  </div>
 </body>
 </html>
