@@ -6,6 +6,7 @@
     monolithic: "#64748b",
     mlp: "#d97706",
     rwm: "#7c3aed",
+    rssm: "#be185d",
     ref: "#111827",
     crimson: "#dc2626",
   };
@@ -122,7 +123,7 @@
   });
 
   /* ---------- 4. Load Real Audited Experiment JSON ---------- */
-  fetch("data/live_demos.json")
+  fetch("data/live_demos.json?v=5")
     .then((r) => r.json())
     .then((data) => {
       initStressTheater(data.spot_perturbation);
@@ -148,15 +149,16 @@
       { key: "monolithic", label: "Monolithic", color: COLORS.monolithic, ours: false },
       { key: "mlp", label: "MLP (88.6k)", color: COLORS.mlp, ours: false },
       { key: "rwm", label: "RWM (1.38M)", color: COLORS.rwm, ours: false },
+      { key: "rssm", label: "DreamerV3 (6.73M)", color: COLORS.rssm, ours: false },
     ];
 
     const scenarios = {
       coast: {
         video: "videos/spot_stress_coast.mp4",
         poster: "images/v2/poster_stress_coast.png",
-        verdict: "C-PHAST stops cleanly (0.067 rad/s, ΔH ≤ 0) · RWM kicks at 4.54 rad/s (67×)",
+        verdict: "C-PHAST stops cleanly (0.067 rad/s, ΔH ≤ 0) · DreamerV3 drifts 1.84 rad/s (27×) · RWM kicks at 4.54 rad/s (67×)",
         story:
-          "Every frame above is rolled out directly from trained Boston Dynamics Spot checkpoints with all motors turned off mid-stride (\\(u = 0\\) for 3.0 s). Because C-PHAST enforces non-negative dissipation (\\(R_i \\succeq 0\\)) and lossless ports, mechanical energy never rises (\\(\\Delta H \\le 0\\) on 100% of starts). Without those laws, MLP drifts (1.36 rad/s) and 39× larger <strong>RWM</strong> invents phantom energy—kicking at 4.54 rad/s (2-seed mean; 5.37 rad/s in this clip) and accelerating without power on 15% of runs.",
+          "Every frame above is rolled out directly from trained Boston Dynamics Spot checkpoints with all motors turned off mid-stride (\\(u = 0\\) for 3.0 s). Because C-PHAST enforces non-negative dissipation (\\(R_i \\succeq 0\\)) and lossless ports, mechanical energy never rises (\\(\\Delta H \\le 0\\) on 100% of starts). Without those laws, MLP (1.36 rad/s), 190× larger <strong>DreamerV3 RSSM</strong> (1.84 rad/s, 27×), and 39× larger <strong>RWM</strong> (4.54 rad/s, 67×) retain phantom motion.",
         barsLabel: "2-Seed Audited Metric — Residual Leg Speed at 3.0 s (Lower = Passive)",
         rows: () =>
           models.map((m) => {
@@ -170,17 +172,19 @@
                 ? `${v3.toFixed(3)} rad/s (ΔH≤0)`
                 : m.key === "rwm"
                 ? `${v3.toFixed(2)} rad/s (67×)`
+                : m.key === "rssm"
+                ? `${v3.toFixed(2)} rad/s (27×)`
                 : `${v3.toFixed(2)} rad/s`,
-              tone: m.ours ? "good" : m.key === "rwm" || m.key === "mlp" ? "bad" : "",
+              tone: m.ours ? "good" : m.key === "rwm" || m.key === "mlp" || m.key === "rssm" ? "bad" : "",
             };
           }),
       },
       torque: {
         video: "videos/spot_stress_torque.mp4",
         poster: "images/v2/poster_stress_torque.png",
-        verdict: "C-PHAST obeys M(q)⁻¹τ (+0.158 vs 0.151 ref) · RWM & MLP frozen (1,490×–5,060× too weak)",
+        verdict: "C-PHAST obeys M(q)⁻¹τ (+0.158 vs 0.151 ref) · RWM, MLP & DreamerV3 blind (DreamerV3 flips sign)",
         story:
-          "A world model used for control must know that pushing harder on a motor accelerates that joint. Isolating the counterfactual response \\(q(+25\\,\\mathrm{N\\cdot m}) - q(0)\\) on a lifted rear-left knee, <strong>C-PHAST</strong> swings cleanly away from the unpulsed ghost (slope +0.158 rad/s per N·m vs. physical Spot +0.151). Both <strong>MLP</strong> and <strong>RWM</strong> stay frozen—1,490× to 5,060× too weak, with MLP even flipping sign on seed 1.",
+          "A world model used for control must know that pushing harder on a motor accelerates that joint. Isolating the counterfactual response \\(q(+25\\,\\mathrm{N\\cdot m}) - q(0)\\) on a lifted rear-left knee, <strong>C-PHAST</strong> swings cleanly away from the unpulsed ghost (slope +0.158 rad/s per N·m vs. physical Spot +0.151). <strong>MLP</strong> and <strong>RWM</strong> stay frozen (1,490×–5,060× too weak), while 6.73M <strong>DreamerV3 RSSM</strong> is 205× too weak and flips to the wrong sign on both seeds (−0.015 rad/s at +10 N·m).",
         barsLabel: "2-Seed Audited Metric — Knee Velocity Response at +10 N·m (Ref = +1.51 rad/s)",
         rows: () =>
           models.map((m) => {
@@ -189,9 +193,11 @@
               label: m.label,
               ours: m.ours,
               color: m.color,
-              pct: (dv / 1.65) * 100,
+              pct: (Math.abs(dv) / 1.65) * 100,
               val: m.ours
                 ? `+${dv.toFixed(2)} rad/s (ref 1.51)`
+                : dv < 0
+                ? `${dv.toFixed(3)} (wrong sign)`
                 : dv < 0.01
                 ? `+${dv.toFixed(5)} (blind)`
                 : `+${dv.toFixed(2)} rad/s`,
@@ -202,9 +208,9 @@
       payload: {
         video: "videos/spot_stress_payload.mp4",
         poster: "images/v2/poster_stress_payload.png",
-        verdict: "C-PHAST slows 0.20× (−80% displacement) with zero retraining · RWM & MLP blind (1.00×)",
+        verdict: "C-PHAST slows 0.20× (−80% displacement) with zero retraining · RWM, MLP & DreamerV3 blind (1.00×)",
         story:
-          "Real robots carry changing payloads, batteries, and sensors. In C-PHAST, torso mass lives explicitly inside the body inertia matrix \\(M_b\\): editing \\(m_b \\to m_b + 50\\,\\mathrm{kg}\\) with <strong>zero retraining</strong> cuts Spot's 200 N push displacement to 0.20× (−80%), stopping far short of the unloaded mark. Unconstrained <strong>MLP</strong> and <strong>RWM</strong> have no physical mass knob and slide 100% as if the 50 kg load were invisible.",
+          "Real robots carry changing payloads, batteries, and sensors. In C-PHAST, torso mass lives explicitly inside the body inertia matrix \\(M_b\\): editing \\(m_b \\to m_b + 50\\,\\mathrm{kg}\\) with <strong>zero retraining</strong> cuts Spot's 200 N push displacement to 0.20× (−80%), stopping far short of the unloaded mark. Unconstrained <strong>MLP</strong>, <strong>RWM</strong>, and <strong>DreamerV3 RSSM</strong> have no physical mass knob and slide 100% as if the 50 kg load were invisible.",
         barsLabel: "2-Seed Audited Metric — Push Velocity Ratio After Zero-Refit +50 kg Edit",
         rows: () =>
           models.map((m) => {
@@ -222,9 +228,9 @@
       mirror: {
         video: "videos/spot_stress_mirror.mp4",
         poster: "images/v2/poster_stress_mirror.png",
-        verdict: "C-PHAST: 23.8 mrad (+1.2% work) · MLP shifts work +37.6% · RWM splits 64.7 mrad",
+        verdict: "C-PHAST: 23.8 mrad (+1.2% work) · DreamerV3 +9.6% · MLP +37.6% · RWM 64.7 mrad",
         story:
-          "Mirroring a quadruped's walk left-to-right should produce the exact mirrored pose and identical mechanical work. Overlaying the original rollout against the mirrored-then-unmirrored rollout (red highlights disagreement), C-PHAST's shared leg law and equivariant contact port keep poses tightly aligned (+1.2% work), while <strong>MLP</strong> distorts predicted work by <strong>+37.6%</strong> and <strong>RWM</strong> diverges 2.7× wider (64.7 mrad).",
+          "Mirroring a quadruped's walk left-to-right should produce the exact mirrored pose and identical mechanical work. Overlaying the original rollout against the mirrored-then-unmirrored rollout (red highlights disagreement), C-PHAST's shared leg law and equivariant contact port keep poses tightly aligned (+1.2% work), while <strong>DreamerV3 RSSM</strong> breaks symmetry (40.6 mrad, +9.6% work shift), <strong>MLP</strong> distorts work by <strong>+37.6%</strong>, and <strong>RWM</strong> diverges 2.7× wider (64.7 mrad).",
         barsLabel: "2-Seed Audited Metric — Left ↔ Right Equivariance Pose Mismatch (Lower = Better)",
         rows: () =>
           models.map((m) => {
@@ -661,8 +667,6 @@
             ? `<span class="status-pill pass">4 / 4 passed</span>`
             : r.id === "ceiling"
             ? `<span style="color:var(--muted)">Reference ceiling</span>`
-            : r.id === "rssm"
-            ? `<span style="color:var(--muted)">—</span>`
             : `<span class="status-pill fail">${r.causal_pass}</span>`;
         return `
           <tr class="${cls}">

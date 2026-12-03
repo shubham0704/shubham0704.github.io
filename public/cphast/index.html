@@ -14,10 +14,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="katex/katex.min.css">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script defer src="katex/katex.min.js"></script>
   <script defer src="katex/auto-render.min.js"></script>
-  <script defer src="script.js?v=4"></script>
+  <script defer src="script.js?v=5"></script>
 </head>
 <body>
   <header class="topbar">
@@ -107,10 +107,10 @@
           <div class="theater-foot">
             <div class="theater-copy">
               <div class="theater-verdict" id="stress-verdict">
-                C-PHAST stops cleanly (0.067 rad/s, &Delta;H &le; 0) &nbsp;&middot;&nbsp; RWM keeps kicking at 4.54 rad/s (67&times;)
+                C-PHAST stops cleanly (0.067 rad/s, &Delta;H &le; 0) &nbsp;&middot;&nbsp; DreamerV3 drifts 1.84 rad/s (27&times;) &nbsp;&middot;&nbsp; RWM kicks at 4.54 rad/s (67&times;)
               </div>
               <p id="stress-story">
-                Every frame above is rolled out directly from trained Boston Dynamics Spot checkpoints with all motors turned off mid-stride (\(u = 0\) for 3.0&nbsp;s). Because C-PHAST enforces non-negative dissipation (\(R_i \succeq 0\)) and lossless ports, total energy never increases (\(\Delta H \le 0\) on 100% of starts). Without those laws, MLP keeps drifting (1.36&nbsp;rad/s) and 39&times; larger <strong>RWM</strong> invents phantom energy&mdash;kicking at 4.54&nbsp;rad/s (2-seed mean; 5.37&nbsp;rad/s in this clip) and accelerating without power on 15% of runs.
+                Every frame above is rolled out directly from trained Boston Dynamics Spot checkpoints with all motors turned off mid-stride (\(u = 0\) for 3.0&nbsp;s). Because C-PHAST enforces non-negative dissipation (\(R_i \succeq 0\)) and lossless ports, total energy never increases (\(\Delta H \le 0\) on 100% of starts). Without those laws, MLP (1.36&nbsp;rad/s), 190&times; larger <strong>DreamerV3 RSSM</strong> (1.84&nbsp;rad/s, 27&times;), and 39&times; larger <strong>RWM</strong> (4.54&nbsp;rad/s, 67&times;) retain phantom motion.
               </p>
             </div>
             <div class="theater-bars">

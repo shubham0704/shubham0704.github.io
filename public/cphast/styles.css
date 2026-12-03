@@ -299,7 +299,7 @@ a:hover { text-decoration: underline; }
 .mini-bars { display: grid; gap: 0.48rem; }
 .mbar-row {
   display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) 142px;
+  grid-template-columns: 128px minmax(0, 1fr) 148px;
   gap: 0.55rem;
   align-items: center;
   font-size: 0.8rem;
