@@ -1,29 +1,30 @@
-/* C-PHAST Flagship Showcase — 0-click auto-playing demos backed by frozen audited data. */
+/* C-PHAST v4 — Interactive 4-Tab 3D Stress-Test Theater, Microgrid Lab & Benchmark Table */
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const COLORS = {
-    cphast: "#008088",
-    mint: "#2dd4bf",
-    monolithic: "#7b8a99",
-    mlp: "#d97724",
-    rwm: "#8b68b3",
-    ref: "#0f172a",
-    crimson: "#c0392b",
+    cphast: "#0d9488",
+    monolithic: "#64748b",
+    mlp: "#d97706",
+    rwm: "#7c3aed",
+    ref: "#111827",
+    crimson: "#dc2626",
   };
 
-  /* ---------- 0. Self-Hosted KaTeX Auto-Render ---------- */
-  if (typeof window.renderMathInElement === "function") {
-    window.renderMathInElement(document.body, {
-      delimiters: [
-        { left: "\\[", right: "\\]", display: true },
-        { left: "\\(", right: "\\)", display: false },
-      ],
-      throwOnError: false,
-      ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
-    });
+  function renderMath(el) {
+    if (typeof window.renderMathInElement === "function") {
+      window.renderMathInElement(el || document.body, {
+        delimiters: [
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false },
+        ],
+        throwOnError: false,
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+      });
+    }
   }
+  renderMath(document.body);
 
-  /* ---------- 1. 0-Click Auto-Play Videos via IntersectionObserver ---------- */
+  /* ---------- 1. Auto-Play Videos via IntersectionObserver ---------- */
   const autoVideos = Array.from(document.querySelectorAll("video.auto-video"));
   if (!reducedMotion && "IntersectionObserver" in window) {
     const vidObs = new IntersectionObserver(
@@ -38,12 +39,12 @@
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.2 }
     );
     autoVideos.forEach((v) => vidObs.observe(v));
   }
 
-  /* ---------- 2. Full-Resolution Lightbox (Images & Videos) ---------- */
+  /* ---------- 2. Full-Resolution Lightbox ---------- */
   const lb = document.getElementById("lightbox");
   const lbContent = document.getElementById("lightbox-content");
   const lbCap = document.getElementById("lightbox-cap");
@@ -87,9 +88,9 @@
   });
 
   document.querySelectorAll("[data-video-modal]").forEach((card) => {
-    const vid = card.querySelector("video");
-    if (!vid) return;
     card.addEventListener("click", () => {
+      const vid = card.querySelector("video");
+      if (!vid) return;
       const big = document.createElement("video");
       big.src = vid.currentSrc || vid.src;
       if (vid.poster) big.poster = vid.poster;
@@ -100,7 +101,7 @@
       big.loop = true;
       const cap =
         card.querySelector("figcaption")?.innerText?.trim() ||
-        card.closest(".cinema-card")?.querySelector(".cinema-head")?.innerText?.replace(/\s+/g, " ")?.trim() ||
+        document.getElementById("stress-verdict")?.innerText?.trim() ||
         "";
       openLightbox(big, cap);
       big.play().catch(() => {});
@@ -124,14 +125,160 @@
   fetch("data/live_demos.json")
     .then((r) => r.json())
     .then((data) => {
+      initStressTheater(data.spot_perturbation);
       initMicrogridLab(data.microgrid_scenarios);
-      initSpotMatrix(data.spot_perturbation);
       renderSpotBenchmarkTable(data.spot_benchmark);
     })
     .catch((err) => console.error("Failed to load live_demos.json:", err));
 
   /* =====================================================================
-   * DEMO 1: 0-CLICK AUTO-PLAYING MICROGRID LAB (DEFAULT: BOUNDARY STRESS BUS 3)
+   * 4-TAB INTERACTIVE 3D SPOT STRESS-TEST THEATER (SINGLE PLACE, 0 DUPES)
+   * ===================================================================== */
+  function initStressTheater(sp) {
+    const videoEl = document.getElementById("stress-video");
+    const verdictEl = document.getElementById("stress-verdict");
+    const storyEl = document.getElementById("stress-story");
+    const barsLabelEl = document.getElementById("stress-bars-label");
+    const barsEl = document.getElementById("stress-bars");
+    const tabs = Array.from(document.querySelectorAll("[data-stress-tab]"));
+    if (!videoEl || !barsEl) return;
+
+    const models = [
+      { key: "cphast", label: "C-PHAST (35.5k)", color: COLORS.cphast, ours: true },
+      { key: "monolithic", label: "Monolithic", color: COLORS.monolithic, ours: false },
+      { key: "mlp", label: "MLP (88.6k)", color: COLORS.mlp, ours: false },
+      { key: "rwm", label: "RWM (1.38M)", color: COLORS.rwm, ours: false },
+    ];
+
+    const scenarios = {
+      coast: {
+        video: "videos/spot_stress_coast.mp4",
+        poster: "images/v2/poster_stress_coast.png",
+        verdict: "C-PHAST stops cleanly (0.067 rad/s, ΔH ≤ 0) · RWM kicks at 4.54 rad/s (67×)",
+        story:
+          "Every frame above is rolled out directly from trained Boston Dynamics Spot checkpoints with all motors turned off mid-stride (\\(u = 0\\) for 3.0 s). Because C-PHAST enforces non-negative dissipation (\\(R_i \\succeq 0\\)) and lossless ports, mechanical energy never rises (\\(\\Delta H \\le 0\\) on 100% of starts). Without those laws, MLP drifts (1.36 rad/s) and 39× larger <strong>RWM</strong> invents phantom energy—kicking at 4.54 rad/s (2-seed mean; 5.37 rad/s in this clip) and accelerating without power on 15% of runs.",
+        barsLabel: "2-Seed Audited Metric — Residual Leg Speed at 3.0 s (Lower = Passive)",
+        rows: () =>
+          models.map((m) => {
+            const v3 = sp.coasting[m.key].v3s_mean;
+            return {
+              label: m.label,
+              ours: m.ours,
+              color: m.color,
+              pct: (v3 / 5.0) * 100,
+              val: m.ours
+                ? `${v3.toFixed(3)} rad/s (ΔH≤0)`
+                : m.key === "rwm"
+                ? `${v3.toFixed(2)} rad/s (67×)`
+                : `${v3.toFixed(2)} rad/s`,
+              tone: m.ours ? "good" : m.key === "rwm" || m.key === "mlp" ? "bad" : "",
+            };
+          }),
+      },
+      torque: {
+        video: "videos/spot_stress_torque.mp4",
+        poster: "images/v2/poster_stress_torque.png",
+        verdict: "C-PHAST obeys M(q)⁻¹τ (+0.158 vs 0.151 ref) · RWM & MLP frozen (1,490×–5,060× too weak)",
+        story:
+          "A world model used for control must know that pushing harder on a motor accelerates that joint. Isolating the counterfactual response \\(q(+25\\,\\mathrm{N\\cdot m}) - q(0)\\) on a lifted rear-left knee, <strong>C-PHAST</strong> swings cleanly away from the unpulsed ghost (slope +0.158 rad/s per N·m vs. physical Spot +0.151). Both <strong>MLP</strong> and <strong>RWM</strong> stay frozen—1,490× to 5,060× too weak, with MLP even flipping sign on seed 1.",
+        barsLabel: "2-Seed Audited Metric — Knee Velocity Response at +10 N·m (Ref = +1.51 rad/s)",
+        rows: () =>
+          models.map((m) => {
+            const dv = sp.torque_sweep[m.key].dv[4];
+            return {
+              label: m.label,
+              ours: m.ours,
+              color: m.color,
+              pct: (dv / 1.65) * 100,
+              val: m.ours
+                ? `+${dv.toFixed(2)} rad/s (ref 1.51)`
+                : dv < 0.01
+                ? `+${dv.toFixed(5)} (blind)`
+                : `+${dv.toFixed(2)} rad/s`,
+              tone: m.ours ? "good" : dv < 0.01 ? "bad" : "",
+            };
+          }),
+      },
+      payload: {
+        video: "videos/spot_stress_payload.mp4",
+        poster: "images/v2/poster_stress_payload.png",
+        verdict: "C-PHAST slows 0.20× (−80% displacement) with zero retraining · RWM & MLP blind (1.00×)",
+        story:
+          "Real robots carry changing payloads, batteries, and sensors. In C-PHAST, torso mass lives explicitly inside the body inertia matrix \\(M_b\\): editing \\(m_b \\to m_b + 50\\,\\mathrm{kg}\\) with <strong>zero retraining</strong> cuts Spot's 200 N push displacement to 0.20× (−80%), stopping far short of the unloaded mark. Unconstrained <strong>MLP</strong> and <strong>RWM</strong> have no physical mass knob and slide 100% as if the 50 kg load were invisible.",
+        barsLabel: "2-Seed Audited Metric — Push Velocity Ratio After Zero-Refit +50 kg Edit",
+        rows: () =>
+          models.map((m) => {
+            const r = sp.payload_sweep[m.key].ratio[3];
+            return {
+              label: m.label,
+              ours: m.ours,
+              color: m.color,
+              pct: r * 100,
+              val: `${r.toFixed(2)}× (${Math.round((r - 1) * 100)}%)`,
+              tone: m.ours ? "good" : r >= 0.99 ? "bad" : "",
+            };
+          }),
+      },
+      mirror: {
+        video: "videos/spot_stress_mirror.mp4",
+        poster: "images/v2/poster_stress_mirror.png",
+        verdict: "C-PHAST: 23.8 mrad (+1.2% work) · MLP shifts work +37.6% · RWM splits 64.7 mrad",
+        story:
+          "Mirroring a quadruped's walk left-to-right should produce the exact mirrored pose and identical mechanical work. Overlaying the original rollout against the mirrored-then-unmirrored rollout (red highlights disagreement), C-PHAST's shared leg law and equivariant contact port keep poses tightly aligned (+1.2% work), while <strong>MLP</strong> distorts predicted work by <strong>+37.6%</strong> and <strong>RWM</strong> diverges 2.7× wider (64.7 mrad).",
+        barsLabel: "2-Seed Audited Metric — Left ↔ Right Equivariance Pose Mismatch (Lower = Better)",
+        rows: () =>
+          models.map((m) => {
+            const mr = sp.mirror[m.key];
+            const extra =
+              m.key === "monolithic"
+                ? "9/12 s0"
+                : `${mr.work_shift_pct >= 0 ? "+" : ""}${mr.work_shift_pct.toFixed(1)}% W`;
+            return {
+              label: m.label,
+              ours: m.ours,
+              color: m.color,
+              pct: (mr.pose_mrad_mean / 75) * 100,
+              val: `${mr.pose_mrad_mean.toFixed(1)} mrad (${extra})`,
+              tone: m.ours ? "good" : "bad",
+            };
+          }),
+      },
+    };
+
+    function selectTab(key) {
+      const sc = scenarios[key];
+      if (!sc) return;
+      tabs.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.stressTab === key)));
+      if (videoEl.getAttribute("src") !== sc.video) {
+        videoEl.pause();
+        videoEl.setAttribute("poster", sc.poster);
+        videoEl.setAttribute("src", sc.video);
+        videoEl.load();
+        if (!reducedMotion) videoEl.play().catch(() => {});
+      }
+      verdictEl.textContent = sc.verdict;
+      storyEl.innerHTML = sc.story;
+      renderMath(storyEl);
+      barsLabelEl.textContent = sc.barsLabel;
+      barsEl.innerHTML = sc
+        .rows()
+        .map(
+          (r) => `
+        <div class="mbar-row">
+          <span class="mbar-name ${r.ours ? "ours" : ""}">${r.label}</span>
+          <div class="mbar-track"><div class="mbar-fill" style="width:${Math.max(2, Math.min(100, r.pct)).toFixed(1)}%;background:${r.color}"></div></div>
+          <span class="mbar-val ${r.tone || ""}">${r.val}</span>
+        </div>`
+        )
+        .join("");
+    }
+
+    tabs.forEach((b) => b.addEventListener("click", () => selectTab(b.dataset.stressTab)));
+    selectTab("coast");
+  }
+
+  /* =====================================================================
+   * PLAIN-ENGLISH INTERACTIVE MICROGRID LAB
    * ===================================================================== */
   function initMicrogridLab(scenarios) {
     const section = document.getElementById("microgrid-lab");
@@ -153,7 +300,6 @@
       sel.appendChild(opt);
     });
 
-    // Default directly to the killer Boundary Stress (80% load) + Bus 3 (Candidate B) case!
     let scIdx = Math.min(1, scenarios.length - 1);
     sel.value = String(scIdx);
     let candKey = "B";
@@ -181,11 +327,11 @@
       const lineVals = refS.lines_ma.map((arr) => arr[k]);
 
       const nodes = [
-        { id: 1, x: 70, y: 162, label: "Bus 1" },
-        { id: 2, x: 175, y: 162, label: "Bus 2" },
-        { id: 3, x: 280, y: 162, label: "Bus 3" },
-        { id: 4, x: 385, y: 162, label: "Bus 4" },
-        { id: 5, x: candKey === "A" ? 70 : 280, y: 56, label: "Unit 5 (new)" },
+        { id: 1, x: 70, y: 162, label: "Station 1" },
+        { id: 2, x: 175, y: 162, label: "Station 2" },
+        { id: 3, x: 280, y: 162, label: "Station 3" },
+        { id: 4, x: 385, y: 162, label: "Station 4" },
+        { id: 5, x: candKey === "A" ? 70 : 280, y: 56, label: "New Gen 5" },
       ];
       const edges = [
         [0, 1, lineVals[0]],
@@ -197,22 +343,22 @@
       let html = `
         <defs>
           <filter id="glow-red" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3" result="b"/>
+            <feGaussianBlur stdDeviation="2.5" result="b"/>
             <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
           </filter>
         </defs>
       `;
 
       const ghostX = candKey === "A" ? 280 : 70;
-      html += `<line x1="${ghostX}" y1="162" x2="${ghostX}" y2="76" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="5 4"/>`;
-      html += `<circle cx="${ghostX}" cy="62" r="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 3"/>`;
-      html += `<text x="${ghostX}" y="66" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="Inter,sans-serif">alt</text>`;
+      html += `<line x1="${ghostX}" y1="162" x2="${ghostX}" y2="76" stroke="#d1d5db" stroke-width="2" stroke-dasharray="5 4"/>`;
+      html += `<circle cx="${ghostX}" cy="62" r="14" fill="#f8fafc" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+      html += `<text x="${ghostX}" y="65" text-anchor="middle" font-size="9" fill="#9ca3af" font-family="Inter,sans-serif">alt</text>`;
 
       edges.forEach(([a, b, ma], ei) => {
         const na = nodes[a], nb = nodes[b];
         const col = lineColor(ma);
         const isMonitored = ei === 1;
-        const w = ma > 400 ? 6.5 : (isMonitored ? 4.2 : 2.8) + Math.min(2.2, ma / 170);
+        const w = ma > 400 ? 6.2 : (isMonitored ? 4.0 : 2.6) + Math.min(2.0, ma / 180);
         const flt = ma > 400 ? ' filter="url(#glow-red)"' : "";
         html += `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-linecap="round"${flt}/>`;
 
@@ -224,12 +370,12 @@
 
       nodes.forEach((n, idx) => {
         const isNew = idx === 4;
-        const fill = isNew ? "#e6f4f4" : "#ffffff";
-        const stroke = isNew ? COLORS.cphast : "#334155";
+        const fill = isNew ? "#f0fdfa" : "#ffffff";
+        const stroke = isNew ? COLORS.cphast : "#374151";
         const r = isNew ? 23 : 20;
-        html += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isNew ? 2.5 : 2}"/>`;
-        html += `<text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="11" font-weight="800" font-family="Inter,sans-serif" fill="${isNew ? COLORS.cphast : "#0f172a"}">${isNew ? "U5" : "B" + n.id}</text>`;
-        html += `<text x="${n.x}" y="${isNew ? n.y - 30 : n.y + 36}" text-anchor="middle" font-size="10" font-weight="600" font-family="Inter,sans-serif" fill="${isNew ? COLORS.cphast : "#64748b"}">${n.label}</text>`;
+        html += `<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isNew ? 2.4 : 1.9}"/>`;
+        html += `<text x="${n.x}" y="${n.y + 4}" text-anchor="middle" font-size="11" font-weight="700" font-family="Inter,sans-serif" fill="${isNew ? COLORS.cphast : "#111827"}">${isNew ? "G5" : "S" + n.id}</text>`;
+        html += `<text x="${n.x}" y="${isNew ? n.y - 30 : n.y + 36}" text-anchor="middle" font-size="10" font-weight="600" font-family="Inter,sans-serif" fill="${isNew ? COLORS.cphast : "#6b7280"}">${n.label}</text>`;
       });
       svg.innerHTML = html;
 
@@ -271,13 +417,13 @@
 
       ctx.clearRect(0, 0, W, H);
       const yLim = yOf(400);
-      ctx.fillStyle = "rgba(192, 57, 43, 0.08)";
+      ctx.fillStyle = "rgba(220, 38, 38, 0.06)";
       ctx.fillRect(pad.l, pad.t, pw, Math.max(0, yLim - pad.t));
 
-      ctx.strokeStyle = "#e2e8f0";
+      ctx.strokeStyle = "#e5e7eb";
       ctx.lineWidth = 1;
       ctx.font = "10.5px JetBrains Mono, monospace";
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = "#6b7280";
       ctx.textAlign = "right";
       const stepV = yMax - yMin > 320 ? 100 : 50;
       for (let v = Math.ceil(yMin / stepV) * stepV; v <= yMax; v += stepV) {
@@ -295,7 +441,7 @@
       ctx.save();
       ctx.strokeStyle = COLORS.crimson;
       ctx.setLineDash([6, 4]);
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(pad.l, yLim);
       ctx.lineTo(W - pad.r, yLim);
@@ -303,8 +449,8 @@
       ctx.restore();
       ctx.fillStyle = COLORS.crimson;
       ctx.textAlign = "left";
-      ctx.font = "bold 10px Inter, sans-serif";
-      ctx.fillText("400 mA limit", pad.l + 6, yLim - 5);
+      ctx.font = "600 10px Inter, sans-serif";
+      ctx.fillText("400 mA safety limit", pad.l + 6, yLim - 5);
 
       function plotSeries(series, color, lw, dash = [], maxK = null) {
         if (!series) return;
@@ -331,7 +477,7 @@
 
       const tNow = refS.t[Math.min(frameIdx, refS.t.length - 1)];
       const xc = xOf(tNow);
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+      ctx.strokeStyle = "rgba(17, 24, 39, 0.28)";
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(xc, pad.t);
@@ -356,7 +502,7 @@
         ctx.lineTo(lx + 15, 12);
         ctx.stroke();
         ctx.restore();
-        ctx.fillStyle = "#334155";
+        ctx.fillStyle = "#374151";
         ctx.fillText(lbl, lx + 19, 15.5);
         lx += 76;
       });
@@ -365,21 +511,21 @@
     function updateVerdicts() {
       const sc = scenarios[scIdx];
       const cand = currentCand();
-      desc.textContent = sc.desc;
+      desc.textContent = sc.desc.replace(/\bBus\b/g, "Station");
 
       const refOver = cand.ref_peak_ma > 400;
       document.getElementById("mg-v-ref").textContent = `${cand.ref_peak_ma.toFixed(2)} mA`;
       document.getElementById("mg-n-ref").textContent = refOver
-        ? "True verdict: OVERLOAD (>400 mA)"
-        : "True verdict: PASS (within 400 mA)";
+        ? "Unsafe: exceeds 400 mA cable limit"
+        : "Safe: stays under 400 mA cable limit";
 
       const cph = cand.models.cphast;
       const cphOver = cph.peak_ma > 400;
       const cphErr = Math.abs(cph.peak_ma - cand.ref_peak_ma);
       document.getElementById("mg-v-cph").textContent = `${cph.peak_ma.toFixed(2)} mA`;
       document.getElementById("mg-n-cph").textContent = `${
-        cphOver === refOver ? "Matches reference" : "Mismatch"
-      } · peak err ${cphErr.toFixed(2)} mA`;
+        cphOver === refOver ? "Matches true verdict" : "Mismatch"
+      } · error ${cphErr.toFixed(2)} mA`;
 
       const phnn = cand.models.cphnn;
       const phnnOver = phnn.peak_ma > 400;
@@ -387,8 +533,8 @@
       document.getElementById("mg-v-phnn").textContent = `${phnn.peak_ma.toFixed(2)} mA`;
       document.getElementById("mg-n-phnn").innerHTML =
         phnnOver !== refOver
-          ? `<strong style="color:var(--crimson-dark)">FALSE APPROVE!</strong> Missed by ${phnnErr.toFixed(1)} mA`
-          : `Agrees · peak err ${phnnErr.toFixed(1)} mA`;
+          ? `<strong style="color:var(--danger)">False approve!</strong> Under-predicts by ${phnnErr.toFixed(1)} mA`
+          : `Agrees · error ${phnnErr.toFixed(1)} mA`;
     }
 
     function renderAll() {
@@ -480,7 +626,6 @@
       });
     });
 
-    // 0-click auto-play when scrolled into view!
     if (!reducedMotion && "IntersectionObserver" in window && section) {
       const mgObs = new IntersectionObserver(
         (entries) => {
@@ -500,109 +645,6 @@
 
     window.addEventListener("resize", () => drawMicrogridCanvas());
     renderAll();
-  }
-
-  /* =====================================================================
-   * DEMO 2: AUDITED 2-SEED BARS UNDER THE 4 REAL 3D MUJOCO STRESS VIDEOS
-   * ===================================================================== */
-  function initSpotMatrix(sp) {
-    const models = [
-      { key: "cphast", label: "C-PHAST (35.5k)", color: COLORS.mint, ours: true },
-      { key: "monolithic", label: "Monolithic", color: COLORS.monolithic, ours: false },
-      { key: "mlp", label: "MLP (88.6k)", color: COLORS.mlp, ours: false },
-      { key: "rwm", label: "RWM (1.38M)", color: COLORS.rwm, ours: false },
-    ];
-
-    function renderMiniBars(id, rows) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.innerHTML = rows
-        .map(
-          (r) => `
-        <div class="mbar-row">
-          <span class="mbar-name ${r.ours ? "ours" : ""}">${r.label}</span>
-          <div class="mbar-track"><div class="mbar-fill" style="width:${Math.max(2, Math.min(100, r.pct)).toFixed(1)}%;background:${r.color}"></div></div>
-          <span class="mbar-val ${r.tone || ""}">${r.val}</span>
-        </div>`
-        )
-        .join("");
-    }
-
-    // Test 1: Coasting (u = 0, 3.0 s residual speed)
-    renderMiniBars(
-      "bars-coast",
-      models.map((m) => {
-        const v3 = sp.coasting[m.key].v3s_mean;
-        return {
-          label: m.label,
-          ours: m.ours,
-          color: m.color,
-          pct: (v3 / 5.0) * 100,
-          val: m.ours
-            ? `${v3.toFixed(3)} rad/s (ΔH≤0)`
-            : m.key === "rwm"
-            ? `${v3.toFixed(2)} rad/s (67×)`
-            : `${v3.toFixed(2)} rad/s`,
-          tone: m.ours ? "good" : m.key === "rwm" || m.key === "mlp" ? "bad" : "",
-        };
-      })
-    );
-
-    // Test 2: Causal torque response (at +10 N·m, physical Spot ref = +1.51 rad/s)
-    renderMiniBars(
-      "bars-torque",
-      models.map((m) => {
-        const dv = sp.torque_sweep[m.key].dv[4];
-        return {
-          label: m.label,
-          ours: m.ours,
-          color: m.color,
-          pct: (dv / 1.65) * 100,
-          val: m.ours
-            ? `+${dv.toFixed(2)} rad/s (ref 1.51)`
-            : dv < 0.01
-            ? `+${dv.toFixed(5)} (blind)`
-            : `+${dv.toFixed(2)} rad/s`,
-          tone: m.ours ? "good" : dv < 0.01 ? "bad" : "",
-        };
-      })
-    );
-
-    // Test 3: Zero-refit +50 kg cargo edit
-    renderMiniBars(
-      "bars-payload",
-      models.map((m) => {
-        const r = sp.payload_sweep[m.key].ratio[3];
-        return {
-          label: m.label,
-          ours: m.ours,
-          color: m.color,
-          pct: r * 100,
-          val: `${r.toFixed(2)}× (${Math.round((r - 1) * 100)}%)`,
-          tone: m.ours ? "good" : r >= 0.99 ? "bad" : "",
-        };
-      })
-    );
-
-    // Test 4: L <-> R mirror symmetry across 12 walks
-    renderMiniBars(
-      "bars-mirror",
-      models.map((m) => {
-        const mr = sp.mirror[m.key];
-        const extra =
-          m.key === "monolithic"
-            ? "9/12 s0"
-            : `${mr.work_shift_pct >= 0 ? "+" : ""}${mr.work_shift_pct.toFixed(1)}% W`;
-        return {
-          label: m.label,
-          ours: m.ours,
-          color: m.color,
-          pct: (mr.pose_mrad_mean / 75) * 100,
-          val: `${mr.pose_mrad_mean.toFixed(1)} mrad (${extra})`,
-          tone: m.ours ? "good" : m.key === "mlp" || m.key === "rwm" || m.key === "monolithic" ? "bad" : "",
-        };
-      })
-    );
   }
 
   /* =====================================================================
