@@ -338,12 +338,12 @@
     <section class="sec" id="microgrid-lab">
       <div class="wrap-prose">
         <p class="section-tag">04 &middot; Second Physical Domain &mdash; Power Grids</p>
-        <h2>Will plugging in a 5th generator overload a power cable?</h2>
+        <h2>Choose where to add a new generator&mdash;without overloading the grid.</h2>
         <p class="lead">
-          Imagine running a 4-station neighborhood solar-and-battery microgrid and needing to wire in a <strong>5th backup generator</strong>&mdash;either at <strong>Station 1</strong> or <strong>Station 3</strong>. Before flipping the breaker, you need to know whether the shared power cable between Station 2 and Station 3 will exceed its <strong>400&nbsp;mA safety limit</strong> and trip the grid.
+          <strong>The task:</strong> Given an existing electrical microgrid, decide <strong>where to connect a new power generator (DGU)</strong> so that voltages and cable currents stay within safe operating limits across the entire network&mdash;<em>before</em> flipping the switch.
         </p>
         <p class="body-copy">
-          The catch: you only have lab recordings from <strong>one single generator tested alone</strong>&mdash;never wired into a 5-station grid&mdash;and you cannot install current sensors inside every cable, only read station voltages. Because electrical power (Voltage&nbsp;&times;&nbsp;Current) obeys the exact same port-Hamiltonian conservation law as mechanical power (Torque&nbsp;&times;&nbsp;Velocity), C-PHAST reuses the single-generator law directly inside the unseen 5-station network. Try switching the attachment point below: under heavy load at Station 3, <strong>C-PHAST catches the 404.5&nbsp;mA overload</strong>, while a Compositional pHNN baseline under-predicts (395.3&nbsp;mA) and falsely approves an unsafe hookup.
+          <strong>The catch:</strong> You only have training data from <strong>one isolated generator</strong> (never wired into this network) and can only measure station voltages, not the hidden currents inside the wires. Because electrical power (Voltage&nbsp;&times;&nbsp;Current) shares the exact same port-Hamiltonian conservation structure as mechanical power (Torque&nbsp;&times;&nbsp;Velocity), C-PHAST composes that single-generator law onto the unseen 5-station grid with zero retraining. Below, switch Generator 5 between <strong>Station 1</strong> and <strong>Station 3</strong>: under heavy load, <strong>C-PHAST catches the 404.5&nbsp;mA overload</strong> (&gt;400&nbsp;mA) that Compositional pHNN misses (395.3&nbsp;mA).
         </p>
       </div>
 
