@@ -416,26 +416,137 @@ a:hover { text-decoration: underline; }
 
 .eq-banner {
   margin-top: 1.35rem;
-  padding: 1.15rem 1.45rem;
+  padding: 1.35rem 1.5rem 1.3rem;
   border-radius: var(--radius-md);
   border: 1px solid var(--accent-border);
   background: var(--accent-soft);
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 1.2rem;
-  align-items: center;
+  gap: 1rem;
 }
-.eq-side strong { display: block; font-size: 0.92rem; color: var(--ink); }
-.eq-side span { font-size: 0.81rem; color: var(--muted); }
-.eq-side:last-child { text-align: right; }
+.eq-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+.eq-banner-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent-dark);
+}
+.eq-port-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.eq-port-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--accent-border);
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.eq-port-chip strong { color: var(--ink); font-weight: 600; }
 .eq-core {
-  padding: 0.55rem 1.1rem;
+  padding: 1.05rem 1.35rem;
   border-radius: var(--radius-sm);
   background: var(--surface);
   border: 1px solid var(--line);
   overflow-x: auto;
 }
 .eq-core .katex-display { margin: 0; }
+.eq-core-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.4rem;
+  align-items: center;
+}
+.eq-core-pair .eq-row {
+  overflow-x: auto;
+  padding: 0.2rem 0;
+}
+.eq-banner-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1.2rem;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  padding-top: 0.15rem;
+}
+.eq-banner-foot .eq-inv {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+
+/* ---------- Domain Hamiltonian Reveal Cards & Architecture SVGs ---------- */
+.math-drawer + .math-drawer { margin-top: 0.85rem; }
+.math-eq-lead {
+  padding: 0.95rem 1.2rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  margin-bottom: 1.15rem;
+  overflow-x: auto;
+}
+.math-eq-lead .katex-display { margin: 0; }
+.math-eq-caption {
+  margin: 0.55rem 0 0 !important;
+  font-size: 0.84rem !important;
+  color: var(--muted) !important;
+  text-align: center;
+}
+.comp-diagram-wrap {
+  margin: 0 0 1.15rem;
+  padding: 1rem 1.1rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: #ffffff;
+}
+.comp-diagram {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  margin: 0 auto;
+}
+.comp-diagram-cap {
+  margin: 0.7rem auto 0 !important;
+  max-width: 860px;
+  font-size: 0.83rem !important;
+  line-height: 1.55 !important;
+  color: var(--muted) !important;
+}
+.math-subbox {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.math-subbox h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.math-subbox .eq-inline-block {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  overflow-x: auto;
+}
+.math-subbox .eq-inline-block .katex-display { margin: 0; font-size: 0.92rem; }
 
 /* ---------- Collapsible HilbNets-Style Drawers (<details>) ---------- */
 .math-drawer {
@@ -813,9 +924,8 @@ table.bench tr.row-ref td { color: var(--muted); background: #fafafa; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .meta-strip, .three-grid, .two-col, .theater-foot, .mg-stage, .mg-verdict-row, .eq-banner {
+  .meta-strip, .three-grid, .two-col, .theater-foot, .mg-stage, .mg-verdict-row, .eq-core-pair {
     grid-template-columns: 1fr;
   }
-  .eq-side:last-child { text-align: left; }
   .mbar-row { grid-template-columns: 96px minmax(0, 1fr) 128px; }
 }
