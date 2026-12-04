@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C-PHAST: Compositional Port-Hamiltonian World Models for Structured Dynamics Transfer</title>
+  <meta name="description" content="C-PHAST learns one reusable energy law per physical component and wires components through lossless ports—matching 39x–190x larger world models on real Boston Dynamics Spot while staying passive, equivariant, torque-causal, and mass-editable without retraining.">
+  <meta property="og:title" content="C-PHAST: Compositional Port-Hamiltonian World Models">
+  <meta property="og:description" content="35.5k-parameter compositional world model matching 39x–190x larger RWM and DreamerV3 on real Spot hardware while passing 4/4 zero-refit causal physics tests.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/v2/poster_stress_coast.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <script defer src="katex/katex.min.js"></script>
+  <script defer src="katex/auto-render.min.js"></script>
+  <script defer src="script.js?v=5"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap-wide topbar-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark">CP</span>
+        <span>C-PHAST</span>
+      </a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#spot-lab">Stress Tests</a>
+        <a href="#method">Method</a>
+        <a href="#spot-hardware">Real Spot</a>
+        <a href="#robotics">Cross-Robot</a>
+        <a href="#microgrid-lab">Power Grid</a>
+        <a href="#citation">Cite</a>
+        <a class="nav-cta" href="main_cphast.pdf" target="_blank" rel="noopener">Paper PDF ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- MASTHEAD (DISTILL / SAKANA-STYLE LIGHT EDITORIAL OPENING) -->
+    <section class="masthead">
+      <div class="wrap-wide">
+        <div class="masthead-head">
+          <p class="venue-line">Preprint &middot; <a href="https://arxiv.org/abs/2612.03677" target="_blank" rel="noopener">arXiv:2612.03677 &#8599;</a></p>
+          <h1>C-PHAST: Compositional Port-Hamiltonian World Models for Structured Dynamics Transfer</h1>
+          <p class="subtitle">
+            Neural world models like <strong>DreamerV3</strong> and <strong>Robotic World Model (RWM)</strong> look accurate on recorded replay, yet break the moment you cut motor power, add 50&nbsp;kg of cargo, swap quadrupeds, or wire a new generator into a grid. <strong>C-PHAST</strong> learns one reusable energy law per component type and wires components through lossless power ports&mdash;so new machines and edits transfer with zero retraining.
+          </p>
+        </div>
+
+        <div class="meta-strip">
+          <div class="meta-col">
+            <span class="meta-label">Resources</span>
+            <div class="resource-links">
+              <a class="res-btn res-primary" href="main_cphast.pdf" target="_blank" rel="noopener">Paper (PDF)</a>
+              <a class="res-btn" href="https://github.com/CVC-Lab/c-phast" target="_blank" rel="noopener">Code (GitHub)</a>
+              <a class="res-btn" href="https://huggingface.co/datasets/cvc-lab/c-phast-artifacts" target="_blank" rel="noopener">Dataset (HF)</a>
+              <a class="res-btn" href="explorer/#attachment" target="_blank" rel="noopener">Explorer ↗</a>
+            </div>
+          </div>
+          <div class="meta-col">
+            <span class="meta-label">Authors</span>
+            <div class="author-list">
+              <div><a href="https://shubham-bhardwaj.com/" target="_blank" rel="noopener">Shubham Bhardwaj</a><sup>1,2</sup></div>
+              <div><a href="https://www.cs.utexas.edu/~bajaj/" target="_blank" rel="noopener">Chandrajit Bajaj</a><sup>1</sup></div>
+            </div>
+          </div>
+          <div class="meta-col">
+            <span class="meta-label">Affiliations</span>
+            <div class="affil-list">
+              <div><sup>1</sup>UT Austin (CS &amp; Oden Institute)</div>
+              <div><sup>2</sup>Mihawk.ai</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE 4-TAB 3D SPOT STRESS-TEST STAGE (EVERY CLIP SHOWN ONCE, ABOVE THE FOLD) -->
+        <section class="theater" id="spot-lab" aria-label="Interactive 3D Spot causal physics stress tests">
+          <div class="theater-top">
+            <div>
+              <span class="section-tag">Real Frozen Spot Checkpoints &middot; Zero Retraining</span>
+              <h2 class="theater-title">Replay hides broken physics. Probe the trained models directly.</h2>
+            </div>
+            <div class="stress-tabs" role="tablist" aria-label="Choose a physical stress test">
+              <button type="button" class="stress-tab" role="tab" aria-selected="true" data-stress-tab="coast">
+                <span class="tab-num">1</span> Cut Motor Power
+              </button>
+              <button type="button" class="stress-tab" role="tab" aria-selected="false" data-stress-tab="torque">
+                <span class="tab-num">2</span> Knee Torque Pulse
+              </button>
+              <button type="button" class="stress-tab" role="tab" aria-selected="false" data-stress-tab="payload">
+                <span class="tab-num">3</span> +50 kg Cargo Edit
+              </button>
+              <button type="button" class="stress-tab" role="tab" aria-selected="false" data-stress-tab="mirror">
+                <span class="tab-num">4</span> Mirror Walk L&harr;R
+              </button>
+            </div>
+          </div>
+
+          <div class="theater-stage" data-video-modal>
+            <video id="stress-video" class="auto-video" src="videos/spot_stress_coast.mp4" poster="images/v2/poster_stress_coast.png" muted loop playsinline preload="auto"></video>
+            <span class="video-expand-hint">Click to expand</span>
+          </div>
+
+          <div class="theater-foot">
+            <div class="theater-copy">
+              <div class="theater-verdict" id="stress-verdict">
+                C-PHAST stops cleanly (0.067 rad/s, &Delta;H &le; 0) &nbsp;&middot;&nbsp; DreamerV3 drifts 1.84 rad/s (27&times;) &nbsp;&middot;&nbsp; RWM kicks at 4.54 rad/s (67&times;)
+              </div>
+              <p id="stress-story">
+                Every frame above is rolled out directly from trained Boston Dynamics Spot checkpoints with all motors turned off mid-stride (\(u = 0\) for 3.0&nbsp;s). Because C-PHAST enforces non-negative dissipation (\(R_i \succeq 0\)) and lossless ports, total energy never increases (\(\Delta H \le 0\) on 100% of starts). Without those laws, MLP (1.36&nbsp;rad/s), 190&times; larger <strong>DreamerV3 RSSM</strong> (1.84&nbsp;rad/s, 27&times;), and 39&times; larger <strong>RWM</strong> (4.54&nbsp;rad/s, 67&times;) retain phantom motion.
+              </p>
+            </div>
+            <div class="theater-bars">
+              <div class="bars-label" id="stress-bars-label">2-Seed Audited Metric &mdash; Residual Leg Speed at 3.0 s (Lower = Passive)</div>
+              <div class="mini-bars" id="stress-bars"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- VERBATIM PAPER ABSTRACT (CLEAN, UNCLUTTERED DISTILL READING MEASURE) -->
+    <section class="sec sec-abstract" id="abstract">
+      <div class="wrap-prose">
+        <p class="section-tag">Abstract</p>
+        <p class="abstract-text">
+          Predicting how a physical system behaves after a structural change, such as wiring a new generator into a power grid or reusing a leg model on another robot, is hard because the proposed configuration has no training data and testing it directly risks failure. We introduce C-PHAST, a compositional port-Hamiltonian world model that separates how components store and dissipate energy from how they interact. Repeated components share one learned local law, while power-preserving interconnections assemble them into new configurations without retraining and infer hidden starting states from partial measurement histories. For known linear systems, we establish when one component's damping drains energy from another and when an existing sensor improves estimation of a hidden state elsewhere. We also derive error margins under which predictions certify which of two proposed configurations scores better. Across microgrid reconfiguration, partial-sensing forecasting, and zero-shot quadruped transfer, C-PHAST outperforms compositional and black-box baselines. On real Boston Dynamics Spot recordings, a compact composed model matches far larger unconstrained world models on battery-cost movement selection. Probing those exact trained models without refitting exposes what trajectory replay conceals. Unconstrained baselines fit gait correlations and break under direct torque, coasting, or payload changes, whereas C-PHAST learns causal mechanics that stay passive, equivariant, and physically editable without retraining.
+        </p>
+      </div>
+    </section>
+
+    <!-- 1. HOW C-PHAST WORKS -->
+    <section class="sec" id="method">
+      <div class="wrap-prose">
+        <p class="section-tag">01 &middot; Core Idea</p>
+        <h2>Separate what a part is from how parts are wired together.</h2>
+        <p class="lead">
+          Standard world models&mdash;MLPs, GRUs, DreamerV3, or RWM&mdash;pack an entire robot or electrical grid into one monolithic neural network. That works when the machine never changes, but fails the instant you ask a structural <em>what-if</em>: bolt on a 50&nbsp;kg payload, move a leg law onto another quadruped, or plug a fifth generator into a power grid.
+        </p>
+      </div>
+
+      <div class="wrap-wide">
+        <div class="three-grid">
+          <article class="card">
+            <span class="step-num">1</span>
+            <h3>One reusable energy law per part type</h3>
+            <p>All four legs of a quadruped&mdash;or every generator in a microgrid&mdash;share a single learned energy function \(H_i(x_i)\) and positive-semidefinite damping \(R_i(x_i) \succeq 0\), so the model can never hallucinate energy out of thin air.</p>
+          </article>
+          <article class="card">
+            <span class="step-num">2</span>
+            <h3>Lossless power-preserving wiring</h3>
+            <p>Skew-symmetric coupling (\(\hat{u} = -\hat{C}\hat{y},\; \hat{C}^{\top} = -\hat{C}\)) guarantees interconnection power cancels identically at every junction (\(\hat{y}^{\top}\hat{u} = 0\)). Rewiring a grid or editing torso mass requires <strong>zero retraining</strong>.</p>
+          </article>
+          <article class="card">
+            <span class="step-num">3</span>
+            <h3>Infer hidden states through physics</h3>
+            <p>When internal currents or unobserved states are missing, C-PHAST fits the hidden starting state directly through the frozen component laws from a short sensor history before simulating candidate futures.</p>
+          </article>
+        </div>
+
+        <div class="eq-banner">
+          <div class="eq-banner-top">
+            <span class="eq-banner-eyebrow">Two-Component Power-Preserving Composition &middot; Eq. (4)</span>
+            <div class="eq-port-chips">
+              <span class="eq-port-chip"><strong>Voltage &times; Current</strong> &mdash; Electrical port</span>
+              <span class="eq-port-chip"><strong>Torque &times; Angular Velocity</strong> &mdash; Mechanical port</span>
+            </div>
+          </div>
+
+          <div class="eq-core">
+            <div class="eq-core-pair">
+              <div class="eq-row">
+                \[\dot{x}_1 = \underbrace{\colorbox{#edf4fa}{$\color{#1b4f72}{(J_1 - R_1)\nabla H_1}$}}_{\color{#1b4f72}{\text{local dynamics}}} \;-\; \underbrace{\colorbox{#fef3e6}{$\color{#9a4c00}{B_1 \hat{C}_{12} B_2^{\top}\nabla H_2}$}}_{\color{#9a4c00}{\text{interaction with component 2}}},\]
+              </div>
+              <div class="eq-row">
+                \[\dot{x}_2 = \underbrace{\colorbox{#edf4fa}{$\color{#1b4f72}{(J_2 - R_2)\nabla H_2}$}}_{\color{#1b4f72}{\text{local dynamics}}} \;+\; \underbrace{\colorbox{#fef3e6}{$\color{#9a4c00}{B_2 \hat{C}_{12}^{\top} B_1^{\top}\nabla H_1}$}}_{\color{#9a4c00}{\text{interaction with component 1}}}.\]
+              </div>
+            </div>
+          </div>
+
+          <div class="eq-banner-foot">
+            <span class="eq-inv">
+              <strong>Assembled energy &amp; lossless wiring:</strong>
+              \(H_{\mathrm{total}}(x)=\sum_i H_i(x_i)\), &nbsp;
+              \(\hat{u}=-\hat{C}\hat{y}\) with \(\hat{C}^{\top}=-\hat{C} \;\Rightarrow\; \hat{y}^{\top}\hat{u}=0\)
+            </span>
+            <span>
+              Changing \(\hat{C}\) rewires the joint trajectory while keeping every learned local law \((H_i, R_i)\) frozen.
+            </span>
+          </div>
+        </div>
+
+        <details class="math-drawer">
+          <summary>
+            <span class="drawer-pill">Math Details</span>
+            <span>Network-level stability, remote observability &amp; certified candidate ranking (Theorems 3.2, 3.4 &amp; Sec. 3.8)</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="two-col">
+              <div>
+                <h4>When lossless wiring routes damping &amp; sensing across a network</h4>
+                <p>For linear port-Hamiltonian networks, Theorems 3.2 and 3.4 derive exact Gramian conditions showing when a lossless cable or mechanical joint drains disturbance energy from an undamped component to a remote damper, and when an existing voltage or pose sensor makes an unmeasured state elsewhere observable.</p>
+              </div>
+              <div>
+                <h4>Joint error margins for counterfactual decisions</h4>
+                <p>When two proposed actions or wiring layouts branch from the same uncertain starting state, bounding their score difference jointly preserves shared uncertainty cancellation&mdash;certifying <strong>74/81</strong> cross-graph rankings vs. <strong>62/81</strong> for separate per-candidate bounds.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 2. REAL BOSTON DYNAMICS SPOT BENCHMARK -->
+    <section class="sec" id="spot-hardware">
+      <div class="wrap-prose">
+        <p class="section-tag">02 &middot; Real Hardware Benchmark</p>
+        <h2>Matching 39&times;&ndash;190&times; larger world models on real Boston Dynamics Spot.</h2>
+        <p class="lead">
+          All five models below train strictly on real Spot onboard recordings using identical 22-D physical inputs (body wrenches, 12-D leg motor torques, 4-D foot stance flags), evaluated leave-one-bag-out across <strong>82 held-out 20-second walks</strong> and <strong>4,152 battery-cost selection decisions</strong>.
+        </p>
+      </div>
+
+      <div class="wrap-wide">
+        <div class="two-col">
+          <figure class="media-card" data-video-modal>
+            <div class="media-frame">
+              <video class="auto-video" src="videos/spot_lab_simulator.mp4" poster="images/v2/spot_lab_simulator_poster.png" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <strong>Real Spot battery pricing:</strong> Using predicted positive leg work from one shared leg law, C-PHAST achieves <strong>90.5%</strong> near-best battery choices and <strong>64.5&nbsp;J</strong> 20-second work error&mdash;39% lower than RWM (105.8&nbsp;J) and 5.6&times; lower than DreamerV3 RSSM (361.9&nbsp;J).
+            </figcaption>
+          </figure>
+
+          <figure class="media-card">
+            <div class="media-frame media-light">
+              <img src="images/v2/opening_spot_context.png" class="zoomable" alt="Real Spot onboard camera views aligned with the registered 3D lab scan and auxiliary twin.">
+            </div>
+            <figcaption>
+              <strong>Hardware provenance (Fig. 10):</strong> Spot's real onboard recordings aligned with the registered 3D lab scan. Zero simulator-trained weights enter either the benchmark table below or the 4 stress tests above.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-head">
+            <h3>Unified Five-Model Benchmark on Real Spot (2-Seed Means, 5 Leave-One-Bag-Out Folds)</h3>
+            <span>35.5k C-PHAST vs. 1.38M RWM &amp; 6.73M DreamerV3 RSSM</span>
+          </div>
+          <table class="bench">
+            <thead>
+              <tr>
+                <th>Dynamics Model</th>
+                <th class="num">Params</th>
+                <th class="num">Power err. (W) &darr;</th>
+                <th class="num">20 s work err. (J) &darr;</th>
+                <th class="num">Within 1% of best &uarr;</th>
+                <th class="num">Extra energy &darr;</th>
+                <th>Causal stress tests</th>
+              </tr>
+            </thead>
+            <tbody id="spot-bench-body"></tbody>
+          </table>
+        </div>
+
+        <details class="math-drawer">
+          <summary>
+            <span class="drawer-pill">Math Details</span>
+            <span>How C-PHAST composes the Spot quadruped Hamiltonian (1 body law + 4 shared legs + stance port)</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="math-eq-lead">
+              \[H_{\mathrm{Spot}}(x) = \underbrace{\colorbox{#edf4fa}{$\displaystyle\color{#1b4f72}{H_b(x_b;\,\theta_b)}$}}_{\color{#1b4f72}{\text{one body law}}} \;+\; \underbrace{\colorbox{#edf8f5}{$\displaystyle\color{#0f766e}{\sum_{i=1}^{4} H_{\ell}(x_i;\,\theta_{\ell})}$}}_{\color{#0f766e}{\text{one leg law, four states}}}\]
+              <p class="math-eq-caption">
+                Each block stores kinetic + potential energy \(H_{\alpha}(q_{\alpha},p_{\alpha}) = \tfrac{1}{2}p_{\alpha}^{\top}M_{\alpha}(q_{\alpha})^{-1}p_{\alpha} + V_{\alpha}(q_{\alpha})\) with canonical momentum \(p_{\alpha}=M_{\alpha}(q_{\alpha})v_{\alpha}\). Factorizing the 6-DOF torso (\(\sim 39\text{ kg}\)) from the four 3-DOF legs (\(\sim 0.017\text{ kg}\cdot\text{m}^2\)) avoids a \(2{,}300\times\) cross-scale solve while sharing one set of leg parameters \(\theta_{\ell}\) across all four limbs.
+              </p>
+            </div>
+
+            <div class="comp-diagram-wrap">
+              <svg class="comp-diagram" viewBox="0 0 860 335" role="img" aria-label="Compositional Spot architecture: one body law, four shared leg laws, lossless skew coupling, and equivariant stance contact port">
+                <defs>
+                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1b4f72"/>
+                  </marker>
+                  <marker id="arr-teal" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#0f766e"/>
+                  </marker>
+                  <marker id="arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+                  </marker>
+                </defs>
+
+                <!-- Body wrench input -->
+                <line x1="205" y1="42" x2="313" y2="42" stroke="#475569" stroke-width="1.6" marker-end="url(#arr-slate)"/>
+                <text x="256" y="34" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" fill="#334155"><tspan font-style="italic">w</tspan><tspan dy="3" font-size="9">b</tspan><tspan dy="-3"> ∈ ℝ⁶</tspan></text>
+
+                <!-- Body block -->
+                <rect x="318" y="14" width="224" height="56" rx="6" fill="#edf4fa" stroke="#1b4f72" stroke-width="1.5"/>
+                <text x="430" y="37" text-anchor="middle" font-family="Inter, sans-serif" font-size="13.5" font-weight="700" fill="#111827">Body: <tspan font-style="italic">H</tspan><tspan dy="3" font-size="9.5" font-weight="600">b</tspan><tspan dy="-3" font-weight="600">(<tspan font-style="italic">q</tspan></tspan><tspan dy="3" font-size="9.5" font-weight="600">b</tspan><tspan dy="-3" font-weight="600">, <tspan font-style="italic">p</tspan></tspan><tspan dy="3" font-size="9.5" font-weight="600">b</tspan><tspan dy="-3" font-weight="600">; θ</tspan><tspan dy="3" font-size="9.5" font-weight="600">b</tspan><tspan dy="-3" font-weight="600">)</tspan></text>
+                <text x="430" y="56" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#334155"><tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="8.5">b</tspan><tspan dy="-2.5"> ∈ ℝ⁶,  </tspan><tspan font-style="italic">p</tspan><tspan dy="2.5" font-size="8.5">b</tspan><tspan dy="-2.5"> = </tspan><tspan font-style="italic">M</tspan><tspan dy="2.5" font-size="8.5">b</tspan><tspan dy="-2.5">(</tspan><tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="8.5">b</tspan><tspan dy="-2.5">)</tspan><tspan font-style="italic">v</tspan><tspan dy="2.5" font-size="8.5">b</tspan></text>
+
+                <!-- Side annotations -->
+                <text x="148" y="88" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1b4f72">Lossless skew coupling</text>
+                <text x="148" y="106" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#1b4f72"><tspan font-style="italic">Ĉ</tspan><tspan dy="2.5" font-size="8.5">ib</tspan><tspan dy="-2.5">, </tspan><tspan font-style="italic">Ĉ</tspan><tspan dy="2.5" font-size="8.5">ij</tspan><tspan dy="-2.5">  (</tspan><tspan font-style="italic">v</tspan><tspan dy="-3.5" font-size="8.5">⊤</tspan><tspan dy="3.5" font-style="italic">Ĉv</tspan><tspan> = 0)</tspan></text>
+
+                <text x="712" y="72" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.8" font-weight="600" fill="#0f766e">Each <tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5"> ∈ ℝ³,  </tspan><tspan font-style="italic">p</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5"> = </tspan><tspan font-style="italic">M</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">(</tspan><tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5">)</tspan><tspan font-style="italic">v</tspan><tspan dy="2.5" font-size="8.5">i</tspan></text>
+                <text x="712" y="90" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#0f766e">Same θ<tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">, separate states</tspan></text>
+
+                <!-- Body-to-leg solid bidirectional arrows -->
+                <line x1="430" y1="74" x2="122" y2="128" stroke="#1b4f72" stroke-width="1.65" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+                <line x1="430" y1="74" x2="328" y2="128" stroke="#1b4f72" stroke-width="1.65" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+                <line x1="430" y1="74" x2="532" y2="128" stroke="#1b4f72" stroke-width="1.65" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+                <line x1="430" y1="74" x2="738" y2="128" stroke="#1b4f72" stroke-width="1.65" marker-start="url(#arr-blue)" marker-end="url(#arr-blue)"/>
+
+                <!-- Four shared leg blocks -->
+                <g font-family="Inter, sans-serif">
+                  <rect x="34" y="132" width="176" height="50" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.4"/>
+                  <text x="122" y="153" text-anchor="middle" font-size="13" font-weight="650" fill="#111827">Front left: <tspan font-style="italic">x</tspan><tspan dy="2.5" font-size="9">1</tspan></text>
+                  <text x="122" y="171" text-anchor="middle" font-size="12" fill="#0f766e"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">(· ; θ</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <rect x="240" y="132" width="176" height="50" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.4"/>
+                  <text x="328" y="153" text-anchor="middle" font-size="13" font-weight="650" fill="#111827">Front right: <tspan font-style="italic">x</tspan><tspan dy="2.5" font-size="9">2</tspan></text>
+                  <text x="328" y="171" text-anchor="middle" font-size="12" fill="#0f766e"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">(· ; θ</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <rect x="444" y="132" width="176" height="50" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.4"/>
+                  <text x="532" y="153" text-anchor="middle" font-size="13" font-weight="650" fill="#111827">Hind left: <tspan font-style="italic">x</tspan><tspan dy="2.5" font-size="9">3</tspan></text>
+                  <text x="532" y="171" text-anchor="middle" font-size="12" fill="#0f766e"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">(· ; θ</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <rect x="650" y="132" width="176" height="50" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.4"/>
+                  <text x="738" y="153" text-anchor="middle" font-size="13" font-weight="650" fill="#111827">Hind right: <tspan font-style="italic">x</tspan><tspan dy="2.5" font-size="9">4</tspan></text>
+                  <text x="738" y="171" text-anchor="middle" font-size="12" fill="#0f766e"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">(· ; θ</tspan><tspan dy="2.5" font-size="8.5">ℓ</tspan><tspan dy="-2.5">)</tspan></text>
+                </g>
+
+                <!-- Dashed curved leg-leg skew couplings -->
+                <g fill="none" stroke="#0f766e" stroke-width="1.25" stroke-dasharray="5 4" opacity="0.8">
+                  <path d="M 122 185 Q 225 224 328 185" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+                  <path d="M 328 185 Q 430 224 532 185" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+                  <path d="M 532 185 Q 635 224 738 185" marker-start="url(#arr-teal)" marker-end="url(#arr-teal)"/>
+                  <path d="M 122 185 Q 327 244 532 185"/>
+                  <path d="M 328 185 Q 533 244 738 185"/>
+                  <path d="M 122 185 Q 430 264 738 185"/>
+                </g>
+                <text x="430" y="247" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#0f766e">Leg–leg coupling <tspan font-style="italic">Ĉ</tspan><tspan dy="2.5" font-size="8.5">ij</tspan></text>
+
+                <!-- External stance contact port arrows -->
+                <g stroke="#475569" stroke-width="1.5" marker-end="url(#arr-slate)">
+                  <line x1="122" y1="274" x2="122" y2="188"/>
+                  <line x1="328" y1="274" x2="328" y2="188"/>
+                  <line x1="532" y1="274" x2="532" y2="188"/>
+                  <line x1="738" y1="274" x2="738" y2="188"/>
+                </g>
+                <g font-family="Inter, sans-serif" font-size="11" fill="#475569">
+                  <text x="114" y="264" text-anchor="end"><tspan font-style="italic">u</tspan><tspan dy="2.5" font-size="8.5">ℓ,fl</tspan><tspan dy="-6" font-size="8">ext</tspan></text>
+                  <text x="320" y="264" text-anchor="end"><tspan font-style="italic">u</tspan><tspan dy="2.5" font-size="8.5">ℓ,fr</tspan><tspan dy="-6" font-size="8">ext</tspan></text>
+                  <text x="540" y="264" text-anchor="start"><tspan font-style="italic">u</tspan><tspan dy="2.5" font-size="8.5">ℓ,hl</tspan><tspan dy="-6" font-size="8">ext</tspan></text>
+                  <text x="746" y="264" text-anchor="start"><tspan font-style="italic">u</tspan><tspan dy="2.5" font-size="8.5">ℓ,hr</tspan><tspan dy="-6" font-size="8">ext</tspan></text>
+                </g>
+
+                <!-- Shared stance contact port bar -->
+                <rect x="34" y="276" width="792" height="44" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.35"/>
+                <text x="430" y="303" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" fill="#111827">
+                  <tspan font-weight="700">Equivariant shared stance contact port φ:</tspan>
+                  <tspan dx="6" font-style="italic">u</tspan><tspan dy="2.5" font-size="8.5">ℓ,i</tspan><tspan dy="-6" font-size="8">ext</tspan><tspan dy="3.5"> = τ</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5"> + </tspan><tspan font-style="italic">s</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5">(−α</tspan><tspan dy="2.5" font-size="8.5">φ</tspan><tspan dy="-2.5">(·) ⊙ τ</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5"> + δ</tspan><tspan dy="2.5" font-size="8.5">φ</tspan><tspan dy="-2.5">(·))</tspan>
+                  <tspan dx="8" fill="#64748b">(exact τ<tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5"> in swing </tspan><tspan font-style="italic">s</tspan><tspan dy="2.5" font-size="8.5">i</tspan><tspan dy="-2.5"> = 0)</tspan></tspan>
+                </text>
+              </svg>
+              <p class="comp-diagram-cap">
+                <strong>Figure 5 architecture:</strong> All four legs share one storage, inertia, damping, and contact-port parameter set \(\theta_{\ell}\) while evolving separate states. Solid links show body&ndash;leg coupling \(\hat{C}_{ib}\) and dashed links show leg&ndash;leg coupling \(\hat{C}_{ij}\), acting skew-symmetrically on power-conjugate velocities \(v=M(q)^{-1}p\).
+              </p>
+            </div>
+
+            <div class="two-col">
+              <div class="math-subbox">
+                <h4>Lossless skew coupling across body &amp; legs</h4>
+                <div class="eq-inline-block">
+                  \[c_b = -\sum_{i=1}^{4}\hat{C}_{bi}v_i, \qquad c_i = -\hat{C}_{ib}v_b - \sum_{j \ne i}\hat{C}_{ij}v_j\]
+                </div>
+                <p>With \(\hat{C}_{bi}=-\hat{C}_{ib}^{\top}\) and \(\hat{C}_{ji}=-\hat{C}_{ij}^{\top}\), internal coupling power vanishes identically (\(v_b^{\top}c_b + \sum_i v_i^{\top}c_i = 0\)), guaranteeing strict unforced passivity (\(\dot{H}_{\mathrm{Spot}} \le 0\)) and zero-refit cargo mass scaling on \(M_b\).</p>
+              </div>
+              <div class="math-subbox">
+                <h4>Equivariant shared stance contact port</h4>
+                <div class="eq-inline-block">
+                  \[u_{\ell,i}^{\mathrm{ext}} = \tau_i + s_i\bigl(-\alpha_{\phi}(\cdot)\odot\tau_i + \delta_{\phi}(\cdot)\bigr)\]
+                </div>
+                <p>One parameter-shared network \(\phi\) runs identically on all four legs with hip-sign symmetry. In swing (\(s_i=0\)) it reduces identically to exact motor torque \(\tau_i\); during unforced coasting (\(\tau_i=0, s_i=0, w_b=0\)) external work is strictly zero.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="math-drawer">
+          <summary>
+            <span class="drawer-pill">Paper Figures</span>
+            <span>Inspect full paper plots: 2-seed stress-test sweeps (Fig. 13) &amp; battery breakdown (Fig. 12)</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="two-col">
+              <figure class="media-card">
+                <img src="images/v2/spot_perturbation_evidence.png" class="zoomable" alt="Paper Figure 13: Four physical stress tests across 2 seeds.">
+                <figcaption><strong>Figure 13:</strong> Full 2-seed curves and seed ranges for coasting, torque sweep, payload edit, and mirror symmetry.</figcaption>
+              </figure>
+              <figure class="media-card">
+                <img src="images/v2/spot_decision_evidence.png" class="zoomable" alt="Paper Figure 12: Predicted leg work cuts power error and excess battery energy.">
+                <figcaption><strong>Figure 12:</strong> Predicted leg work cuts mean battery power error to <strong>10.96&nbsp;W</strong> (vs. 18.77&nbsp;W path/arm regression).</figcaption>
+              </figure>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 3. ZERO-SHOT CROSS-ROBOT TRANSFER -->
+    <section class="sec" id="robotics">
+      <div class="wrap-prose">
+        <p class="section-tag">03 &middot; Zero-Shot Embodiment Transfer</p>
+        <h2>Train on ANYmal-D. Deploy on Unitree Go2 without retraining.</h2>
+        <p class="lead">
+          What happens when a leg dynamics law trained exclusively on one quadruped (ANYmal-D) is dropped onto a completely different robot (Unitree Go2) with different mass, link lengths, and actuators? A Fixed-dim GRU fits ANYmal-D <strong>9&times; tighter</strong> than C-PHAST (0.005 vs. 0.045&nbsp;rad<sup>2</sup>), yet blows up <strong>21&times;</strong> on Go2. <strong>C-PHAST</strong> achieves the lowest unseen-robot error at every horizon (<strong>0.073&nbsp;rad<sup>2</sup></strong>) and extends executed lateral push survival by <strong>+5.25 steps</strong>.
+        </p>
+      </div>
+
+      <div class="wrap-wide">
+        <div class="two-col">
+          <figure class="media-card" data-video-modal>
+            <div class="media-frame">
+              <video class="auto-video" src="videos/anymal_to_go2_source_target_comparison_slow8.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <strong>Source &rarr; target transfer (0.125&times; slow-mo):</strong> One shared leg law trained strictly on ANYmal-D transfers directly to Go2 with zero Go2 trajectories (<strong>0.073</strong> vs. 0.112 Fixed-dim GRU, 0.145 Monolithic PHAST).
+            </figcaption>
+          </figure>
+
+          <figure class="media-card" data-video-modal>
+            <div class="media-frame">
+              <video class="auto-video" src="videos/go2_zero_shot_model_failure_comparison_slow8.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <strong>Zero-shot stability across seeds:</strong> Unconstrained shared-leg baselines (Shared-GRU, DeepSets) drift or diverge under shifted dynamics; C-PHAST stays bounded on <strong>5/5 seeds</strong>.
+            </figcaption>
+          </figure>
+
+          <figure class="media-card" data-video-modal>
+            <div class="media-frame">
+              <video class="auto-video" src="videos/go2_lateral_push_envelope_3tile.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <strong>Executed push recovery (20 scenarios):</strong> Selecting recovery commands online from 8-step C-PHAST forecasts extends survival to <strong>121.80 steps</strong> vs. 114.65 nominal / 116.55 best fixed command.
+            </figcaption>
+          </figure>
+
+          <figure class="media-card" data-video-modal>
+            <div class="media-frame">
+              <video class="auto-video" src="videos/cphast_candidate_futures_interpreted_h264.mp4" muted loop playsinline preload="metadata"></video>
+              <span class="video-expand-hint">Click to expand</span>
+            </div>
+            <figcaption>
+              <strong>Branchable futures from one state:</strong> Rolling out competing commands from a single Go2 state lets the selector pick the best-survival action on <strong>14/20</strong> scenarios (vs. 11/20 state-only).
+            </figcaption>
+          </figure>
+        </div>
+
+        <figure class="media-card media-wide-fig">
+          <div class="media-frame media-light">
+            <img src="images/v2/isaaclab_rollout_vs_horizon.png" class="zoomable" alt="Figure 8: Source-to-target crossover from ANYmal-D to Unitree Go2 across 1 to 50 steps.">
+          </div>
+          <figcaption>
+            <strong>Figure 8 &mdash; The Source-to-Target Crossover:</strong> Fixed-dim GRUs memorize ANYmal-D tighter (top), yet C-PHAST delivers the lowest zero-shot error on Go2 across every single horizon from 1 to 50 steps (bottom), beating persistence by more than 2&times; (0.073 vs. 0.152).
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. SECOND DOMAIN: PLAIN-ENGLISH INTERACTIVE POWER GRID LAB -->
+    <section class="sec" id="microgrid-lab">
+      <div class="wrap-prose">
+        <p class="section-tag">04 &middot; Second Physical Domain &mdash; Power Grids</p>
+        <h2>Choose where to add a new generator&mdash;without overloading the grid.</h2>
+        <p class="lead">
+          <strong>The task:</strong> Given an existing electrical microgrid, decide <strong>where to connect a new power generator (DGU)</strong> so that voltages and cable currents stay within safe operating limits across the entire network&mdash;<em>before</em> flipping the switch.
+        </p>
+        <p class="body-copy">
+          <strong>The catch:</strong> You only have training data from <strong>one isolated generator</strong> (never wired into this network) and can only measure station voltages, not the hidden currents inside the wires. Because electrical power (Voltage&nbsp;&times;&nbsp;Current) shares the exact same port-Hamiltonian conservation structure as mechanical power (Torque&nbsp;&times;&nbsp;Velocity), C-PHAST composes that single-generator law onto the unseen 5-station grid with zero retraining. Below, switch Generator 5 between <strong>Station 1</strong> and <strong>Station 3</strong>: under heavy load, <strong>C-PHAST catches the 404.5&nbsp;mA overload</strong> (&gt;400&nbsp;mA) that Compositional pHNN misses (395.3&nbsp;mA).
+        </p>
+      </div>
+
+      <div class="wrap-wide">
+        <div class="lab-shell">
+          <div class="lab-toolbar">
+            <div class="lab-controls-group">
+              <span class="lab-label">Grid load condition</span>
+              <select id="mg-scenario" class="lab-select" aria-label="Select microgrid load condition"></select>
+            </div>
+            <div class="lab-controls-group">
+              <span class="lab-label">Plug New Generator 5 into</span>
+              <div class="segmented" role="tablist" aria-label="Choose attachment station">
+                <button type="button" role="tab" aria-selected="false" data-mg-cand="A">Station 1</button>
+                <button type="button" role="tab" aria-selected="true" data-mg-cand="B">Station 3</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-body">
+            <p id="mg-desc" class="lab-desc"></p>
+            <div class="mg-stage">
+              <div class="mg-pane">
+                <div class="mg-pane-title">
+                  <h3>5-Station Microgrid Wiring</h3>
+                  <span id="mg-ref-pill" class="status-pill fail">Loading&hellip;</span>
+                </div>
+                <svg id="mg-svg" viewBox="0 0 460 245" role="img" aria-label="Interactive five-station DC microgrid schematic"></svg>
+                <div class="mg-legend">
+                  Cable load: <strong style="color:var(--accent)">&lt;320 mA safe</strong> &middot; <strong style="color:var(--amber)">320&ndash;400 mA caution</strong> &middot; <strong style="color:var(--danger)">&gt;400 mA overload</strong>
+                </div>
+              </div>
+
+              <div class="mg-pane">
+                <div class="mg-pane-title">
+                  <h3>Current on Shared Cable (Station 2 &harr; 3)</h3>
+                  <span class="mono-note">Safety limit = 400.0 mA</span>
+                </div>
+                <canvas id="mg-canvas" width="560" height="238"></canvas>
+                <div class="mg-scrubber">
+                  <button type="button" class="res-btn" id="mg-play">Pause</button>
+                  <button type="button" class="res-btn" id="mg-reset">Reset</button>
+                  <input type="range" id="mg-slider" min="0" max="159" value="0" aria-label="Scrub microgrid time">
+                  <span class="mono-clock" id="mg-clock">0.00 s</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mg-verdict-row">
+              <div class="verdict-box">
+                <div class="v-name">True Physical Outcome</div>
+                <div class="v-val" id="mg-v-ref">&mdash;</div>
+                <div class="v-note" id="mg-n-ref">&mdash;</div>
+              </div>
+              <div class="verdict-box ours">
+                <div class="v-name">C-PHAST Forecast</div>
+                <div class="v-val" id="mg-v-cph">&mdash;</div>
+                <div class="v-note" id="mg-n-cph">&mdash;</div>
+              </div>
+              <div class="verdict-box">
+                <div class="v-name">Compositional pHNN</div>
+                <div class="v-val" id="mg-v-phnn">&mdash;</div>
+                <div class="v-note" id="mg-n-phnn">&mdash;</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <details class="math-drawer">
+          <summary>
+            <span class="drawer-pill">Math Details</span>
+            <span>How C-PHAST composes the DC microgrid Hamiltonian (n shared DGUs + m lines + incidence coupling)</span>
+          </summary>
+          <div class="drawer-body">
+            <div class="math-eq-lead">
+              \[H_{\mathrm{grid}}(x) = \underbrace{\colorbox{#edf8f5}{$\displaystyle\color{#0f766e}{\sum_{i=1}^{n} H_{\theta}(q_{C,i},\,\phi_{L,i})}$}}_{\color{#0f766e}{\text{one shared DGU law, } n \text{ units}}} \;+\; \underbrace{\colorbox{#edf4fa}{$\displaystyle\color{#1b4f72}{\sum_{k=1}^{m} \frac{\phi_{e,k}^{2}}{2 L_{e,k}}}$}}_{\color{#1b4f72}{m \text{ transmission lines}}}\]
+              <p class="math-eq-caption">
+                Each generator (DGU) shares one learned energy law \(H_{\theta}(q_C,\phi_L) = U_{\theta}(q_C) + \tfrac{\phi_L^2}{2 M_{\theta}(q_C)}\) giving bus voltage \(v_i = \partial_{q_{C,i}} H_{\theta}\) and internal current \(i_i = \partial_{\phi_{L,i}} H_{\theta}\), while each cable stores magnetic energy \(\phi_{e,k}^2 / (2 L_{e,k})\) with line current \(i_{e,k} = \phi_{e,k} / L_{e,k}\).
+              </p>
+            </div>
+
+            <div class="comp-diagram-wrap">
+              <svg class="comp-diagram" viewBox="0 0 830 315" role="img" aria-label="Compositional DC microgrid architecture: n shared DGU laws wired to m transmission lines through lossless skew incidence coupling A_kappa">
+                <defs>
+                  <marker id="mg-arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#1b4f72"/>
+                  </marker>
+                  <marker id="mg-arr-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569"/>
+                  </marker>
+                </defs>
+
+                <!-- Top external inputs -->
+                <g stroke="#475569" stroke-width="1.45" marker-end="url(#mg-arr-slate)">
+                  <line x1="110" y1="20" x2="110" y2="45"/>
+                  <line x1="305" y1="20" x2="305" y2="45"/>
+                  <line x1="500" y1="20" x2="500" y2="45"/>
+                  <line x1="720" y1="20" x2="720" y2="45"/>
+                </g>
+                <g font-family="Inter, sans-serif" font-size="11" fill="#475569" text-anchor="middle">
+                  <text x="110" y="13"><tspan font-style="italic">V</tspan><tspan dy="2.5" font-size="8">src,1</tspan><tspan dy="-2.5">, </tspan><tspan font-style="italic">I</tspan><tspan dy="2.5" font-size="8">load,1</tspan></text>
+                  <text x="305" y="13"><tspan font-style="italic">V</tspan><tspan dy="2.5" font-size="8">src,2</tspan><tspan dy="-2.5">, </tspan><tspan font-style="italic">I</tspan><tspan dy="2.5" font-size="8">load,2</tspan></text>
+                  <text x="500" y="13"><tspan font-style="italic">V</tspan><tspan dy="2.5" font-size="8">src,3</tspan><tspan dy="-2.5">, </tspan><tspan font-style="italic">I</tspan><tspan dy="2.5" font-size="8">load,3</tspan></text>
+                  <text x="720" y="13"><tspan font-style="italic">V</tspan><tspan dy="2.5" font-size="8">src,n</tspan><tspan dy="-2.5">, </tspan><tspan font-style="italic">I</tspan><tspan dy="2.5" font-size="8">load,n</tspan></text>
+                </g>
+
+                <!-- Shared DGU blocks -->
+                <g font-family="Inter, sans-serif">
+                  <rect x="28" y="48" width="164" height="54" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.45"/>
+                  <text x="110" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">DGU 1: (<tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="9">1</tspan><tspan dy="-2.5">, φ</tspan><tspan dy="2.5" font-size="9">1</tspan><tspan dy="-2.5">)</tspan></text>
+                  <text x="110" y="89" text-anchor="middle" font-size="11.8" fill="#0f766e"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">θ</tspan><tspan dy="-2.5">(· ; θ</tspan><tspan dy="2.5" font-size="8.5">DGU</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <rect x="223" y="48" width="164" height="54" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.45"/>
+                  <text x="305" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">DGU 2: (<tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5">, φ</tspan><tspan dy="2.5" font-size="9">2</tspan><tspan dy="-2.5">)</tspan></text>
+                  <text x="305" y="89" text-anchor="middle" font-size="11.8" fill="#0f766e"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">θ</tspan><tspan dy="-2.5">(· ; θ</tspan><tspan dy="2.5" font-size="8.5">DGU</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <rect x="418" y="48" width="164" height="54" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.45"/>
+                  <text x="500" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">DGU 3: (<tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="9">3</tspan><tspan dy="-2.5">, φ</tspan><tspan dy="2.5" font-size="9">3</tspan><tspan dy="-2.5">)</tspan></text>
+                  <text x="500" y="89" text-anchor="middle" font-size="11.8" fill="#0f766e"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">θ</tspan><tspan dy="-2.5">(· ; θ</tspan><tspan dy="2.5" font-size="8.5">DGU</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <text x="610" y="80" text-anchor="middle" font-size="18" font-weight="700" fill="#94a3b8">&middot;&middot;&middot;</text>
+
+                  <rect x="638" y="48" width="164" height="54" rx="6" fill="#edf8f5" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5 3"/>
+                  <text x="720" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">New DGU <tspan font-style="italic">n</tspan>: (<tspan font-style="italic">q</tspan><tspan dy="2.5" font-size="9">n</tspan><tspan dy="-2.5">, φ</tspan><tspan dy="2.5" font-size="9">n</tspan><tspan dy="-2.5">)</tspan></text>
+                  <text x="720" y="89" text-anchor="middle" font-size="11.8" fill="#0f766e">Same θ<tspan dy="2.5" font-size="8.5">DGU</tspan><tspan dy="-2.5"> (zero refit)</tspan></text>
+                </g>
+
+                <!-- Incidence coupling band -->
+                <rect x="28" y="126" width="774" height="44" rx="7" fill="#fef3e6" stroke="#d97706" stroke-width="1.35"/>
+                <text x="415" y="145" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#9a4c00">Lossless skew incidence coupling  <tspan font-style="italic">Ĉ</tspan><tspan dy="2.5" font-size="9">κ</tspan><tspan dy="-2.5"> = [ 0 , −</tspan><tspan font-style="italic">A</tspan><tspan dy="2.5" font-size="9">κ</tspan><tspan dy="-2.5"> ;  </tspan><tspan font-style="italic">A</tspan><tspan dy="2.5" font-size="9">κ</tspan><tspan dy="-6" font-size="8.5">⊤</tspan><tspan dy="3.5">, 0 ]</tspan></text>
+                <text x="415" y="162" text-anchor="middle" font-family="Inter, sans-serif" font-size="11.5" fill="#9a4c00">Injected bus currents +<tspan font-style="italic">A</tspan><tspan dy="2.5" font-size="8.5">κ</tspan><tspan dy="-2.5"> </tspan><tspan font-style="italic">i</tspan><tspan dy="2.5" font-size="8.5">e</tspan><tspan dy="-2.5">  ↔  Cable voltage drops −</tspan><tspan font-style="italic">A</tspan><tspan dy="2.5" font-size="8.5">κ</tspan><tspan dy="-6" font-size="8">⊤</tspan><tspan dy="3.5" font-style="italic">v</tspan><tspan>   (</tspan><tspan font-style="italic">v</tspan><tspan dy="-3.5" font-size="8">⊤</tspan><tspan dy="3.5" font-style="italic">A</tspan><tspan dy="2.5" font-size="8.5">κ</tspan><tspan dy="-2.5" font-style="italic">i</tspan><tspan dy="2.5" font-size="8.5">e</tspan><tspan dy="-2.5"> − </tspan><tspan font-style="italic">i</tspan><tspan dy="2.5" font-size="8.5">e</tspan><tspan dy="-6" font-size="8">⊤</tspan><tspan dy="3.5" font-style="italic">A</tspan><tspan dy="2.5" font-size="8.5">κ</tspan><tspan dy="-6" font-size="8">⊤</tspan><tspan dy="3.5" font-style="italic">v</tspan><tspan> = 0)</tspan></text>
+
+                <!-- Bidirectional arrows between DGUs and coupling band -->
+                <g stroke="#1b4f72" stroke-width="1.6" marker-start="url(#mg-arr-blue)" marker-end="url(#mg-arr-blue)">
+                  <line x1="110" y1="104" x2="110" y2="124"/>
+                  <line x1="305" y1="104" x2="305" y2="124"/>
+                  <line x1="500" y1="104" x2="500" y2="124"/>
+                  <line x1="720" y1="104" x2="720" y2="124"/>
+                </g>
+
+                <!-- Bidirectional arrows between coupling band and lines -->
+                <g stroke="#1b4f72" stroke-width="1.6" marker-start="url(#mg-arr-blue)" marker-end="url(#mg-arr-blue)">
+                  <line x1="175" y1="172" x2="175" y2="196"/>
+                  <line x1="405" y1="172" x2="405" y2="196"/>
+                  <line x1="665" y1="172" x2="665" y2="196"/>
+                </g>
+
+                <!-- Transmission line blocks -->
+                <g font-family="Inter, sans-serif">
+                  <rect x="85" y="198" width="180" height="48" rx="6" fill="#edf4fa" stroke="#1b4f72" stroke-width="1.45"/>
+                  <text x="175" y="218" text-anchor="middle" font-size="12.8" font-weight="700" fill="#111827">Line <tspan font-style="italic">e</tspan><tspan dy="2.5" font-size="8.5">1</tspan><tspan dy="-2.5">: flux φ</tspan><tspan dy="2.5" font-size="8.5">e,1</tspan></text>
+                  <text x="175" y="236" text-anchor="middle" font-size="11.5" fill="#1b4f72"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">e</tspan><tspan dy="-2.5"> = φ</tspan><tspan dy="2.5" font-size="8.5">e,1</tspan><tspan dy="-6" font-size="8">2</tspan><tspan dy="3.5"> / (2 </tspan><tspan font-style="italic">L</tspan><tspan dy="2.5" font-size="8.5">e,1</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <rect x="315" y="198" width="180" height="48" rx="6" fill="#edf4fa" stroke="#1b4f72" stroke-width="1.45"/>
+                  <text x="405" y="218" text-anchor="middle" font-size="12.8" font-weight="700" fill="#111827">Line <tspan font-style="italic">e</tspan><tspan dy="2.5" font-size="8.5">2</tspan><tspan dy="-2.5">: flux φ</tspan><tspan dy="2.5" font-size="8.5">e,2</tspan></text>
+                  <text x="405" y="236" text-anchor="middle" font-size="11.5" fill="#1b4f72"><tspan font-style="italic">H</tspan><tspan dy="2.5" font-size="8.5">e</tspan><tspan dy="-2.5"> = φ</tspan><tspan dy="2.5" font-size="8.5">e,2</tspan><tspan dy="-6" font-size="8">2</tspan><tspan dy="3.5"> / (2 </tspan><tspan font-style="italic">L</tspan><tspan dy="2.5" font-size="8.5">e,2</tspan><tspan dy="-2.5">)</tspan></text>
+
+                  <text x="535" y="227" text-anchor="middle" font-size="18" font-weight="700" fill="#94a3b8">&middot;&middot;&middot;</text>
+
+                  <rect x="575" y="198" width="180" height="48" rx="6" fill="#edf4fa" stroke="#1b4f72" stroke-width="1.6" stroke-dasharray="5 3"/>
+                  <text x="665" y="218" text-anchor="middle" font-size="12.8" font-weight="700" fill="#111827">New Cable <tspan font-style="italic">e</tspan><tspan dy="2.5" font-size="8.5">m</tspan><tspan dy="-2.5">: φ</tspan><tspan dy="2.5" font-size="8.5">e,m</tspan></text>
+                  <text x="665" y="236" text-anchor="middle" font-size="11.5" fill="#1b4f72">Connects DGU <tspan font-style="italic">n</tspan> via <tspan font-style="italic">A</tspan><tspan dy="2.5" font-size="8.5">κ</tspan></text>
+                </g>
+
+                <!-- Bottom wiring note bar -->
+                <rect x="28" y="264" width="774" height="38" rx="7" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.3"/>
+                <text x="415" y="288" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.2" fill="#111827">
+                  <tspan font-weight="700">Zero-shot graph reconfiguration:</tspan>
+                  <tspan dx="6">Testing Station 1 vs. Station 3 swaps one column of <tspan font-style="italic">A</tspan><tspan dy="2.5" font-size="8.5">κ</tspan><tspan dy="-2.5"> while keeping θ</tspan><tspan dy="2.5" font-size="8.5">DGU</tspan><tspan dy="-2.5"> completely frozen.</tspan></tspan>
+                </text>
+              </svg>
+              <p class="comp-diagram-cap">
+                <strong>Typed node&ndash;edge composition:</strong> Every generator reuses the single learned DGU energy law \(\theta\) while the graph incidence matrix \(A_{\kappa}\) wires station voltages \(v\) to cable currents \(i_e\) with zero net connection power.
+              </p>
+            </div>
+
+            <div class="two-col">
+              <div class="math-subbox">
+                <h4>Skew incidence pairing across buses &amp; cables</h4>
+                <div class="eq-inline-block">
+                  \[\hat{y} = \begin{bmatrix} v \\ i_e \end{bmatrix}, \quad \hat{C}_{\kappa} = \begin{bmatrix} 0 & -A_{\kappa} \\ A_{\kappa}^{\top} & 0 \end{bmatrix}, \quad -\hat{C}_{\kappa}\hat{y} = \begin{bmatrix} A_{\kappa} i_e \\ -A_{\kappa}^{\top} v \end{bmatrix}\]
+                </div>
+                <p>Each DGU's capacitor charge receives net cable current \(\dot{q}_{\mathrm{coupling}} = A_{\kappa} i_e\) while each cable's flux is driven by the voltage drop across its endpoints \(\dot{\phi}_{e,\mathrm{coupling}} = -A_{\kappa}^{\top} v\).</p>
+              </div>
+              <div class="math-subbox">
+                <h4>Exact connection-power cancellation &amp; partial sensing</h4>
+                <div class="eq-inline-block">
+                  \[v^{\top} A_{\kappa} i_e - i_e^{\top} A_{\kappa}^{\top} v = 0\]
+                </div>
+                <p>Because bus power and cable power cancel identically at every junction, plugging a new generator into Station 1 vs. Station 3 changes only one column of \(A_{\kappa}\). Even when cable currents \(i_e\) are unmeasured, the coupled law recovers them from bus voltage histories alone.</p>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="math-drawer">
+          <summary>
+            <span class="drawer-pill">Paper Figure</span>
+            <span>65&ndash;301&times; lower unseen-grid error &amp; 67.6% better voltage-only hidden-current recovery (Fig. 7)</span>
+          </summary>
+          <div class="drawer-body">
+            <figure class="media-card">
+              <img src="images/v2/electrical_summary_evidence.png" class="zoomable" alt="Paper Figure 7: Electrical composition and voltage-only hidden-current recovery results.">
+              <figcaption>
+                <strong>Figure 7:</strong> (a) Isolated-generator training composed onto unseen 5-station grids cuts error <strong>65&ndash;301&times;</strong> vs. Compositional pHNN while completing <strong>160/160</strong> runs. (b) Under 0.02&nbsp;V voltage noise with all wire currents hidden, physics-coupled history inference cuts hidden-current error <strong>67.6%</strong> vs. CT-SUBNET and <strong>47&ndash;63%</strong> vs. a learned observer on identical frozen dynamics.
+                &nbsp;<a href="explorer/#attachment" target="_blank" rel="noopener">Open full Operator Explorer ↗</a>
+              </figcaption>
+            </figure>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- 5. SCOPE, LIMITATIONS & CITATION -->
+    <section class="sec" id="citation">
+      <div class="wrap-prose">
+        <p class="section-tag">05 &middot; Scope, Limitations &amp; Citation</p>
+        <h2>What C-PHAST assumes today&mdash;and where it goes next.</h2>
+        <ul class="limits-list">
+          <li><strong>Known interconnection graph:</strong> C-PHAST assumes you know how components are wired together (e.g., URDF kinematic topology or circuit incidence matrix); discovering unknown topologies from raw pixels alone is outside current scope.</li>
+          <li><strong>Offline Spot evaluation vs. closed-loop hardware control:</strong> Our real Boston Dynamics Spot benchmark scores held-out recorded behaviors and zero-refit counterfactual probes; deploying C-PHAST inside a live onboard MPC controller with physical payloads is an exciting next step.</li>
+          <li><strong>Linear-network theory scope:</strong> Our exact damping-routing and observability Gramian theorems (Theorems 3.2 &amp; 3.4) hold for known linear port-Hamiltonian networks, serving as structural motivation for our nonlinear neural components.</li>
+        </ul>
+
+        <h3 class="sub-h3">Citation</h3>
+        <div class="bibtex-box">
+          <button type="button" class="copy-btn" id="copy-bib">Copy BibTeX</button>
+          <pre><code id="bib-code">@article{bhardwaj2026cphast,
+  title         = {{C-PHAST}: Compositional {Port-Hamiltonian} World Models for Structured Dynamics Transfer},
+  author        = {Bhardwaj, Shubham and Bajaj, Chandrajit},
+  journal       = {arXiv preprint arXiv:2612.03677},
+  year          = {2026},
+  eprint        = {2612.03677},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2612.03677}
+}</code></pre>
+        </div>
+
+        <p class="ack-note">
+          <strong>Acknowledgements:</strong> This work was supported in part by a grant from the Peter O'Donnell Foundation, the Jim Holland&ndash;Backcountry Foundation, and in part from the Army Research Office under Cooperative Agreement Number W911NF-19-2-0333.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap-wide footer-inner">
+      <span><strong>C-PHAST</strong> &middot; Shubham Bhardwaj &amp; Chandrajit Bajaj &middot; UT Austin &amp; Mihawk.ai</span>
+      <span>
+        <a href="https://arxiv.org/abs/2612.03677" target="_blank" rel="noopener">arXiv</a> &middot;
+        <a href="main_cphast.pdf" target="_blank" rel="noopener">Paper PDF</a> &middot;
+        <a href="https://github.com/CVC-Lab/c-phast" target="_blank" rel="noopener">Code</a> &middot;
+        <a href="https://huggingface.co/datasets/cvc-lab/c-phast-artifacts" target="_blank" rel="noopener">Dataset</a> &middot;
+        <a href="#top">Top &uarr;</a>
+      </span>
+    </div>
+  </footer>
+
+  <!-- Full-resolution Lightbox -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Expanded media view">
+    <div class="lightbox-panel">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close expanded view">&times;</button>
+      <div class="lightbox-content" id="lightbox-content"></div>
+      <div class="lightbox-cap" id="lightbox-cap"></div>
+    </div>
+  </div>
+</body>
+</html>
