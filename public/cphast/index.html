@@ -420,7 +420,7 @@
         <p class="section-tag">03 &middot; Zero-Shot Embodiment Transfer</p>
         <h2>Train on ANYmal-D. Deploy on Unitree Go2 without retraining.</h2>
         <p class="lead">
-          What happens when a leg dynamics law trained exclusively on one quadruped (ANYmal-D) is dropped onto a completely different robot (Unitree Go2) with different mass, link lengths, and actuators? A Fixed-dim GRU fits ANYmal-D <strong>9&times; tighter</strong> than C-PHAST (0.005 vs. 0.045&nbsp;rad<sup>2</sup>), yet blows up <strong>21&times;</strong> on Go2. <strong>C-PHAST</strong> achieves the lowest unseen-robot error at every horizon (<strong>0.073&nbsp;rad<sup>2</sup></strong>) and extends executed lateral push survival by <strong>+5.25 steps</strong>.
+          What happens when a leg dynamics law trained exclusively on one quadruped (ANYmal-D) is dropped onto a completely different robot (Unitree Go2) with different mass, link lengths, and actuators? A Fixed-dim GRU fits ANYmal-D <strong>9&times; tighter</strong> than C-PHAST (0.005 vs. 0.045&nbsp;rad<sup>2</sup>), yet its error jumps <strong>21&times;</strong> on Go2 (0.005 to 0.112&nbsp;rad<sup>2</sup>). <strong>C-PHAST</strong> achieves the lowest unseen-robot error at every horizon (<strong>0.073&nbsp;rad<sup>2</sup></strong>, 5/5 seeds bounded) and extends executed lateral push survival by <strong>+5.25 steps</strong>.
         </p>
       </div>
 
