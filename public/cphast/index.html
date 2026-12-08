@@ -232,7 +232,7 @@
               <span class="video-expand-hint">Click to expand</span>
             </div>
             <figcaption>
-              <strong>Real Spot recording (~430&nbsp;W):</strong> Four onboard cameras, 12-joint torques, battery power, and 3D lab-scan path. All five models below train and score strictly on these real logs (C-PHAST: <strong>90.5%</strong> near-best battery choices, <strong>64.5&nbsp;J</strong> 20&nbsp;s work error).
+              <strong>Real Spot recording (~430&nbsp;W):</strong> Four onboard cameras, 12-joint torques, battery power, and 3D lab-scan path. All five models below train and score strictly on these real logs (C-PHAST: <strong>90.5%</strong> near-best battery choices; <strong>64.5&nbsp;J</strong> vs. 105.8&nbsp;J for the 39&times;-larger RWM).
             </figcaption>
           </figure>
 
@@ -242,7 +242,7 @@
               <span class="video-expand-hint">Click to expand</span>
             </div>
             <figcaption>
-              <strong>Auxiliary MuJoCo twin on the same route (~750&nbsp;W):</strong> A separate simulated walking policy tracks the recorded path with a more crouched gait (~2&times; squared torque), so its power trace sits higher than the real robot&mdash;illustrating why zero simulator-trained weights enter our benchmark or stress tests.
+              <strong>Auxiliary MuJoCo twin on the same route (~750&nbsp;W):</strong> A separate simulated walking policy tracks the recorded path with higher leg torques, so its power trace sits higher than the real robot&mdash;illustrating why zero simulator-trained weights enter our Spot battery benchmark or stress tests.
             </figcaption>
           </figure>
         </div>
