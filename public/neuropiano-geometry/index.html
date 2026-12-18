@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Curved Statistical Geometry of Whole-Body Piano Touch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ==================== HERO ==================== -->
+<header class="hero">
+  <div class="wrap">
+    <h1>Curved Statistical Geometry of Whole-Body Piano Touch</h1>
+    <p class="subtitle">Motor Equivalence, Residualization, Hyperbolic Geodesics, and Bregman Power Geometry across 110 Concert Pianists</p>
+    <div class="authors">
+      Shubham Bhardwaj<sup>1,2</sup>,&ensp; Frank Nielsen<sup>1</sup>,&ensp; Chandrajit Bajaj<sup>2</sup>,&ensp; Shinichi Furuya<sup>1</sup>
+    </div>
+    <div class="venue">
+      <sup>1</sup>Sony Computer Science Laboratories, Tokyo &ensp;&middot;&ensp; <sup>2</sup>University of Texas at Austin &ensp;&middot;&ensp; 10,671 Arpeggio + 5,599 Octave Strikes
+    </div>
+    <nav class="hero-links">
+      <a href="#summary">Summary</a>
+      <a href="#method">Method Walkthrough</a>
+      <a href="#experiments">Interactive Experiments</a>
+      <a href="#roadmap">Open Questions</a>
+      <a href="#bibtex">Citation</a>
+      <a href="primer.html" class="primer-pill-link">Geometry Primer &nearr;</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ==================== SUMMARY ==================== -->
+<section id="summary" class="band alt">
+  <div class="wrap">
+    <h2 class="sec-title">Summary</h2>
+    <div class="tldr-grid">
+      <div>
+        <p class="lead">
+          <span class="tldr-tag">TL;DR</span>
+          When two concert pianists play the exact same note at identical loudness and speed, <em>how do we compare their whole-body motor strategies without distorting incompatible physical units or erasing strike-to-strike coordination?</em> Across $N = 110$ pianists, we model each artist not as an average posture, but as a $\mathrm{GL}(6)$-equivariant Gaussian cloud on a curved statistical manifold.
+        </p>
+        <p class="tldr-note">
+          Click any archetype (<strong>C1&ndash;C4</strong>) or press play to watch how 110 trained artists produce the <em>exact same keystroke</em> (Key 48: $7.59\text{ mm}$, $0.28\text{ m/s}$) using four physically distinct upper-body mechanisms &mdash; mapped directly onto the real 110-pianist cohort.
+        </p>
+      </div>
+
+      <div class="hero-fig-box phenom-hero">
+        <div class="phenom-top-bar">
+          <div class="phenom-constraint">
+            <svg id="hero-key-svg" viewBox="0 0 110 30" width="84" height="24" aria-hidden="true"></svg>
+            <div>
+              <strong>Identical Key 48 Constraint</strong>
+              <span>$7.59\text{ mm}$ depth &middot; $0.28\text{ m/s}$ peak speed</span>
+            </div>
+          </div>
+          <button id="hero-play" class="bare-play" title="Play / Pause cycle">&#10074;&#10074;</button>
+        </div>
+
+        <div class="phenom-tabs" id="hero-tabs" role="tablist">
+          <button class="p-tab active" data-c="0" style="--tc:#9E2A2B"><strong>C1</strong> Expansive <span>n=13</span></button>
+          <button class="p-tab" data-c="1" style="--tc:#B8651B"><strong>C2</strong> Balanced <span>n=47</span></button>
+          <button class="p-tab" data-c="2" style="--tc:#1D6F6B"><strong>C3</strong> Quiet-Trunk <span>n=23</span></button>
+          <button class="p-tab" data-c="3" style="--tc:#1B365D"><strong>C4</strong> High-Whip <span>n=27</span></button>
+        </div>
+
+        <div class="phenom-stage">
+          <div class="phenom-panel">
+            <div class="phenom-panel-lbl">Upper-Body Multi-Strike Trails (9 repeated strikes)</div>
+            <svg id="hero-body-svg" viewBox="0 0 265 230" aria-label="Animated upper-body mechanism across archetypes"></svg>
+          </div>
+          <div class="phenom-panel">
+            <div class="phenom-panel-lbl">Real 110-Pianist Map &amp; Physical Signature</div>
+            <svg id="hero-map-svg" viewBox="0 0 265 230" aria-label="Real 110-pianist cohort map and biomechanical bars"></svg>
+          </div>
+        </div>
+
+        <div id="hero-why" class="phenom-why"></div>
+      </div>
+    </div>
+
+    <div class="answer">
+      <p>
+        <strong>Our approach.</strong> We strip away musical demand via leak-free 5-fold out-of-fold ridge residualization (Frisch&ndash;Waugh&ndash;Lovell partialing-out), project clean $1\text{--}99\%$ Winsorized dynamics into 6D biomechanical coordinates, fit pooled-covariance $\mathrm{GL}(6)$-equivariant Gaussians $\mathcal{N}(\mu_i, \Sigma_i)$, and bridge information geometry into Laguerre computational geometry via <strong>Bregman Power Divergences</strong> ($D_{\mathrm{KL}}(p_1\|p_2) = \frac{1}{2}(\|\eta_1 - \theta_2\|_2^2 - w_{F^*}(\eta_1) - w_F(\theta_2))$). The result is:
+      </p>
+      <ul>
+        <li><strong>Exactly affine-invariant:</strong> $1.22 \times 10^{-12}$ drift under arbitrary $\mathrm{GL}(6)$ coordinate shears (vs. $21.8\times$ jump for Bures&ndash;Wasserstein $W_{\mathrm{BW}}$), with $55\text{--}65\%$ of inter-pianist separation living in covariance $\Sigma_i$ (since $\sim 91\%$ of residual variance is within-pianist strike spread vs. $\sim 8.6\%$ between-pianist $\eta^2$).</li>
+        <li><strong>Fast exact lifting &amp; honest transfer scope:</strong> 6D KL lifts to $\mathbb{R}^{28}$ ($0.062\text{ ms}$, $25.9\times$ speedup) and Symmetrized KL to $\mathbb{R}^{55}$ ($|\text{err}| < 7\times 10^{-14}$), reaching <strong>57.3% Top-1 ($63\times$ chance) / 77.3% Top-5</strong> within-arpeggio split-half ID (<strong>30.6% / 58.3%</strong> within octaves). Zero-shot cross-piece transfer of 6D strike residuals drops to <strong>1.9% / 10.2%</strong> (texture-specific regimes), while calibrated bench+insole grounding persists at <strong>13.1% Top-1 / 26.2% Top-5</strong> ($14\times$ chance) alongside macro posture ($\rho = 0.65\text{--}0.69$).</li>
+        <li><strong>Certified minimax &amp; cohort transport:</strong> Exact Right-KL MEB radius $R^* = 1.1905 \le 1.3686$ relaxed upper bound, weighted Power/M&ouml;bius Half-2 fidelity <strong>88.2%</strong>, and exact Bregman&ndash;Wasserstein OT via ordinary $W_2$ ($\Delta\pi = 0.0$).</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== METHOD ==================== -->
+<section id="method" class="band">
+  <div class="wrap">
+    <h2 class="sec-title">Method</h2>
+    <p class="sec-sub">
+      The interactive stage walks through the geometric construction step by step. Press play, click any chapter, or use &larr; and &rarr; keys; the equations for each keyframe update below.
+    </p>
+
+    <div class="stage-card">
+      <div class="stage-wrap">
+        <svg id="method-svg" viewBox="0 0 1280 640" aria-label="Six-keyframe method animation"></svg>
+        <div id="method-labels" class="stage-labels"></div>
+      </div>
+
+      <div class="stage-controls">
+        <button id="m-prev" class="icon-btn" title="Previous keyframe (&larr;)">&lsaquo;</button>
+        <button id="m-play" class="icon-btn" title="Play / Pause (Space)">&#9654;</button>
+        <button id="m-next" class="icon-btn" title="Next keyframe (&rarr;)">&rsaquo;</button>
+        <div class="chapters" id="chapter-bar">
+          <button class="chap active" data-k="0"><span class="num">1</span>Same note, two bodies<span class="bar"><i></i></span></button>
+          <button class="chap" data-k="1"><span class="num">2</span>Residualizing demand<span class="bar"><i></i></span></button>
+          <button class="chap" data-k="2"><span class="num">3</span>Clouds, not points<span class="bar"><i></i></span></button>
+          <button class="chap" data-k="3"><span class="num">4</span>Hyperbolic curvature<span class="bar"><i></i></span></button>
+          <button class="chap" data-k="4"><span class="num">5</span>Superposed power lift<span class="bar"><i></i></span></button>
+          <button class="chap" data-k="5"><span class="num">6</span>Cohort MEB &amp; $W_2$ OT<span class="bar"><i></i></span></button>
+        </div>
+      </div>
+    </div>
+
+    <article id="method-discussion" class="discussion"></article>
+  </div>
+</section>
+
+<!-- ==================== EXPERIMENTS ==================== -->
+<section id="experiments" class="band alt">
+  <div class="wrap">
+    <h2 class="sec-title">Interactive Experiments</h2>
+    <p class="sec-sub">
+      Every chart below is rendered directly from verified calculations on the $N = 110$ Sony CSL pianist corpus ($10{,}671$ arpeggio strikes + $5{,}599$ cyclic octave strikes). Scrub sliders, toggle legend pills, and click matrix cells to inspect the geometry live.
+    </p>
+
+    <!-- EXP 1: GL(6) Affine Shear Stress Test -->
+    <div class="exp-block">
+      <div class="exp-head">
+        <span class="exp-badge">Invariance</span>
+        <h3>Exact $\mathrm{GL}(6)$ coordinate invariance under shear and unit rescaling</h3>
+      </div>
+      <p class="exp-desc">
+        Mixing millijoules, newton-meters, watts, and oblique joint axes subjects any biomechanical space to invertible linear transformations $\mathbf{z}' = A\mathbf{z} + b$. Drag the shear slider on the real <strong>Artist A</strong> (C3) and <strong>Artist B</strong> (C2) covariance ovals to watch our $\mathrm{GL}(6)$-equivariant divergences hold exact zero drift while Euclidean and Bures–Wasserstein ($W_{\mathrm{BW}}$) metrics distort dramatically.
+      </p>
+
+      <div class="panel-row">
+        <div class="panel">
+          <div class="panel-title">Deforming real covariance clouds</div>
+          <div class="panel-sub">Real PC1–PC2 clouds of <em>Artist A</em> (teal) and <em>Artist B</em> (red) under $A(s, \kappa) = \bigl[\begin{smallmatrix}\kappa & s \\ 0 & 1/\kappa\end{smallmatrix}\bigr]$.</div>
+          <div class="slider-line">
+            <label for="shear-s">Shear $s$</label>
+            <input id="shear-s" class="scrub" type="range" min="0" max="3" step="0.05" value="1.5" />
+            <span id="shear-s-val" class="slider-val">1.50</span>
+          </div>
+          <div class="slider-line">
+            <label for="shear-k">Stretch $\kappa$</label>
+            <input id="shear-k" class="scrub" type="range" min="0.5" max="2.5" step="0.05" value="1.0" />
+            <span id="shear-k-val" class="slider-val">1.00&times;</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="exp1-left" viewBox="0 0 420 250"></svg>
+          </div>
+          <div id="exp1-readout" class="readout-foot"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Relative distance drift vs. shear $s$</div>
+          <div class="panel-sub">Percent change from $s = 0$. Click any pill to toggle a metric.</div>
+          <div class="legend-row" id="exp1-legend"></div>
+          <div class="chart-wrap">
+            <svg id="exp1-right" viewBox="0 0 420 265"></svg>
+            <div id="exp1-tip" class="tip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 2: Hyperbolic Geodesic vs Flat March -->
+    <div class="exp-block">
+      <div class="exp-head">
+        <span class="exp-badge">Geodesics</span>
+        <h3>Why the shortest path between two tight habits must loosen first</h3>
+      </div>
+      <p class="exp-desc">
+        Between two equally consistent habits ($\mathcal{N}(-2, 0.5^2)$ finger-led and $\mathcal{N}(+2, 0.5^2)$ arm-weight), the Fisher–Rao metric $ds^2 = (d\mu^2 + 2d\sigma^2)/\sigma^2$ bends geodesics upward. Scrub the transition progress $t$ to compare step-by-step statistical overlap $\mathrm{BC} = e^{-D_B}$ between a rigid horizontal march and the exact Poincar&eacute; geodesic.
+      </p>
+
+      <div class="panel-row">
+        <div class="panel">
+          <div class="panel-title">Live strike-cloud overlap along the transition</div>
+          <div class="panel-sub">Consecutive distributions $p(t)$ (solid) vs. $p(t + 0.25)$ (dashed).</div>
+          <div class="slider-line">
+            <button id="geo-play" class="icon-btn" title="Play geodesic">&#9654;</button>
+            <label for="geo-t" style="min-width:56px;">Step $t$</label>
+            <input id="geo-t" class="scrub" type="range" min="0" max="1" step="0.01" value="0.50" />
+            <span id="geo-t-val" class="slider-val">0.50</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="exp2-left" viewBox="0 0 420 230"></svg>
+          </div>
+          <div class="badge-row">
+            <div class="metric-chip">
+              <span class="k">Rigid horizontal march ($\sigma = 0.50$)</span>
+              <span id="geo-flat-val" class="v">BC = 0.61 &middot; L = 8.00</span>
+            </div>
+            <div class="metric-chip win">
+              <span class="k">Poincar&eacute; geodesic ($\sigma_{\max} = 1.50$)</span>
+              <span id="geo-curv-val" class="v">BC = 0.83 &#9650; &middot; L = 4.99</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Poincar&eacute; upper half-plane $(\mu, \sigma)$</div>
+          <div class="panel-sub">Constant negative curvature $K = -1/2$, stretching near $\sigma \to 0$.</div>
+          <div class="legend-row" id="exp2-legend"></div>
+          <div class="chart-wrap">
+            <svg id="exp2-right" viewBox="0 0 420 265"></svg>
+            <div id="exp2-tip" class="tip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 3: 110-Pianist Bregman Power & Exact W2 OT Explorer -->
+    <div class="exp-block">
+      <div class="exp-head">
+        <span class="exp-badge">Cohort Geometry</span>
+        <h3>110-pianist Bregman Power geometry, certified MEB, and exact $W_2$ cohort transport</h3>
+      </div>
+      <p class="exp-desc">
+        Lifting 6D Gaussians to coupled Laguerre spheres computes exact closest pairs, certified Right-KL Minimum Enclosing Balls ($R^* = 1.1905 \le 1.3686$ relaxed), weighted Power/M&ouml;bius boundaries ($87.3\% \to 88.2\%$), and exact Bregman–Wasserstein optimal transport via ordinary $W_2$ ($\Delta\pi = 0.000$). Click any cell in the $4\times 4$ matrix to render its exact coupling plan across all 110 pianists.
+      </p>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">Highlight preset</span>
+        <div class="seg-group" id="exp3-presets">
+          <button class="seg-btn active" data-preset="ot">Exact $W_2$ OT Flow</button>
+          <button class="seg-btn" data-preset="meb">Certified MEB &amp; 4 Supports</button>
+          <button class="seg-btn" data-preset="pair">Artist A (C3) vs. Artist B (C2)</button>
+          <button class="seg-btn" data-preset="extremes">Tightest Twins &amp; Diameter</button>
+        </div>
+      </div>
+
+      <div class="panel-row wide">
+        <div class="panel">
+          <div class="panel-title">Real 110-pianist curved style map</div>
+          <div class="panel-sub" id="exp3-map-sub">Hover any pianist to inspect archetype, $\operatorname{tr}(\Sigma)$, MEB distance, and nearest Style Twin.</div>
+          <div class="chart-wrap">
+            <svg id="exp3-scatter" viewBox="0 0 480 340"></svg>
+            <div id="exp3-hover" class="tip" style="display:none;"></div>
+          </div>
+          <div id="exp3-foot" class="readout-foot"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Asymmetric $W_{\mathrm{KL}}$ cohort transport matrix</div>
+          <div class="panel-sub">Click any off-diagonal cell to draw exact $W_2$ coupling arrows (vs. $0.55\text{ nat}$ session drift floor).</div>
+          <div id="exp3-heatmap" class="hm-grid"></div>
+          <div class="badge-row" style="margin-top:14px;">
+            <div class="metric-chip win">
+              <span class="k" id="ot-fwd-lbl">Selected: C1 &rarr; C3</span>
+              <span id="ot-fwd-val" class="v">4.39 nats (8.0&times;)</span>
+            </div>
+            <div class="metric-chip">
+              <span class="k" id="ot-rev-lbl">Reverse: C3 &rarr; C1</span>
+              <span id="ot-rev-val" class="v">1.63 nats (3.0&times;)</span>
+            </div>
+          </div>
+          <div class="readout-foot">
+            <strong>Exact LP check:</strong> $\max|\pi_{\mathrm{KL}} - \pi_{W_2}| = \mathbf{0.000}$, cost err $&lt; 3.5\times 10^{-15}$. Weighted Power/M&ouml;bius Half-2 acc: $87.3\% \to \mathbf{88.2\%}$.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 3B: Interactive Hierarchical Clustering K = 2..12 (Prof. Frank Nielsen) -->
+    <div class="exp-block" id="exp-hier">
+      <div class="exp-head">
+        <span class="exp-badge">Multi-Resolution Taxonomy</span>
+        <h3>Interactive hierarchical clustering across cuts $K = 2 \dots 12$</h3>
+      </div>
+      <p class="exp-desc">
+        Rather than committing blindly to one cluster count, drag the cut slider across $K = 2 \dots 12$ on the real 110-pianist curved Bhattacharyya dendrogram. Watch how $K = 2$ first peels off the wide whole-body <strong>C1 Expansive</strong> wing ($n=13$, huge merge height), $K = 3$ separates the balanced core ($n=47$), and $K = 4$ splits <strong>C3 Quiet-Trunk</strong> ($n=23$) from <strong>C4 High-Whip</strong> ($n=27$) &mdash; matching our canonical archetypes at $\mathrm{NMI} = 1.000$.
+      </p>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">Cut $K$</span>
+        <div class="slider-line" style="margin:0; flex:1; max-width:260px;">
+          <input id="hier-k" class="scrub" type="range" min="2" max="12" step="1" value="4" />
+          <span id="hier-k-val" class="slider-val">K = 4</span>
+        </div>
+        <div class="seg-group" id="hier-presets">
+          <button class="seg-btn" data-k="2">K = 2 (C1 Wing)</button>
+          <button class="seg-btn" data-k="3">K = 3 (Macro)</button>
+          <button class="seg-btn active" data-k="4">K = 4 (C1&ndash;C4)</button>
+          <button class="seg-btn" data-k="8">K = 8 (Sub-styles)</button>
+        </div>
+      </div>
+
+      <div class="panel-row wide">
+        <div class="panel">
+          <div class="panel-title">110-pianist curved Ward dendrogram &amp; cut height</div>
+          <div class="panel-sub">Red dashed line marks the active cut $K$; branches below the cut color by cluster.</div>
+          <div class="chart-wrap">
+            <svg id="hier-dendro" viewBox="0 0 480 295" aria-label="110-pianist interactive hierarchical dendrogram"></svg>
+          </div>
+          <div id="hier-sizes" class="hier-size-strip"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Live cut projection on the 110-pianist map</div>
+          <div class="panel-sub" id="hier-map-sub">Cluster assignments update live with $K$ (exact canonical match at $K=4$).</div>
+          <div class="chart-wrap">
+            <svg id="hier-scatter" viewBox="0 0 420 260" aria-label="Live hierarchical cut scatter map"></svg>
+          </div>
+          <div class="badge-row" style="margin-top:10px;">
+            <div class="metric-chip win">
+              <span class="k">Split-Half NMI</span>
+              <span id="hier-nmi-sh" class="v">0.339</span>
+            </div>
+            <div class="metric-chip">
+              <span class="k">Curved vs. Euclid NMI</span>
+              <span id="hier-nmi-ce" class="v">0.560</span>
+            </div>
+            <div class="metric-chip">
+              <span class="k">Silhouette</span>
+              <span id="hier-sil" class="v">0.175</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 4: Pilot B Poincare Return Map -->
+    <div class="exp-block">
+      <div class="exp-head">
+        <span class="exp-badge">Dynamics Pilot</span>
+        <h3>Event-triggered Poincar&eacute; return maps on cyclic octaves vs. non-periodic arpeggios</h3>
+      </div>
+      <p class="exp-desc">
+        Key descent defines a natural Poincar&eacute; section $\mathcal{S}_{\mathrm{key}}$ without arbitrary time discretization. On score-driven arpeggios ($N=83$), lag-1 predictability vanishes (median CV $R^2 = -0.011$). On cyclic repeated octaves ($N=50$), return-map predictability jumps to $\mathbf{R^2 = +0.364}$ ($98\%$ positive, $p = 7.2\times 10^{-18}$), with $\mathbf{96\%}$ strictly orbitally contracting at median Floquet multiplier $\mathbf{\rho = 0.776}$.
+      </p>
+
+      <div class="ctrl-row">
+        <span class="ctrl-label">Repertoire pilot</span>
+        <div class="seg-group" id="exp4-task">
+          <button class="seg-btn active" data-task="octaves">Cyclic Repeated Octaves (N = 50)</button>
+          <button class="seg-btn" data-task="arpeggio">Non-Periodic Arpeggios (N = 83)</button>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <div class="panel">
+          <div class="panel-title">Event-to-event return map $\mathbf{z}_{k+1} = P(\mathbf{z}_k)$</div>
+          <div class="panel-sub">Cobweb trajectory following an initial perturbation $x_0 = 1.80$ across successive keystrokes.</div>
+          <div class="slider-line">
+            <label for="ret-k">Strike $k$</label>
+            <input id="ret-k" class="scrub" type="range" min="0" max="10" step="1" value="6" />
+            <span id="ret-k-val" class="slider-val">k = 6</span>
+          </div>
+          <div class="chart-wrap">
+            <svg id="exp4-left" viewBox="0 0 420 250"></svg>
+          </div>
+          <div id="exp4-readout" class="readout-foot"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Perturbation distance from periodic orbit</div>
+          <div class="panel-sub">Observed median contraction ($\rho = 0.776$) vs. neutral ($\rho = 1.0$) and unstable ($\rho = 1.10$) surrogates.</div>
+          <div class="legend-row" id="exp4-legend"></div>
+          <div class="chart-wrap">
+            <svg id="exp4-right" viewBox="0 0 420 265"></svg>
+            <div id="exp4-tip" class="tip"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXP 5: Four-Tier Skill, Counterfactual Coaching & Probes 1-7 Synthesis -->
+    <div class="exp-block" id="exp-skill-probes">
+      <div class="exp-head">
+        <span class="exp-badge">Skill, Coaching &amp; Stress-Tests</span>
+        <h3>Four-Tier Skill Anatomy, Style-Preserving Coaching &amp; Neural OT Probes</h3>
+      </div>
+      <p class="exp-desc">
+        Clean conservatory ratings span all four styles (<strong>style &ne; skill</strong>), yet decomposing motor skill into four orthogonal tiers &mdash; <strong>Tier 1</strong> acoustic precision, <strong>Tier 2</strong> energetic economy ($\mathrm{KE}/v^2$), <strong>Tier 3</strong> Octave fatigue robustness, and <strong>Tier 4</strong> human ratings &mdash; uncovers <code>1.8&times;&ndash;2.1&times;</code> hidden effort gaps and <code>4.2&times;</code> fatigue gaps even inside top-rated artists. Select an archetype on the left to inspect style-preserving counterfactual coaching, and switch empirical stress-test lenses on the right.
+      </p>
+
+      <div class="panel-row wide">
+        <div class="panel">
+          <div class="panel-title">Style-preserving counterfactual coaching by archetype</div>
+          <div class="panel-sub">Minimum KL retraining cost to a top-35% efficient, clean exemplar inside the same archetype vs. forcing a style switch.</div>
+          <div class="ctrl-row" style="margin:8px 0 10px;">
+            <div class="seg-group" id="exp5-arch-tabs">
+              <button class="seg-btn" data-c="0">C1 Expansive</button>
+              <button class="seg-btn active" data-c="1">C2 Balanced</button>
+              <button class="seg-btn" data-c="2">C3 Quiet-Trunk</button>
+              <button class="seg-btn" data-c="3">C4 High-Whip</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="exp5-left" viewBox="0 0 460 250" aria-label="Style-preserving counterfactual coaching chart"></svg>
+          </div>
+          <div id="exp5-left-readout" class="readout-foot"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title">Empirical stress-test &amp; Neural OT probes (Probes 1&ndash;7)</div>
+          <div class="panel-sub">Switch lenses to inspect GENOT motor-equivalence width, Skill&ndash;Style GMG disentanglement, and Unbalanced OT / Fatigue probes.</div>
+          <div class="ctrl-row" style="margin:8px 0 10px;">
+            <div class="seg-group" id="exp5-probe-tabs">
+              <button class="seg-btn active" data-p="genot">GENOT Null Space</button>
+              <button class="seg-btn" data-p="gmg">Skill&ndash;Style GMG</button>
+              <button class="seg-btn" data-p="ot">Unbalanced OT &amp; Fatigue</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="exp5-right" viewBox="0 0 460 250" aria-label="Empirical stress-test probes dashboard"></svg>
+          </div>
+          <div id="exp5-right-readout" class="readout-foot"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ==================== OPEN QUESTIONS ==================== -->
+<section id="roadmap" class="band">
+  <div class="wrap">
+    <h2 class="sec-title">Seven Open Questions Across Three Arcs</h2>
+    <p class="sec-sub">
+      Why curved statistical geometry matters beyond classifying 110 concert pianists: the deepest questions in music pedagogy, focal hand dystonia, audio-to-body modeling, and Parkinson's disease are questions about how movement clouds deform, split, and align.
+    </p>
+    <div class="arc-grid">
+      <div class="arc-card">
+        <div class="arc-k">Arc I &middot; Manifold Shape</div>
+        <h4>Skill Convergence &amp; Dystonia Breakdown</h4>
+        <p><strong>Q1.</strong> As pianists grow from novice to artist, do bodies collapse to one ideal posture (shrinking $R^*$), or tighten task error while expanding across <strong>C1–C4</strong>?</p>
+        <p><strong>Q2.</strong> Does focal hand dystonia freeze covariance or flip joint reciprocity? <em>Pilot A &amp; Probe 1:</em> Balanced Flagged &rarr; Clean $W_{\mathrm{KL}} = \mathbf{0.748}$ vs. $0.611$ null ($\mathbf{p = 0.0025}$; 1D variance misses it at $p = 0.73$); unbalanced OT ($90\%$ mass, $p = 0.030$; leave-top-5-out $p = 0.222$) scopes this shift cleanly to a <strong>5-pianist high-variance C1 tail</strong> rather than a uniform cohort-wide shift.</p>
+      </div>
+      <div class="arc-card warm">
+        <div class="arc-k">Arc II &middot; Time &amp; Feedback</div>
+        <h4>Exploratory Retraining &amp; Orbital Stability</h4>
+        <p><strong>Q3.</strong> To retrain an ingrained habit without relapse, must recovery follow the curved Poincar&eacute; geodesic (loosening $\sigma$ before tightening, $1.6\times$ shorter)?</p>
+        <p><strong>Q4.</strong> Do outer MEB supports predict overuse injury, and do cyclic return-map Floquet rates ($\rho = 0.776$) plus input&ndash;time Metric Similarity Analysis (MSA; Cayco-Gajic &amp; Pellegrino 2026) benchmark learned <code>C-PHAST</code> dynamics beyond rollout MSE?</p>
+      </div>
+      <div class="arc-card teal">
+        <div class="arc-k">Arc III &middot; Beyond the Plant</div>
+        <h4>Muscles, Unpaired Audio &amp; Parkinson's</h4>
+        <p><strong>Q5.</strong> Static weight ($\%$-BW), <em>ForceBody</em> uncertainty, and sEMG break the 356D muscle null-space ceiling (Lee 2026, Thm. 2).</p>
+        <p><strong>Q6.</strong> Initializing coarsely via <code>GeoWarP</code> (Schnaus et al. 2026) and refining locally across our <strong>C1–C4</strong> charts via <code>Latent-PG</code> atlases (Lee 2026) maps unpaired concert audio/video onto 66-DoF touch archetypes, while residualization fixes the <em>sense of similarity</em> (Wang et al. 2026) to score-invariant motor style.</p>
+        <p><strong>Q7.</strong> Quantifying Parkinson's ON/OFF medication response and DBS tuning via curved $W_2$ + cyclic return maps.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CITATION & KEY REFERENCES ==================== -->
+<section id="bibtex" class="band alt">
+  <div class="wrap">
+    <h2 class="sec-title">Key References &amp; Citation</h2>
+    <ol class="ref-list">
+      <li><strong>F. Nielsen (2026).</strong> <em>Bregman Power Divergences.</em> arXiv:2607.24197v6. <a href="https://arxiv.org/abs/2607.24197" target="_blank" rel="noopener">arxiv.org/abs/2607.24197</a></li>
+      <li><strong>M. Telgarsky &amp; S. Dasgupta (2012).</strong> <em>Agglomerative Bregman Clustering.</em> ICML 2012. <a href="https://icml.cc/Conferences/2012/papers/758.pdf" target="_blank" rel="noopener">icml.cc/Conferences/2012/papers/758.pdf</a></li>
+      <li><strong>J. Kwon, Y. Zhang, X. Liu, &amp; Z. Cui (2026).</strong> <em>ForceBody: Force-Paired Parametric Body Motion with Torque Uncertainty.</em> NeurIPS 2026. <a href="https://arxiv.org/abs/2611.22769" target="_blank" rel="noopener">arxiv.org/abs/2611.22769</a></li>
+      <li><strong>D. Schnaus, T. Dag&egrave;s, D. Cremers, X. Wang, &amp; P. Isola (2026).</strong> <em>Shared Geometry As A Rosetta Stone: Cross-Modal Alignment Without Paired Data.</em> arXiv:2610.09411v3. <a href="https://arxiv.org/abs/2610.09411" target="_blank" rel="noopener">arxiv.org/abs/2610.09411</a></li>
+      <li><strong>A. J. Lee (2026).</strong> <em>On Approximating Universal Representations with Local Orthogonal Atlases.</em> arXiv:2612.09518v1. <a href="https://arxiv.org/abs/2612.09518" target="_blank" rel="noopener">arxiv.org/abs/2612.09518</a></li>
+      <li><strong>S. L. Wang, R. P. Hess, B. Cheung, &amp; P. Isola (2026).</strong> <em>Debates of the Platonic Representation Hypothesis.</em> MIT / UCSF Perspective Essay (Dec 2026). <a href="https://www.sophielwang.com/prh-debates.pdf" target="_blank" rel="noopener">sophielwang.com/prh-debates.pdf</a></li>
+      <li><strong>N. A. Cayco-Gajic &amp; A. Pellegrino (2026).</strong> <em>Geometry-Aware Similarity Metrics for Neural Representations on Riemannian and Statistical Manifolds.</em> NeurIPS 2026 (Oral &amp; Best Paper). <a href="https://arxiv.org/abs/2603.28764" target="_blank" rel="noopener">arxiv.org/abs/2603.28764</a></li>
+      <li><strong>T. Uscidda (2026).</strong> <em>Advances in Neural Optimal Transport.</em> PhD Thesis, ENSAE Paris / CREST (Monge Gap, Unbalanced Maps, GENOT, Gromov&ndash;Monge Gap). <a href="https://arxiv.org/abs/2612.12713" target="_blank" rel="noopener">arxiv.org/abs/2612.12713</a></li>
+      <li><strong>S. Hauberg (2025).</strong> <em>Differential Geometry for Generative Modeling.</em> DTU Compute Lecture Notes (Stochastic Pullback Metrics &amp; Curvature).</li>
+      <li><strong>K. Kuromiya, Y. Kobayashi, M. Hirano, &amp; S. Furuya (2025).</strong> <em>Motor origins of timbre in piano performance.</em> PNAS 122(39):e2425073122.</li>
+    </ol>
+    <pre class="bib">@techreport{bhardwaj2026curved,
+  title   = {From Whole-Body Mechanics to Curved Style Geometry: A Self-Contained Tutorial on
+             Motor Equivalence, Residualization, Statistical Divergences, and Cluster Fidelity},
+  author  = {Bhardwaj, Shubham and Nielsen, Frank and Bajaj, Chandrajit and Furuya, Shinichi},
+  institution = {Sony Computer Science Laboratories, Tokyo and University of Texas at Austin},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Curved Statistical Geometry of Whole-Body Piano Touch &ensp;&middot;&ensp; Sony CSL Tokyo &amp; UT Austin &ensp;&middot;&ensp; Built with pure SVG, KaTeX, and verified 110-pianist corpus data
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
