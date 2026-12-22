@@ -21,19 +21,19 @@
     <div class="primer-badge">Interactive Mathematical Companion</div>
     <h1>Manifold Geometry, Bregman Divergences &amp; Power Diagrams</h1>
     <p class="subtitle">
-      Suppose 110 concert pianists play the same key (Key&nbsp;48) at the same loudness and speed, 100 times each. The sound is identical, yet motion capture shows their bodies using very different mechanics. To compare, interpolate, partition, and match those 100-strike movement clouds fairly, ordinary Euclidean rulers fail one by one. Each module below introduces the geometric tool needed to repair that failure.
+      Two concert pianists can strike the same key identically while recruiting very different whole-body mechanics, hiding over twofold differences in physical load behind equal sound. Across 110 pianists and 16,270 strikes in two passages, we reconstruct 3D spatio-temporal dynamics and sensor-calibrated forces so each performer becomes a full strike-to-strike Gaussian distribution rather than an average pose. Because ordinary Euclidean rulers distort second-order joint coordination, each module below introduces the exact geometric tool needed to separate motor style from skill and pinpoint where intervention matters.
     </p>
     <div class="data-pipe" aria-label="From motion capture to statistical manifold point">
-      <span class="pipe-step">66-DoF motion capture <span>(per instant)</span></span>
+      <span class="pipe-step">3D IK + calibrated forces <span>(66-DoF per instant)</span></span>
       <span class="pipe-arr">&rarr;</span>
-      <span class="pipe-step">6 mechanical features <span>(per Key-48 strike)</span></span>
+      <span class="pipe-step">6 mechanical features <span>(per strike, 16,270 total)</span></span>
       <span class="pipe-arr">&rarr;</span>
-      <span class="pipe-step">100 repeated strikes <span>(per pianist)</span></span>
+      <span class="pipe-step">Repeated strikes <span>(score &amp; speed removed)</span></span>
       <span class="pipe-arr">&rarr;</span>
-      <span class="pipe-step">1 Gaussian cloud $\mathcal{N}(\mu_i,\Sigma_i)$ <span>(6 means + 21 unique cov entries = 27 numbers)</span></span>
+      <span class="pipe-step">1 Gaussian distribution $\mathcal{N}(\mu_i,\Sigma_i)$ <span>(6 means + 21 unique cov entries = 27 numbers)</span></span>
     </div>
     <nav class="hero-links">
-      <a href="index.html">&larr; NeuroPiano Study</a>
+      <a href="index.html">&larr; Distributional Motor Geometry</a>
       <a href="#m1">1. Charts &amp; Pullbacks</a>
       <a href="#m-hauberg">2. Energy &amp; Log/Exp</a>
       <a href="#m2">3. Fisher&ndash;Rao</a>
@@ -1357,7 +1357,13 @@
           <td><strong>Bregman Power Lifting</strong></td>
           <td>$D_{\mathrm{KL}} = \tfrac{1}{2}(\|\eta_1-\theta_2\|^2 - w_{F^*}(\eta_1) - w_F(\theta_2))$</td>
           <td>Exact bipartite $28\text{D}/55\text{D}$ KL lifting, convex Bregman MEB &amp; $W_2$ OT (Nielsen 2026)</td>
-          <td>$25.9\times$ speedup; $R^*=1.19 \le 1.37$; Flagged&rarr;Clean OT $p=0.0125$</td>
+          <td>$25.9\times$ speedup; $R^*=1.19 \le 1.37$; $>2/3$ of effort gaps in $\Sigma$ (style-preserving targets in <strong>C2&ndash;C4</strong> vs. <strong>C1</strong> ceiling); unbalanced OT scopes Pilot A to a 5-pianist <strong>C1</strong> tail</td>
+        </tr>
+        <tr>
+          <td><strong>Relational &amp; Disentangled OT</strong></td>
+          <td>Fused GW &amp; Gromov&ndash;Monge Gap $\mathcal{M}_{\mathrm{GMG}}$</td>
+          <td>Preserves pairwise manifold geometry across domains while cutting nuisance/skill leakage (Uscidda 2026)</td>
+          <td>Recovers cross-passage relational peer structure (Mantel $r=0.241$, $p=0.0033$) and cuts skill leakage $3\times\text{--}6\times$ on style axes</td>
         </tr>
       </tbody>
     </table>
@@ -1369,13 +1375,14 @@
         <li><strong>L. T. Skovgaard (1984).</strong> <em>A Riemannian geometry of the multivariate normal model.</em> Scandinavian Journal of Statistics, 11(4):211&ndash;223.</li>
         <li><strong>M. Telgarsky &amp; S. Dasgupta (2012).</strong> <em>Agglomerative Bregman Clustering.</em> ICML 2012. <a href="https://icml.cc/Conferences/2012/papers/758.pdf" target="_blank" rel="noopener">icml.cc/Conferences/2012/papers/758.pdf</a></li>
         <li><strong>F. Nielsen (2026).</strong> <em>Bregman Power Divergences.</em> arXiv:2607.24197v6. <a href="https://arxiv.org/abs/2607.24197" target="_blank" rel="noopener">arxiv.org/abs/2607.24197</a></li>
+        <li><strong>T. Uscidda (2026).</strong> <em>Advances in Neural Optimal Transport.</em> PhD Thesis, ENSAE Paris / CREST. <a href="https://arxiv.org/abs/2612.12713" target="_blank" rel="noopener">arxiv.org/abs/2612.12713</a></li>
         <li><strong>D. Schnaus et al. (2026).</strong> <em>Shared Geometry As A Rosetta Stone</em> (<a href="https://arxiv.org/abs/2610.09411" target="_blank" rel="noopener">2610.09411</a>); <strong>A. J. Lee (2026).</strong> <em>Local Orthogonal Atlases</em> (<a href="https://arxiv.org/abs/2612.09518" target="_blank" rel="noopener">2612.09518</a>); <strong>S. L. Wang et al. (2026).</strong> <em>PRH Debates</em> (<a href="https://www.sophielwang.com/prh-debates.pdf" target="_blank" rel="noopener">prh-debates.pdf</a>).</li>
         <li><strong>N. A. Cayco-Gajic &amp; A. Pellegrino (2026).</strong> <em>Geometry-Aware Similarity Metrics for Neural Representations on Riemannian and Statistical Manifolds.</em> NeurIPS 2026 (Best Paper). <a href="https://arxiv.org/abs/2603.28764" target="_blank" rel="noopener">arxiv.org/abs/2603.28764</a></li>
       </ol>
     </div>
 
     <div style="text-align:center; margin-top:24px;">
-      <a class="bridge-pill" style="font-size:14px; padding:9px 20px;" href="index.html">&larr; Return to the 110-Pianist NeuroPiano Interactive Explainer</a>
+      <a class="bridge-pill" style="font-size:14px; padding:9px 20px;" href="index.html">&larr; Return to Distributional Motor Geometry Explainer</a>
     </div>
   </div>
 </section>

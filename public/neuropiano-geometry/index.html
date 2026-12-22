@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Curved Statistical Geometry of Whole-Body Piano Touch</title>
+  <title>Distributional Motor Geometry: Separating Style from Skill with Bregman Power Diagrams</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
@@ -17,8 +17,8 @@
 <!-- ==================== HERO ==================== -->
 <header class="hero">
   <div class="wrap">
-    <h1>Curved Statistical Geometry of Whole-Body Piano Touch</h1>
-    <p class="subtitle">Motor Equivalence, Residualization, Hyperbolic Geodesics, and Bregman Power Geometry across 110 Concert Pianists</p>
+    <h1>Distributional Motor Geometry: Separating Style from Skill with Bregman Power Diagrams</h1>
+    <p class="subtitle">3D Spatio-Temporal Dynamics, Sensor-Calibrated Forces, Exact Bregman Power Geometry, and Multi-Axis Skill Across 110 Concert Pianists</p>
     <div class="authors">
       Shubham Bhardwaj<sup>1,2</sup>,&ensp; Frank Nielsen<sup>1</sup>,&ensp; Chandrajit Bajaj<sup>2</sup>,&ensp; Shinichi Furuya<sup>1</sup>
     </div>
@@ -44,7 +44,7 @@
       <div>
         <p class="lead">
           <span class="tldr-tag">TL;DR</span>
-          When two concert pianists play the exact same note at identical loudness and speed, <em>how do we compare their whole-body motor strategies without distorting incompatible physical units or erasing strike-to-strike coordination?</em> Across $N = 110$ pianists, we model each artist not as an average posture, but as a $\mathrm{GL}(6)$-equivariant Gaussian cloud on a curved statistical manifold.
+          Two concert pianists can strike the same key identically using different whole-body mechanics, <em>hiding excess physical load behind equal sound</em>. Across $N = 110$ pianists ($16{,}270$ strikes in two passages), we reconstruct 3D spatio-temporal dynamics and sensor-calibrated forces, remove score and speed effects, and model each performer as a $\mathrm{GL}(6)$-equivariant Gaussian distribution embedded via <strong>Bregman Power Diagrams</strong>.
         </p>
         <p class="tldr-note">
           Click any archetype (<strong>C1&ndash;C4</strong>) or press play to watch how 110 trained artists produce the <em>exact same keystroke</em> (Key 48: $7.59\text{ mm}$, $0.28\text{ m/s}$) using four physically distinct upper-body mechanisms &mdash; mapped directly onto the real 110-pianist cohort.
@@ -87,12 +87,12 @@
 
     <div class="answer">
       <p>
-        <strong>Our approach.</strong> We strip away musical demand via leak-free 5-fold out-of-fold ridge residualization (Frisch&ndash;Waugh&ndash;Lovell partialing-out), project clean $1\text{--}99\%$ Winsorized dynamics into 6D biomechanical coordinates, fit pooled-covariance $\mathrm{GL}(6)$-equivariant Gaussians $\mathcal{N}(\mu_i, \Sigma_i)$, and bridge information geometry into Laguerre computational geometry via <strong>Bregman Power Divergences</strong> ($D_{\mathrm{KL}}(p_1\|p_2) = \frac{1}{2}(\|\eta_1 - \theta_2\|_2^2 - w_{F^*}(\eta_1) - w_F(\theta_2))$). The result is:
+        <strong>Our approach.</strong> Starting from 3D inverse kinematics and sensor-calibrated inverse dynamics across $16{,}270$ strikes, we remove score and speed demands via leak-free 5-fold out-of-fold ridge residualization, model each performer as a pooled-covariance $\mathrm{GL}(6)$-equivariant Gaussian $\mathcal{N}(\mu_i, \Sigma_i)$, and apply <strong>Bregman Power Lifting</strong> ($D_{\mathrm{KL}}(p_1\|p_2) = \frac{1}{2}(\|\eta_1 - \theta_2\|_2^2 - w_{F^*}(\eta_1) - w_F(\theta_2))$) to embed curved distributions into an exact flat geometry preserving asymmetric clustering, optimal transport, and second-order joint coordination:
       </p>
       <ul>
-        <li><strong>Exactly affine-invariant:</strong> $1.22 \times 10^{-12}$ drift under arbitrary $\mathrm{GL}(6)$ coordinate shears (vs. $21.8\times$ jump for Bures&ndash;Wasserstein $W_{\mathrm{BW}}$), with $55\text{--}65\%$ of inter-pianist separation living in covariance $\Sigma_i$ (since $\sim 91\%$ of residual variance is within-pianist strike spread vs. $\sim 8.6\%$ between-pianist $\eta^2$).</li>
-        <li><strong>Fast exact lifting &amp; honest transfer scope:</strong> 6D KL lifts to $\mathbb{R}^{28}$ ($0.062\text{ ms}$, $25.9\times$ speedup) and Symmetrized KL to $\mathbb{R}^{55}$ ($|\text{err}| < 7\times 10^{-14}$), reaching <strong>57.3% Top-1 ($63\times$ chance) / 77.3% Top-5</strong> within-arpeggio split-half ID (<strong>30.6% / 58.3%</strong> within octaves). Zero-shot cross-piece transfer of 6D strike residuals drops to <strong>1.9% / 10.2%</strong> (texture-specific regimes), while calibrated bench+insole grounding persists at <strong>13.1% Top-1 / 26.2% Top-5</strong> ($14\times$ chance) alongside macro posture ($\rho = 0.65\text{--}0.69$).</li>
-        <li><strong>Certified minimax &amp; cohort transport:</strong> Exact Right-KL MEB radius $R^* = 1.1905 \le 1.3686$ relaxed upper bound, weighted Power/M&ouml;bius Half-2 fidelity <strong>88.2%</strong>, and exact Bregman&ndash;Wasserstein OT via ordinary $W_2$ ($\Delta\pi = 0.0$).</li>
+        <li><strong>Style separated from multi-axis skill:</strong> Exact partitioning uncovers four reproducible styles (<strong>C1&ndash;C4</strong>). Measuring musical precision, energetic economy, and fatigue resilience replaces coarse rankings with distinct skill axes: all four match in precision ($p = 0.58$) yet differ over twofold in energy cost ($2.2\times$) and sustained-load fatigue ($2.4\times$), exposing strain linked to overuse risk.</li>
+        <li><strong>Covariance-dominated effort &amp; targeted intervention:</strong> Optimal transport quantifies skill gaps directly across performers with exact $\mathrm{GL}(6)$ invariance ($1.22 \times 10^{-12}$ shear drift vs. $21.8\times$ for $W_{\mathrm{BW}}$), placing over two-thirds of performer identity and within-style effort gaps ($69\text{--}82\%$) in strike-to-strike covariance $\Sigma_i$. Within three styles (<strong>C2&ndash;C4</strong>), lower-effort peers offer style-preserving coaching targets, whereas the widest strategy (<strong>C1</strong>) hits an energetic ceiling.</li>
+        <li><strong>Fast exact lifting &amp; honest transfer boundary:</strong> 6D KL lifts to $\mathbb{R}^{28}$ ($0.062\text{ ms}$, $25.9\times$ speedup) and Symmetrized KL to $\mathbb{R}^{55}$ ($|\text{err}| < 7\times 10^{-14}$), reaching <strong>57.3% Top-1 ($63\times$ chance) / 77.3% Top-5</strong> within-arpeggio ID (<strong>30.6% / 58.3%</strong> within octaves) and <strong>88.2%</strong> weighted Power/M&ouml;bius Half-2 fidelity. Zero-shot cross-passage transfer of dynamic signatures drops near chance (<strong>1.9% / 10.2%</strong>), while relational peer geometry (Fused GW, Mantel $r = 0.241$) and calibrated lower-body grounding (<strong>13.1% Top-1</strong>, macro posture $\rho = 0.65\text{--}0.69$) partially persist.</li>
       </ul>
     </div>
   </div>
@@ -390,7 +390,7 @@
         <h3>Four-Tier Skill Anatomy, Style-Preserving Coaching &amp; Neural OT Probes</h3>
       </div>
       <p class="exp-desc">
-        Clean conservatory ratings span all four styles (<strong>style &ne; skill</strong>), yet decomposing motor skill into four orthogonal tiers &mdash; <strong>Tier 1</strong> acoustic precision, <strong>Tier 2</strong> energetic economy ($\mathrm{KE}/v^2$), <strong>Tier 3</strong> Octave fatigue robustness, and <strong>Tier 4</strong> human ratings &mdash; uncovers <code>1.8&times;&ndash;2.1&times;</code> hidden effort gaps and <code>4.2&times;</code> fatigue gaps even inside top-rated artists. Select an archetype on the left to inspect style-preserving counterfactual coaching, and switch empirical stress-test lenses on the right.
+        Clean conservatory ratings span all four styles (<strong>style &ne; skill</strong>), yet decomposing motor skill into distinct physical axes &mdash; <strong>Tier 1</strong> musical precision, <strong>Tier 2</strong> energetic economy ($\mathrm{KE}/v^2$), <strong>Tier 3</strong> sustained-load Octave fatigue, and <strong>Tier 4</strong> human ratings &mdash; uncovers over twofold hidden effort gaps ($2.2\times$) and fatigue gaps ($2.4\times$) even behind equal sound. Select an archetype on the left to inspect style-preserving counterfactual coaching, and switch empirical stress-test lenses on the right.
       </p>
 
       <div class="panel-row wide">
@@ -479,11 +479,10 @@
       <li><strong>S. Hauberg (2025).</strong> <em>Differential Geometry for Generative Modeling.</em> DTU Compute Lecture Notes (Stochastic Pullback Metrics &amp; Curvature).</li>
       <li><strong>K. Kuromiya, Y. Kobayashi, M. Hirano, &amp; S. Furuya (2025).</strong> <em>Motor origins of timbre in piano performance.</em> PNAS 122(39):e2425073122.</li>
     </ol>
-    <pre class="bib">@techreport{bhardwaj2026curved,
-  title   = {From Whole-Body Mechanics to Curved Style Geometry: A Self-Contained Tutorial on
-             Motor Equivalence, Residualization, Statistical Divergences, and Cluster Fidelity},
+    <pre class="bib">@article{bhardwaj2026distributional,
+  title   = {Distributional Motor Geometry: Separating Style from Skill with Bregman Power Diagrams},
   author  = {Bhardwaj, Shubham and Nielsen, Frank and Bajaj, Chandrajit and Furuya, Shinichi},
-  institution = {Sony Computer Science Laboratories, Tokyo and University of Texas at Austin},
+  note    = {Interactive explainer and technical companion, Sony CSL Tokyo and UT Austin},
   year    = {2026}
 }</pre>
   </div>
@@ -491,7 +490,7 @@
 
 <footer>
   <div class="wrap">
-    Curved Statistical Geometry of Whole-Body Piano Touch &ensp;&middot;&ensp; Sony CSL Tokyo &amp; UT Austin &ensp;&middot;&ensp; Built with pure SVG, KaTeX, and verified 110-pianist corpus data
+    Distributional Motor Geometry &ensp;&middot;&ensp; Sony CSL Tokyo &amp; UT Austin &ensp;&middot;&ensp; Built with pure SVG, KaTeX, and verified 110-pianist corpus data
   </div>
 </footer>
 
