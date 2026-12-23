@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Geometry Primer — Manifolds, Bregman Divergences &amp; Power Diagrams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="primer.css?v=20261211s" />
+</head>
+<body>
+
+<!-- ==================== HERO & DEPENDENCY SPINE ==================== -->
+<header class="primer-hero">
+  <div class="wrap">
+    <div class="primer-badge">Interactive Mathematical Companion</div>
+    <h1>Manifold Geometry, Bregman Divergences &amp; Power Diagrams</h1>
+    <p class="subtitle">
+      Two concert pianists can strike the same key identically while recruiting very different whole-body mechanics, hiding over twofold differences in physical load behind equal sound. Across 110 pianists and 16,270 strikes in two passages, we reconstruct 3D spatio-temporal dynamics and sensor-calibrated forces so each performer becomes a full strike-to-strike Gaussian distribution rather than an average pose. Because ordinary Euclidean rulers distort second-order joint coordination, each module below introduces the exact geometric tool needed to separate motor style from skill and pinpoint where intervention matters.
+    </p>
+    <div class="data-pipe" aria-label="From motion capture to statistical manifold point">
+      <span class="pipe-step">3D IK + calibrated forces <span>(66-DoF per instant)</span></span>
+      <span class="pipe-arr">&rarr;</span>
+      <span class="pipe-step">6 mechanical features <span>(per strike, 16,270 total)</span></span>
+      <span class="pipe-arr">&rarr;</span>
+      <span class="pipe-step">Repeated strikes <span>(score &amp; speed removed)</span></span>
+      <span class="pipe-arr">&rarr;</span>
+      <span class="pipe-step">1 Gaussian distribution $\mathcal{N}(\mu_i,\Sigma_i)$ <span>(6 means + 21 unique cov entries = 27 numbers)</span></span>
+    </div>
+    <nav class="hero-links">
+      <a href="index.html">&larr; Distributional Motor Geometry</a>
+      <a href="#m1">1. Charts &amp; Pullbacks</a>
+      <a href="#m-hauberg">2. Energy &amp; Log/Exp</a>
+      <a href="#m2">3. Fisher&ndash;Rao</a>
+      <a href="#m3">4. Bregman</a>
+      <a href="#m4">5. GL(d)</a>
+      <a href="#m5">6. Power Diagrams</a>
+      <a href="#m6">7. Lifting &amp; OT</a>
+    </nav>
+
+    <div class="spine-grid" aria-label="Concept progression map">
+      <a class="spine-node" href="#m1">
+        <span class="spine-num">Module 1</span>
+        <span class="spine-title">Charts &amp; Pullbacks</span>
+        <span class="spine-sub">$T_x\mathcal{M}$, swirl $G_{\mathbf{x}}$ &amp; volume</span>
+      </a>
+      <a class="spine-node" href="#m-hauberg">
+        <span class="spine-num">Module 2</span>
+        <span class="spine-title">Energy &amp; Log/Exp</span>
+        <span class="spine-sub">$\mathcal{E}[c]$, voids &amp; manifold $+/-$</span>
+      </a>
+      <a class="spine-node" href="#m2">
+        <span class="spine-num">Module 3</span>
+        <span class="spine-title">Fisher&ndash;Rao Space</span>
+        <span class="spine-sub">1D hyperbolic slice &amp; $d\ge 2$ curvature</span>
+      </a>
+      <a class="spine-node" href="#m3">
+        <span class="spine-num">Module 4</span>
+        <span class="spine-title">Bregman Gaps</span>
+        <span class="spine-sub">Convex bowls, tangents &amp; duality</span>
+      </a>
+      <a class="spine-node" href="#m4">
+        <span class="spine-num">Module 5</span>
+        <span class="spine-title">Gaussian Families</span>
+        <span class="spine-sub">$\mathrm{GL}(d)$ equivariance &amp; smoothing</span>
+      </a>
+      <a class="spine-node" href="#m5">
+        <span class="spine-num">Module 6</span>
+        <span class="spine-title">Power Diagrams</span>
+        <span class="spine-sub">Weighted Laguerre walls &amp; paraboloids</span>
+      </a>
+      <a class="spine-node" href="#m6">
+        <span class="spine-num">Module 7</span>
+        <span class="spine-title">Exact Lifting</span>
+        <span class="spine-sub">MEB, $W_2$ OT &amp; local atlases</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== MODULE 1: MANIFOLDS, CHARTS & PULLBACK METRICS ==================== -->
+<section id="m1" class="band alt">
+  <div class="wrap">
+    <div class="mod-head">
+      <div>
+        <div class="mod-kicker">Module 1 &middot; Foundations of Intrinsic Geometry (Hauberg Ch. 1, 3, 5 &amp; 10)</div>
+        <h2 class="mod-title">Curved Manifolds, Coordinate Distortion, and Volume</h2>
+        <p class="mod-question"><strong>Core question</strong>How do we measure lengths and draw fair samples on a curved space when our coordinate grid is arbitrary and warped?</p>
+        <div class="dot-badge">What a dot means in Modules 1&ndash;2: one single strike posture (2D teaching example)</div>
+      </div>
+      <a class="bridge-pill" href="index.html#summary">NeuroPiano bridge: why coordinate invariance matters &rarr;</a>
+    </div>
+
+    <!-- BEAT 1A: Curved Surfaces, Local Flat Charts & Curvature -->
+    <div class="beat-block" id="m1-beat-chart">
+      <div class="beat-head">
+        <div class="beat-kicker">1A &middot; Local Flat Charts &amp; Curvature</div>
+        <h3 class="beat-title">Why a Curved Space Looks Flat Up Close — and Where a Flat Ruler Fails</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          A pianist's body cannot twist into arbitrary shapes: bones have fixed lengths and joints have physical stops, so valid hand-and-arm postures lie on a smooth curved sheet — just as cities on Earth lie on a curved globe rather than floating anywhere in 3D space. Zoom in closely around one city, and a flat street map works almost perfectly; zoom out across a continent, and flat paper either tears or stretches distances. In our piano study, full-body motion capture records $D = 66$ joint coordinates at every instant inside a high-dimensional <strong>ambient</strong> space $\mathbb{R}^D$, from which we extract a 6-feature summary vector per Key&nbsp;48 strike (and then aggregate 100 strikes per pianist into a 27-parameter cloud in Modules 3&ndash;7). To build intuition directly first, Modules 1&ndash;2 use a 2D teaching example where each dot is a single strike posture on a smooth curved surface $\mathcal{M} \subset \mathbb{R}^D$ called a <strong>manifold</strong>: curved globally, yet locally flat up close.
+        </p>
+        <p>
+          In mathematics, a <strong>map</strong> is simply a rule (function) assigning each input point to an output point — like a cartographer's projection sending each spot on Earth to a dot on flat paper. At any <strong>basepoint</strong> $x \in \mathcal{M}$, the flat <strong>tangent space</strong> $T_x\mathcal{M}$ collects all possible instantaneous velocities leaving $x$, and a <strong>chart</strong> is a local coordinate map assigning flat coordinates to points near $x$ on $\mathcal{M}$ — for example, projecting nearby points onto $T_x\mathcal{M}$ (stitching overlapping charts together forms an <strong>atlas</strong>). Measuring the shortest path staying <em>on</em> the surface (a <strong>geodesic</strong>) to a nearby <strong>target</strong> $y \in \mathcal{M}$ agrees closely with that local flat chart. On a curved surface of radius of curvature $a$ (having <strong>normal curvature</strong> $\kappa = 1/a$, whereas a sphere's intrinsic Gaussian curvature is $1/a^2$), moving a tangential distance $r = |y - x|$ away from $x$ causes the surface to bend away from $T_x\mathcal{M}$ quadratically as $\approx r^2/(2a) = \tfrac{1}{2}|\kappa| r^2$, while a straight ambient chord cuts off the manifold entirely. Keeping that tangent departure below a fixed tolerance $\varepsilon$ (the dashed threshold $\varepsilon = 0.14$ below) restricts a single flat chart to radius $r \le \sqrt{2\varepsilon / |\kappa|} \propto |\kappa|^{-1/2}$.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <label class="lab-ctrl">
+            <span>Curvature $\kappa$:</span>
+            <input id="m1c-kappa" type="range" min="0" max="160" value="85" />
+            <span id="m1c-kappa-val" class="lab-val">0.85</span>
+          </label>
+          <label class="lab-ctrl">
+            <span>Target $y$:</span>
+            <input id="m1c-y" type="range" min="-85" max="85" value="58" />
+            <span id="m1c-y-val" class="lab-val">+0.58</span>
+          </label>
+          <span class="lab-hint">Drag points $x$ (navy) or $y$ (teal) directly along the curved manifold $\mathcal{M}$.</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Manifold $\mathcal{M}$, Tangent Chart $T_x\mathcal{M}$ &amp; Geodesic</span>
+              <span class="lab-panel-sub">Red = geodesic on $\mathcal{M}$ &middot; Dashed slate = ambient chord cutting outside $\mathcal{M}$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m1c-svg-left" viewBox="0 0 460 280" aria-label="Curved manifold with tangent chart and geodesic"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Tangent Departure vs. Separation $r = |y - x|$</span>
+              <span class="lab-panel-sub">Vertical departure from $T_x\mathcal{M}$ grows as $\tfrac{1}{2}|\kappa| r^2$ (tolerance $\varepsilon = 0.14$)</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m1c-svg-right" viewBox="0 0 400 280" aria-label="Quadratic chart departure versus separation"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m1c-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>Double the curvature $\kappa$ from $0.40$ to $0.80$ while holding $x$ and $y$ fixed. Does the safe local chart radius shrink by half, or by a smaller factor?</span></summary>
+          <div class="predict-ans">
+            It shrinks by $\sqrt{2} \approx 1.41\times$, not by $2\times$. Because the tangent departure scales as $\tfrac{1}{2}|\kappa| R^2$, holding that error below a fixed threshold requires $R \propto |\kappa|^{-1/2}$. Doubling curvature doubles the departure at fixed separation, so the reliable radius drops by $1/\sqrt{2}$.
+          </div>
+        </details>
+      </div>
+
+      <p class="beat-bridge">
+        Up close around any posture, a flat coordinate grid $\Omega$ works locally. That immediately raises a second question: what if two researchers assign different warped coordinate grids to the exact same physical movements?
+      </p>
+    </div>
+
+    <!-- BEAT 1B: Coordinate Distortion & the Pullback Ruler -->
+    <div class="beat-block" id="m1-beat-swirl">
+      <div class="beat-head">
+        <div class="beat-kicker">1B &middot; Reparametrization &amp; the Pullback Metric</div>
+        <h3 class="beat-title">Keeping Distances Invariant When Coordinates Twist: $G_{\mathbf{x}} = J_{\mathbf{x}}^\top J_{\mathbf{x}}$</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Imagine filming a pianist from above through a distorting fisheye lens. The pianist's arm moves in the exact same physical way, yet on the warped video frame straight lines bend, nearby strikes appear squeezed together, and distant strikes stretch apart. If you lay a straight ruler across that screen, your distance measurement reflects the lens rather than the pianist. Formally, suppose we summarize a single strike posture in our 2D teaching example by a coordinate vector $\mathbf{x} = (x_1, x_2)$ inside a flat <strong>latent</strong> (hidden summary) domain $\Omega \subset \mathbb{R}^d$ (think of shoulder angle and wrist height — illustrative coordinates, not the full six biomechanical study features introduced in Modules 3&ndash;5), while a reconstruction map $f : \Omega \to \mathbb{R}^D$ maps each latent point $\mathbf{x}$ to the full physical body posture $f(\mathbf{x}) \in \mathcal{M}$. Smoothly twisting that coordinate grid with an invertible warp $h : \Omega \to \Omega$ produces distorted coordinates $\hat{\mathbf{x}} = h(\mathbf{x})$, so naive straight-line Euclidean chords between two strikes $P_1$ and $P_2$ stretch and shrink across the warped grid.
+        </p>
+        <p>
+          To measure true physical distance without coordinate artifacts, take a tiny step $\delta$ from $\mathbf{x}$ on the coordinate grid and ask how far the real body $f(\mathbf{x})$ moves. By first-order calculus, that step shifts the body by $J_{\mathbf{x}}\delta$, where $J_{\mathbf{x}}$ is the <strong>Jacobian matrix</strong> of partial derivatives (how fast each of the $D$ body joints changes per unit step in $\mathbf{x}$). Letting $c : [0, 1] \to \Omega$ be a smooth path parameterized by progress $t \in [0, 1]$ with velocity $\dot{c}_t = dc/dt$, we write $\|v\|_G := \sqrt{v^\top G v}$ for the length of a step $v$ under a symmetric metric matrix $G$. The squared physical step length and total path length along $\mathcal{M}$ are
+        </p>
+        <div class="eq-block">
+          $$\|J_{\mathbf{x}}\delta\|_2^2 = (J_{\mathbf{x}}\delta)^\top (J_{\mathbf{x}}\delta) = \delta^\top \underbrace{(J_{\mathbf{x}}^\top J_{\mathbf{x}})}_{G_{\mathbf{x}}}\delta = \|\delta\|_{G_{\mathbf{x}}}^2, \qquad \operatorname{Length}_{\mathcal{M}}(c) = \int_0^1 \|\dot{c}_t\|_{G_{c_t}}\,dt.$$
+        </div>
+        <p>
+          The symmetric matrix $G_{\mathbf{x}} = J_{\mathbf{x}}^\top J_{\mathbf{x}}$ is the <strong>pullback Riemannian metric</strong> — a local ruler pulled back from ambient space onto the coordinate grid $\Omega$. Following cartographer Nicolas Tissot's classic device (<strong>Tissot ellipses</strong>), we plot the set of steps $\{v : v^\top G_{\mathbf{x}} v = 1\}$ that each correspond to one physical unit of body motion: where the grid is stretched, the ellipse elongates; where compressed, it shrinks. Integrating these local ruler lengths yields an intrinsic path length strictly invariant to any smooth warp, such as Hauberg's swirl $h(\mathbf{x}) = R_{\alpha\sin(\pi\|\mathbf{x}\|)}\mathbf{x}$ (where $R_\phi$ denotes a 2D rotation by angle $\phi$ and $\alpha$ controls twist strength).
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <label class="lab-ctrl">
+            <span>Swirl $\alpha$:</span>
+            <input id="m1s-swirl" type="range" min="0" max="180" value="95" />
+            <span id="m1s-swirl-val" class="lab-val">0.95</span>
+          </label>
+          <span class="lab-hint">Adjust swirl $\alpha$ to compare flat Euclidean chords against pullback curve length.</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Original Space $\Omega$ (True Geodesic $c(t)$)</span>
+              <span class="lab-panel-sub">Hauberg Fig. 1.3: $h(\mathbf{x}) = R_{\alpha\sin(\pi\|\mathbf{x}\|)}\mathbf{x}$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m1s-svg-left" viewBox="0 0 460 280" aria-label="Original coordinate space with true geodesic"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Swirled Coordinates $\hat{\mathbf{x}} = h(\mathbf{x})$ &amp; Tissot Ellipses</span>
+              <span class="lab-panel-sub">Pullback ellipses $\{v : v^\top G_{\hat{\mathbf{x}}} v = 1\}$ track local distortion</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m1s-svg-right" viewBox="0 0 400 280" aria-label="Swirled coordinates with Tissot metric ellipses"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m1s-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>In Hauberg's swirl $h(\mathbf{x}) = R_{\alpha\sin(\pi\|\mathbf{x}\|)}\mathbf{x}$, every point stays at the exact same distance from the origin ($\|h(\mathbf{x})\| = \|\mathbf{x}\|$). Does Euclidean distance between two points $P_1, P_2$ stay invariant as well?</span></summary>
+          <div class="predict-ans">
+            No. Because inner and outer rings rotate by different angles $\phi(\|\mathbf{x}\|) = \alpha\sin(\pi\|\mathbf{x}\|)$, the straight chord $\|\hat{P}_2 - \hat{P}_1\|$ stretches and shrinks as $\alpha$ varies, even though the underlying physical geometry has not changed. Only the intrinsic pullback length $\int \|\dot{\hat{c}}_t\|_{G_{\hat{c}_t}}\,dt$ remains invariant.
+          </div>
+        </details>
+      </div>
+
+      <p class="beat-bridge">
+        The pullback metric $G_{\mathbf{x}}$ fixes lengths along curves. What happens if we instead measure <em>areas</em> or draw random samples across a coordinate grid that stretches one region of the manifold and squashes another?
+      </p>
+    </div>
+
+    <!-- BEAT 1C: Area Stretch & Sampling Density -->
+    <div class="beat-block" id="m1-beat-volume">
+      <div class="beat-head">
+        <div class="beat-kicker">1C &middot; Riemannian Area &amp; Unbiased Sampling</div>
+        <h3 class="beat-title">Why Uniform Latent Sampling Clumps on $\mathcal{M}$ — and How $\sqrt{\det G_{\mathbf{x}}}$ Fixes It</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Imagine sprinkling 360 dots of confetti evenly across a flat rubber sheet, then stretching the top-right corner while squashing the bottom-left. No dots were added or removed, yet on the deformed sheet the squashed corner now looks crowded while the stretched corner looks starved. The exact same bias appears whenever we draw uniform random samples on a flat coordinate grid $\Omega$ and push them onto a curved manifold $\mathcal{M}$: if a $1 \times 1$ grid square stretches by a factor of $3$ horizontally and $2$ vertically on the physical body, its true physical area multiplies by $3 \times 2 = 6$, thinning out any dots inside it by a factor of $6$. In linear algebra, the <strong>determinant</strong> ($\det$) of a matrix measures this area-scaling factor. Inside $G_{\mathbf{x}} = J_{\mathbf{x}}^\top J_{\mathbf{x}}$, those stretch factors are squared to $9$ and $4$, so $\det G_{\mathbf{x}} = 36$ measures squared area; taking the square root recovers the true physical area element $dA_{\mathcal{M}} = \sqrt{\det G_{\mathbf{x}}}\,d\mathbf{x} = 6\,d\mathbf{x}$. By the change-of-variables law, pushing random samples drawn with latent density $p_{\Omega}(\mathbf{x})$ through $f$ onto $\mathcal{M}$ divides their physical density by that local area stretch:
+        </p>
+        <div class="eq-block">
+          $$dA_{\mathcal{M}} = \sqrt{\det G_{\mathbf{x}}}\,d\mathbf{x}, \qquad p_{\mathcal{M}}\!\big(f(\mathbf{x})\big) = \frac{p_{\Omega}(\mathbf{x})}{\sqrt{\det G_{\mathbf{x}}}}.$$
+        </div>
+        <p>
+          Drawing uniformly in $\Omega$ ($p_{\Omega}(\mathbf{x}) = \text{const}$) therefore leaves physical density $p_{\mathcal{M}}(f(\mathbf{x})) \propto 1/\sqrt{\det G_{\mathbf{x}}}$ — overcrowding compressed patches and starving stretched ones (controlled by spatial warp strength $\beta$ below). Reweighting latent draws by $p_{\Omega}(\mathbf{x}) \propto \sqrt{\det G_{\mathbf{x}}}$ cancels $\sqrt{\det G_{\mathbf{x}}}$ in numerator and denominator, restoring uniform physical density $p_{\mathcal{M}}(f(\mathbf{x})) = \text{const}$ across $\mathcal{M}$.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m1v-samp">
+            <button class="pill active" data-samp="latent">Uniform in $\Omega$</button>
+            <button class="pill" data-samp="riemann">Reweight by $\sqrt{\det G_{\mathbf{x}}}$</button>
+          </div>
+          <label class="lab-ctrl">
+            <span>Warp $\beta$:</span>
+            <input id="m1v-beta" type="range" min="0" max="135" value="115" />
+            <span id="m1v-beta-val" class="lab-val">1.15</span>
+          </label>
+          <span class="lab-hint">Toggle Uniform vs. $\sqrt{\det G_{\mathbf{x}}}$ to watch tight vs. stretched dot densities equalize.</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title" id="m1v-l-title">1. Latent Grid $\Omega$ &mdash; Where You Draw Samples $\mathbf{x}$</span>
+              <span class="lab-panel-sub" id="m1v-l-sub">$p_{\Omega}(\mathbf{x}) = \text{const}$ (equal $1\times$ squares &amp; equal dot counts)</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m1v-svg-left" viewBox="0 0 460 280" aria-label="Latent domain sample grid"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">2. Physical Surface $\mathcal{M} = f(\Omega)$ &mdash; Where Samples Land</span>
+              <span class="lab-panel-sub">$p_{\mathcal{M}}(f(\mathbf{x})) = p_{\Omega}(\mathbf{x}) / \sqrt{\det G_{\mathbf{x}}}$ &middot; Teal = squashed &middot; Red = stretched</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m1v-svg-right" viewBox="0 0 400 280" aria-label="Physical manifold patches and mapped sample density"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m1v-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>When you toggle to <em>Reweight by $\sqrt{\det G_{\mathbf{x}}}$</em>, the left panel stops looking uniform and crowds dots into the top-right square. Why does that uneven sampling on the left produce even density on the right?</span></summary>
+          <div class="predict-ans">
+            The map $f$ stretches that top-right square to roughly $2.0\times$ its latent area while squashing the bottom-left to $\approx 0.3\times$. Drawing proportionally more dots in stretched squares cancels the local area expansion in $p_{\mathcal{M}}(f(\mathbf{x})) = p_{\Omega}(\mathbf{x}) / \sqrt{\det G_{\mathbf{x}}}$, equalizing dots per unit physical area across the entire surface.
+          </div>
+        </details>
+
+        <details class="tech-note">
+          <summary><span class="tech-tag">Technical Note</span><span>Full-rank immersions, rectangular sheared Jacobians, and cross-space chart radii</span></summary>
+          <div class="tech-body">
+            <ul>
+              <li><strong>Positive-definiteness:</strong> $G_{\mathbf{x}} = J_{\mathbf{x}}^\top J_{\mathbf{x}}$ is strictly positive-definite only when $f$ is an immersion ($J_{\mathbf{x}}$ has full column rank $d$, requiring $D \ge d$). At folds or collapsed latent directions, $\det G_{\mathbf{x}} = 0$ and metric inverses blow up unless stabilized by epistemic variance (Module 2).</li>
+              <li><strong>Rectangular and sheared maps:</strong> Even when $J_{\mathbf{x}} \in \mathbb{R}^{D\times d}$ is rectangular ($D > d$) and non-orthogonal, $\sqrt{\det(J_{\mathbf{x}}^\top J_{\mathbf{x}})} = \prod_{k=1}^d \sigma_k(J_{\mathbf{x}})$ accounts for both stretching and shear angles. In higher dimensions ($d \ge 10$), compute $\tfrac{1}{2}\operatorname{slogdet}(G_{\mathbf{x}})$ or $\sum_k \log\sigma_k(J_{\mathbf{x}})$ to avoid float64 overflow or underflow.</li>
+              <li><strong>Cross-space chart radius:</strong> When aligning two spaces with curvature difference $\Delta\kappa \neq 0$, a single orthogonal chart incurs error growing quadratically as $\Omega(|\Delta\kappa|R^2)$ and stays accurate within radius $R \sim |\Delta\kappa|^{-1/2}$ (Lee, 2026, Thm. 1).</li>
+              <li><strong>Comparing pullback metrics intrinsically (MSA):</strong> Given two representations sharing an input manifold $\mathcal{M}$, Cayco-Gajic &amp; Pellegrino (NeurIPS 2026 Best Paper, arXiv:2603.28764) compare their pullback metrics $G^{\varphi^1}(p), G^{\varphi^2}(p)$ directly via the bounded <em>Spectral Ratio</em> pseudodistance $d_{\mathrm{SR}}(G, G') = 1 - \sqrt{\lambda_{\min}/\lambda_{\max}} \in [0, 1]$ (from $Gv = \lambda G'v$), yielding a chart-, rotation-, and scale-invariant intrinsic similarity (Metric Similarity Analysis) that extends to input&ndash;time dynamical flows and Fisher&ndash;Rao statistical manifolds.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <p class="mod-bridge">
+        <span class="mod-bridge-tag">Up next &middot; Module 2 &rarr;</span>We now have a coordinate-proof ruler for measuring lengths and areas on a curved surface. To interpolate smoothly between two postures, why can't we simply hand curve length to a computer and ask it to find the shortest path?
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 2: CURVE ENERGY, LOG/EXP & UNCERTAINTY GEODESICS ==================== -->
+<section id="m-hauberg" class="band">
+  <div class="wrap">
+    <div class="mod-head">
+      <div>
+        <div class="mod-kicker">Module 2 &middot; Geodesics, Manifold Arithmetic &amp; Uncertainty (Hauberg Ch. 4, 6, 7, 9 &amp; 13)</div>
+        <h2 class="mod-title">Curve Energy, Data-Hugging Geodesics, and $\operatorname{Exp}_x / \operatorname{Log}_x$</h2>
+        <p class="mod-question"><strong>Core question</strong>How do we actually find shortest paths on a curved space — and keep those paths from cutting through empty regions where no real data exists?</p>
+        <div class="dot-badge">What a dot means here: one single strike posture (2D synthetic ring example)</div>
+      </div>
+      <a class="bridge-pill" href="index.html#experiments">NeuroPiano bridge: staying on the valid motor manifold &rarr;</a>
+    </div>
+
+    <!-- BEAT 2A: Curve Energy vs Length (MOVED FIRST!) -->
+    <div class="beat-block" id="m2-beat-energy">
+      <div class="beat-head">
+        <div class="beat-kicker">2A &middot; Hauberg Ch. 4 &amp; Ch. 7 (Figs. 4.3, 7.4 &amp; 7.5)</div>
+        <h3 class="beat-title">Why Geodesic Solvers Minimize Curve Energy $\mathcal{E}[c]$ Instead of Length $L[c]$</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Suppose you walk $1\text{ m}$ down a hallway in $1\text{ s}$ at a steady pace — covering $0.5\text{ m}$ in each half-second, at speeds $(1, 1)$. Your friend covers the exact same $1\text{ m}$ in $1\text{ s}$ by sprinting at $1.8\text{ m/s}$ and then crawling at $0.2\text{ m/s}$. Both trips have the exact same total path length $L[c] = \int_0^1 \|\dot{c}_t\|_{G_{c_t}}\,dt = 1\text{ m}$ (using Module 1's pullback ruler), because curve length does not care how fast you travel along the route. That indifference breaks numerical optimization: infinitely many differently paced traversals of the shortest route between two postures $P_1$ and $P_2$ tie for minimum length, forming a flat valley where gradient solvers drift aimlessly. Squaring speed before integrating — minimizing <strong>curve energy</strong> $\mathcal{E}[c]$ instead of length — breaks every tie immediately: steady pacing scores $1^2 = 1.00$, whereas sprinting-then-crawling pays $\tfrac{1}{2}(1.8^2 + 0.2^2) = 1.64$ ($1^2 + 0.64$). In the lab below, path bow $b$ bends the curve sideways away from the straight geodesic ($b = 0$), while speed warp $\nu$ skews the time schedule via a monotonic reparametrization $\phi_\nu(t)$ (bunching or spreading the equal-time beads). Switching from length to energy collapses the flat valley into one isolated constant-speed minimum at $(b = 0, \nu = 0)$:
+        </p>
+        <div class="eq-block">
+          $$L[c] = \int_0^1 \|\dot{c}_t\|_{G_{c_t}}\,dt, \qquad \mathcal{E}[c] = \int_0^1 \|\dot{c}_t\|_{G_{c_t}}^2\,dt = L[c]^2 + \operatorname{Var}_t\!\big(\|\dot{c}_t\|_{G_{c_t}}\big).$$
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m2e-view">
+            <button class="pill active" data-view="length">Length Landscape $L(b,\nu)$ (Fig. 7.4)</button>
+            <button class="pill" data-view="energy">Energy Landscape $\mathcal{E}(b,\nu)$ (Fig. 7.5)</button>
+          </div>
+          <label class="lab-ctrl">
+            <span>Speed warp $\nu$:</span>
+            <input id="m2e-beta" type="range" min="-180" max="180" value="110" />
+            <span id="m2e-beta-val" class="lab-val">+1.10</span>
+          </label>
+          <label class="lab-ctrl">
+            <span>Path bow $b$:</span>
+            <input id="m2e-h" type="range" min="-100" max="100" value="0" />
+            <span id="m2e-h-val" class="lab-val">0.00</span>
+          </label>
+          <span class="lab-hint">Drag directly on the right-hand optimization landscape to vary $(b, \nu)$.</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Equal-Time Beads $c(t_k)$ &amp; Speed Profile $\|\dot{c}_t\|$ (Fig. 4.3)</span>
+              <span class="lab-panel-sub">Same curve at $b=0$, different speed warps $\phi_\nu(t)$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m2e-svg-left" viewBox="0 0 460 285" aria-label="Equal-time curve beads and speed profile"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title" id="m2e-r-title">Length Optimization Landscape $L(b, \nu)$ (Hauberg Fig. 7.4)</span>
+              <span class="lab-panel-sub" id="m2e-r-sub">Degenerate 1D valley of equal-length optima</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m2e-svg-right" viewBox="0 0 400 285" aria-label="2D optimization landscape for curve length vs curve energy"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m2e-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>Keep Path Bow fixed at $b = 0$ (the shortest geodesic) and drag Speed Warp $\nu$ from $0$ to $+1.50$. Why does Length stay unchanged while Curve Energy increases?</span></summary>
+          <div class="predict-ans">
+            Curve length is reparametrization-invariant: walking $1\text{ m}$ in $1\text{ s}$ at constant speed $(1, 1)$ or sprinting then crawling at $(1.8, 0.2)$ traces the same distance, creating a flat valley of equally short optima in Fig. 7.4. Curve energy satisfies $\mathcal{E}[c] = \int_0^1 \|\dot{c}_t\|^2\,dt = L[c]^2 + \operatorname{Var}_t(\|\dot{c}_t\|) \ge L[c]^2$ (giving $1.00$ vs. $1.64$ for those two strides), with equality only at constant speed ($\nu = 0$). Minimizing energy therefore collapses the flat ridge into an isolated minimum (Fig. 7.5).
+          </div>
+        </details>
+      </div>
+
+      <p class="beat-bridge">
+        Minimizing curve energy eliminates speed-reparametrization degeneracy along any minimizing route (forcing constant speed), though distinct topological routes around a hole can still tie in energy. Next comes a real-data question: if observed strikes lie on a ring with an empty center, how do we keep interpolation from cutting across the unsupported gap?
+      </p>
+    </div>
+
+    <!-- BEAT 2B: Uncertainty-Aware Geodesics & Log/Exp -->
+    <div class="beat-block" id="m2-beat-ring">
+      <div class="beat-head">
+        <div class="beat-kicker">2B &middot; Hauberg Ch. 6, 9 &amp; 13 (Figs. 12.2 &amp; 13.7)</div>
+        <h3 class="beat-title">Data-Hugging Geodesics and Curved Arithmetic: $\operatorname{Log}_{P_1}(P_2)$ and $\operatorname{Exp}_{P_1}(t\Delta)$</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          In Beat 1C, stretching a coordinate grid made dots sparser per unit area even though the entire domain remained supported. Here we face a different situation: in this synthetic 2D ring, observed strikes populate the outer band while the interior contains <em>zero</em> training samples. Model uncertainty detours geodesics around that low-support interior without inventing an arbitrary penalty. When the reconstruction map $f(\mathbf{x}) = (f_1(\mathbf{x}), \dots, f_D(\mathbf{x}))$ is learned from finite data, it has an average prediction $\mu(\mathbf{x})$ (with Jacobian $J_\mu$) plus random slope uncertainty around that average. Near observed data, possible slopes $\nabla_{\mathbf{x}} f_i$ agree tightly; inside an unsupported region with no data, possible slopes vary widely. Consider a one-dimensional check: if the unknown slope in a data gap could equally be $+10$ or $-10$, the average slope is $0$, yet the average squared step is $\tfrac{1}{2}(10^2 + (-10)^2) = 100$, giving an effective step length of $\sqrt{100} = 10$. Applying the identity that the expectation ($\mathbb{E}$) of a square equals the square of the mean plus the covariance ($\operatorname{Cov}$) yields the <strong>expected pullback metric</strong> $\bar{G}_{\mathbf{x}}$. In the lab below, we illustrate this effect with a density-weighted metric $G_{\mathbf{x}} = (\hat{p}(\mathbf{x}) + \epsilon)^{-1} I$, where $\hat{p}(\mathbf{x})$ is local data density, $I$ is the identity matrix, and $\epsilon > 0$ prevents division by zero.
+        </p>
+        <p>
+          Because uncertainty inflates $\bar{G}_{\mathbf{x}}$ in unsupported space, minimizing curve energy $\mathcal{E}[c]$ (from Beat 2A) pushes shortest paths along the observed data ring — keeping the energy density $\|\dot{c}_t\|_{G_{c_t}}^2$ low and constant instead of spiking across the center. Letting $c_{12} : [0, 1] \to \mathcal{M}$ be a minimizing constant-speed geodesic connecting $P_1$ to $P_2$, we replace ordinary subtraction (which leaves the curved surface) with the <strong>logarithm map</strong> $\Delta = \operatorname{Log}_{P_1}(P_2) = \dot{c}_{12}(0)$ — the initial tangent launch velocity at $P_1$ that lands on $P_2$ at $t = 1$ — and replace addition with the <strong>exponential map</strong> $\operatorname{Exp}_{P_1}(t\Delta) = c_{12}(t)$:
+        </p>
+        <div class="eq-block">
+          $$\bar{G}_{\mathbf{x}} = \mathbb{E}[J_{\mathbf{x}}^\top J_{\mathbf{x}}] = J_\mu^\top J_\mu + \sum_{i=1}^D \operatorname{Cov}(\nabla_{\mathbf{x}} f_i), \qquad \operatorname{Log}_{P_1}(P_2) = \dot{c}_{12}(0) = \Delta, \qquad \operatorname{Exp}_{P_1}(t\Delta) = c_{12}(t).$$
+        </div>
+        <p>
+          Notice on the ring why minimizing energy removes speed degeneracy along a path but not topological ties: when $P_1$ and $P_2$ sit directly across the ring, going clockwise or counterclockwise can have the exact same minimum energy, so defining $\operatorname{Log}_{P_1}(P_2)$ requires choosing one branch. The names come from the unit circle, where turning a constant angular velocity $\phi$ into a point on the circle is literally $e^{i\phi}$, and recovering $\phi$ from the point is its logarithm.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="mh-metric">
+            <button class="pill active" data-metric="density">Uncertainty-Aware Metric (Hauberg Ch. 6 &amp; 13)</button>
+            <button class="pill" data-metric="flat">Flat Euclidean ($G = I$)</button>
+          </div>
+          <label class="lab-ctrl">
+            <span>Shoot $\operatorname{Exp}_{P_1}(t\Delta)$, $t$:</span>
+            <input id="mh-t" type="range" min="0" max="100" value="45" />
+            <span id="mh-t-val" class="lab-val">0.45</span>
+          </label>
+          <span class="lab-hint">Drag endpoints $P_1$ (navy) and $P_2$ (teal) around the data ring.</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Data Ring, Metric Cost Field $\sqrt{\det G_{\mathbf{x}}}$ &amp; $\operatorname{Log}/\operatorname{Exp}$ Geodesic</span>
+              <span class="lab-panel-sub">Teal = dense data (cheap) &middot; Warm ivory = low-support interior (expensive)</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="mh-svg-left" viewBox="0 0 460 295" aria-label="Uncertainty-aware geodesic on a 2D data ring"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Curve Energy Density $\|\dot{c}_t\|_{G_{c_t}}^2$ Along $t \in [0, 1]$</span>
+              <span class="lab-panel-sub">Straight chord spikes in the void; geodesic stays low &amp; constant-speed</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="mh-svg-right" viewBox="0 0 400 295" aria-label="Curve energy profile comparison"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="mh-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>Toggle between <em>Flat Euclidean</em> and <em>Uncertainty-Aware Metric</em> when $P_1$ and $P_2$ sit on opposite sides of the ring. Why does the geodesic take a longer Euclidean detour around the arc?</span></summary>
+          <div class="predict-ans">
+            Under the density/uncertainty metric $G_{\mathbf{x}} = (\hat{p}(\mathbf{x}) + \epsilon)^{-1} I$, empty regions with no data carry high local cost. Crossing the empty center produces a large energy spike $\mathcal{E}[\text{chord}] \gg \mathcal{E}[\text{geodesic}]$, whereas following the data ring keeps local speed $\|\dot{c}_t\|_{G_{c_t}}$ low and constant, ensuring that every interpolated point $\operatorname{Exp}_{P_1}(t\Delta)$ stays inside the observed data support (Hauberg, Ch. 13, Fig. 13.7).
+          </div>
+        </details>
+
+        <details class="tech-note">
+          <summary><span class="tech-tag">Technical Note</span><span>Expected energy vs. Finsler length, calibrated OOD uncertainty, and ring multiplicity</span></summary>
+          <div class="tech-body">
+            <ul>
+              <li><strong>Expected energy vs. expected length:</strong> Linearity gives $\mathbb{E}[\mathcal{E}[c]] = \mathcal{E}_{\bar{G}}[c]$ exactly, whereas Jensen's inequality gives $\mathbb{E}[L[c]] \le L_{\bar{G}}[c]$. Geodesics of $\bar{G}_{\mathbf{x}}$ minimize a variance-penalized Riemannian upper bound ($\bar{\mathcal{E}}[c] = \bar{L}^2[c] + \int \operatorname{Var}(\|\dot{c}_t\|)\,dt$, Hauberg Eq. 13.57); true expected curve length induces a Finsler manifold (Pouplin et al., cited in Hauberg Ch. 15).</li>
+              <li><strong>Calibration caveat for neural decoders:</strong> In a heteroscedastic VAE $f(\mathbf{x}) = \mu(\mathbf{x}) + \sigma(\mathbf{x})\odot\epsilon$, the uncertainty term is $J_\sigma^\top J_\sigma$. If $\sigma(\mathbf{x})$ saturates to a large flat constant inside an empty hole, $J_\sigma \to 0$ and the metric collapses instead of expanding. Stationary-kernel GPs avoid this because prior slope variance stays strictly positive away from training data.</li>
+              <li><strong>Topological multiplicity:</strong> Minimizing curve energy removes speed-reparameterization degeneracy along a path, not topological multiplicity around a hole: opposite sides of a ring can tie in energy, so numerical geodesic solvers need multi-start initialization.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <p class="mod-bridge">
+        <span class="mod-bridge-tag">Up next &middot; Module 3 (Scale Shift) &rarr;</span>Now make an important climb up the ladder of abstraction. In Modules 1&ndash;2, each dot was a single strike posture. Across 100 repetitions of Key&nbsp;48, however, no pianist repeats the exact same strike twice — so starting in Module 3, every dot represents one pianist's entire 100-strike probability distribution.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 3: FISHER-RAO & TWO-VIEW SYNTHESIS ==================== -->
+<section id="m2" class="band alt">
+  <div class="wrap">
+    <div class="mod-head">
+      <div>
+        <div class="mod-kicker">Module 3 &middot; Information Geometry of Probability Clouds (Hauberg Ch. 11&ndash;13 &amp; Skovgaard 1984)</div>
+        <h2 class="mod-title">Gaussian Clouds and the Fisher&ndash;Rao Metric</h2>
+        <p class="mod-question"><strong>Core question</strong>How far apart are two pianists' 100-strike clouds along a shortest gradual path — and how is real strike variability different from model uncertainty?</p>
+        <div class="dot-badge teal">What a dot means in Modules 3&ndash;6: one pianist's entire 100-strike distribution $\mathcal{N}(\mu_i, \Sigma_i)$</div>
+      </div>
+      <a class="bridge-pill" href="index.html#experiments">NeuroPiano bridge: exploratory retraining hypothesis &rarr;</a>
+    </div>
+
+    <!-- BEAT 3A: 1D Wrist-Height Clouds & Fisher-Rao Geodesics -->
+    <div class="beat-block" id="m3-beat-fr">
+      <div class="beat-head">
+        <div class="beat-kicker">3A &middot; One Dot = One Bell Curve of 100 Strikes</div>
+        <h3 class="beat-title">Measuring Shortest Paths Between Probability Clouds on the $(\mu, \sigma)$ Half-Plane</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Across 100 repetitions of Key&nbsp;48, each pianist produces a bell-shaped cloud of strikes with mean $\mu$ and strike-to-strike spread $\sigma$. Consider two beginners whose wrist height varies across $\sigma = 10\text{ cm}$ along a task-critical axis, with means $2\text{ cm}$ apart. Their strike clouds almost completely overlap ($2 / 10 = 0.2$ spread-units). Now consider two virtuosos grooved within $\sigma = 0.5\text{ cm}$ whose means are also $2\text{ cm}$ apart. Their clouds barely touch ($2 / 0.5 = 4.0$ spread-units, twenty times farther apart). Ordinary Euclidean distance assigns both pairs the same $2\text{ cm}$ gap.
+        </p>
+        <p>
+          The <strong>Fisher&ndash;Rao metric</strong> resolves this by measuring any tiny shift in mean ($d\mu$) or spread ($d\sigma$) relative to the current spread $\sigma$, giving squared infinitesimal distance $ds_{\mathrm{FR}}^2$. On the left panel below, every dot $(\mu, \sigma)$ represents an entire 1D bell curve shown on the right panel: <strong>moving a dot right shifts average wrist height $\mu$, while moving it up widens strike-to-strike scatter $\sigma$</strong> (the vertical axis is variability, not physical height). Equipping the upper half-plane $\sigma > 0$ with this ruler produces a negatively curved hyperbolic geometry known as the <strong>Poincar&eacute; half-plane</strong>, where shortest paths between two pianists $P_1, P_2$ are half-elliptical arches centered at $\mu_0$ on the $\sigma = 0$ floor with radius $R$:
+        </p>
+        <div class="eq-block">
+          $$ds_{\mathrm{FR}}^2 = \frac{d\mu^2 + 2\,d\sigma^2}{\sigma^2}, \qquad \text{1D geodesic arch: } \frac{(\mu - \mu_0)^2}{2} + \sigma^2 = R^2.$$
+        </div>
+        <p>
+          In this geometry (constant sectional curvature $K = -\tfrac{1}{2}$ in 1D, while $d$-dimensional Gaussian manifolds $\mathcal{M}_d$ have mixed-sign curvature $K \in [-1, +\tfrac{2}{7}]$ — see the Technical Note), shifting a tightly grooved habit ($\sigma = 0.25$) across a mean separation of $\Delta\mu = 3$ along a straight path pays $3 / 0.25 = 12.0$ Fisher&ndash;Rao units. Climbing the red interpolation arch — temporarily widening scatter to $\sigma \approx 1.09$, gliding across where horizontal steps are cheap, and tightening back down — costs $6.09$ units, nearly half as much. That red arch is a mathematical interpolation between two distributions; whether real human pianists loosen then tighten during retraining is a testable longitudinal hypothesis rather than an established biological law.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m2-presets">
+            <button class="pill active" data-preset="tight">Tight Habits ($\sigma=0.25$)</button>
+            <button class="pill" data-preset="loose">Loose Habits ($\sigma=1.35$)</button>
+            <button class="pill" data-preset="asym">Tight &rarr; Loose</button>
+          </div>
+          <label class="lab-ctrl">
+            <span>Morph $t$:</span>
+            <input id="m2-t" type="range" min="0" max="100" value="50" />
+            <span id="m2-t-val" class="lab-val">0.50</span>
+          </label>
+          <span class="lab-hint">Drag $P_1$ (navy) and $P_2$ (teal) on $(\mu,\sigma)$: right = mean $\mu$, up = scatter $\sigma$.</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Poincar&eacute; Half-Plane $(\mu, \sigma)$</span>
+              <span class="lab-panel-sub">Each dot = 1 bell curve &middot; Red arch = geodesic &middot; Dashed = straight-line $(\mu,\sigma)$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m2-svg-left" viewBox="0 0 460 290" aria-label="Poincare half plane interactive geodesic"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Live Distribution Morph at $t$</span>
+              <span class="lab-panel-sub">Watch the geodesic temporarily widen $\sigma$ before tightening</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m2-svg-right" viewBox="0 0 400 290" aria-label="Gaussian density morphing along geodesic vs flat path"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m2-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>If $P_1$ and $P_2$ are both very tight ($\sigma = 0.25$) and separated by $\Delta\mu = 3$, why is the curved arch shorter than a constant-$\sigma$ horizontal path?</span></summary>
+          <div class="predict-ans">
+            Along the constant-$\sigma$ path, every horizontal step pays $d\mu / \sigma = 4\,d\mu$, so total length grows linearly with $\Delta\mu / \sigma$ ($12.0$ units). The Fisher&ndash;Rao geodesic rises to $\sigma_{\max} = \sqrt{\sigma^2 + \Delta\mu^2/8} \approx 1.09$ where horizontal motion is cheap, crosses, and tightens back down, growing only logarithmically as $2\sqrt{2}\,\operatorname{arcsinh}(\Delta\mu / (2\sqrt{2}\sigma)) \approx 6.09$ units.
+          </div>
+        </details>
+
+        <details class="tech-note">
+          <summary><span class="tech-tag">Technical Note</span><span>Higher-dimensional curvature ($K \in [-1, +\tfrac{2}{7}]$), UCM motor variability, and competing geodesic families</span></summary>
+          <div class="tech-body">
+            <ul>
+              <li><strong>Exact curvature for $d \ge 2$ (Skovgaard, 1984):</strong> Every 1D $(\mu, \sigma)$ slice is hyperbolic with constant curvature $K = -\tfrac{1}{2}$ (semicircles once $\mu$ is rescaled by $1/\sqrt{2}$), and the pure covariance cone $\mathbb{S}_{++}^d$ has non-positive curvature $K \in [-1, 0]$. On the full multivariate Gaussian manifold $\mathcal{M}_d = \mathbb{R}^d \times \mathbb{S}_{++}^d$, sectional curvature has mixed sign, spanning $K \in [-1, +\tfrac{2}{7}]$: orthogonal mean planes have $K = +\tfrac{1}{4}$, coupled mean&ndash;covariance planes reach $+\tfrac{2}{7}$, and pure covariance shear planes reach $-1$.</li>
+              <li><strong>Competing retraining predictions:</strong> Between $(\mu_1, \sigma_0)$ and $(\mu_2, \sigma_0)$, four canonical geometries make distinct predictions: $e$-geodesics and $W_2$ optimal transport keep $\sigma(t) \equiv \sigma_0$ fixed; Fisher&ndash;Rao widens to $\sigma \approx 1.09$; and $m$-geodesics widen to $\sigma \approx 1.52$. Longitudinal data can test which trajectory human learning resembles.</li>
+              <li><strong>Variance is not a scalar proxy for skill:</strong> In multi-joint biomechanics (Uncontrolled Manifold theory), expert pianists often maintain structured compensatory spread along sound-neutral joint directions while staying tight on key impact, whereas rigid tension or early dystonia can produce pathologically low variance.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- BEAT 3B: Two-View Synthesis — Now that both Module 2 (Posture Uncertainty) and Module 3 (Distribution Geometry) are concrete! -->
+    <div class="ambient-card" id="m2-beat-ambient">
+      <div class="ambient-head">
+        <div>
+          <div class="ambient-kicker">3B &middot; Synthesizing Modules 2 &amp; 3 &middot; Hauberg Ch. 11&ndash;13 (Fig. 12.4)</div>
+          <h3 class="ambient-title">Two Kinds of Uncertainty: If We Record 100 More Strikes, Which One Shrinks?</h3>
+        </div>
+        <span class="lab-panel-sub">Comparing posture-space model uncertainty (Module 2) against strike-cloud variability (Module 3)</span>
+      </div>
+
+      <div class="prose-col" style="margin-bottom:18px;">
+        <p>
+          Having seen both a data-ring uncertainty metric (Module 2) and a pianist's bell-shaped strike cloud (Module 3A), ask a sharp practical question: <em>if we record another 100 strikes from the same pianist, which uncertainty gets smaller?</em> Our <strong>epistemic uncertainty</strong> — estimation error on $(\hat{\mu}_i, \hat{\sigma}_i)$, or a decoder's uncertainty in a data gap — shrinks as we collect more observations. The pianist's true <strong>aleatoric variability</strong> — their genuine biological strike-to-strike spread $\sigma_i$ (or 6D covariance $\Sigma_i$) — stays fixed. Hauberg's two-view diagram below shows how both live side by side:
+        </p>
+      </div>
+
+      <div class="ambient-svg-box">
+        <div class="mstage" data-static="1" data-w="880" data-h="236" style="background:transparent;">
+          <svg class="mstage-svg" viewBox="0 0 880 236" role="img" aria-label="Hauberg Figure 12.4 two-view diagram comparing Observation Space View and Distribution Space View">
+            <defs>
+              <marker id="ambArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D" />
+              </marker>
+              <linearGradient id="surfL" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f7efe3" />
+                <stop offset="55%" stop-color="#e9d2b5" />
+                <stop offset="100%" stop-color="#d6a98b" />
+              </linearGradient>
+              <linearGradient id="surfR" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e5f4f2" />
+                <stop offset="55%" stop-color="#c3e3df" />
+                <stop offset="100%" stop-color="#8abfb9" />
+              </linearGradient>
+            </defs>
+
+            <path d="M 358 28 C 354 10, 396 4, 442 6 C 488 8, 528 10, 526 28 C 524 48, 488 54, 442 53 C 396 52, 362 46, 358 28 Z"
+                  fill="#eef3fa" stroke="#1B365D" stroke-width="1.5" />
+
+            <path d="M 356 30 Q 246 30 218 62" fill="none" stroke="#1B365D" stroke-width="1.6" marker-end="url(#ambArr)" />
+            <path d="M 528 30 Q 638 30 662 62" fill="none" stroke="#1B365D" stroke-width="1.6" marker-end="url(#ambArr)" />
+
+            <rect x="16" y="66" width="406" height="162" rx="8" fill="#fffdf9" stroke="#e4cbb0" stroke-width="1.2" />
+            <line x1="42" y1="186" x2="394" y2="186" stroke="#94a3b8" stroke-width="1.1" />
+            <line x1="56" y1="186" x2="56" y2="102" stroke="#94a3b8" stroke-width="1.1" />
+
+            <path d="M 62 164 C 118 184, 162 128, 222 142 C 282 156, 330 122, 386 146 C 356 176, 290 182, 222 168 C 154 154, 114 190, 62 164 Z"
+                  fill="url(#surfL)" stroke="#b87d4b" stroke-width="1.1" opacity="0.92" />
+
+            <g stroke="#1B365D" stroke-width="1.45">
+              <line x1="112" y1="156" x2="112" y2="172" /><line x1="107" y1="156" x2="117" y2="156" /><line x1="107" y1="172" x2="117" y2="172" />
+              <line x1="330" y1="140" x2="330" y2="156" /><line x1="325" y1="140" x2="335" y2="140" /><line x1="325" y1="156" x2="335" y2="156" />
+            </g>
+            <g stroke="#9E2A2B" stroke-width="1.8">
+              <line x1="222" y1="114" x2="222" y2="176" /><line x1="216" y1="114" x2="228" y2="114" /><line x1="216" y1="176" x2="228" y2="176" />
+            </g>
+            <circle cx="112" cy="164" r="4.2" fill="#1B365D" stroke="#fff" stroke-width="1.4" />
+            <circle cx="222" cy="145" r="4.5" fill="#9E2A2B" stroke="#fff" stroke-width="1.4" />
+            <circle cx="330" cy="148" r="4.2" fill="#1D6F6B" stroke="#fff" stroke-width="1.4" />
+
+            <rect x="458" y="66" width="406" height="162" rx="8" fill="#f7fcfb" stroke="#b9dcd8" stroke-width="1.2" />
+            <line x1="484" y1="186" x2="836" y2="186" stroke="#9E2A2B" stroke-width="1.1" stroke-dasharray="4,3" opacity="0.65" />
+            <line x1="498" y1="186" x2="498" y2="102" stroke="#94a3b8" stroke-width="1.1" />
+
+            <path d="M 526 182 C 562 154, 622 130, 700 118 C 756 110, 804 116, 830 134 L 792 180 C 728 168, 616 174, 526 182 Z"
+                  fill="url(#surfR)" stroke="#1D6F6B" stroke-width="1.1" opacity="0.90" />
+
+            <circle cx="574" cy="168" r="4.3" fill="#1B365D" stroke="#fff" stroke-width="1.4" />
+            <line x1="574" y1="168" x2="546" y2="142" stroke="#1D6F6B" stroke-width="1" stroke-dasharray="2,2" />
+            <rect x="514" y="114" width="52" height="28" rx="4" fill="#ffffff" stroke="#1B365D" stroke-width="1" />
+            <path d="M 519 137 C 527 137, 531 118, 540 118 C 549 118, 553 137, 561 137" fill="none" stroke="#1B365D" stroke-width="1.7" />
+
+            <circle cx="668" cy="146" r="4.3" fill="#B8651B" stroke="#fff" stroke-width="1.4" />
+            <line x1="668" y1="146" x2="646" y2="126" stroke="#1D6F6B" stroke-width="1" stroke-dasharray="2,2" />
+            <rect x="614" y="98" width="56" height="28" rx="4" fill="#ffffff" stroke="#B8651B" stroke-width="1" />
+            <path d="M 619 121 C 626 121, 631 108, 642 108 C 653 108, 658 121, 665 121" fill="none" stroke="#B8651B" stroke-width="1.7" />
+
+            <circle cx="764" cy="150" r="4.3" fill="#1D6F6B" stroke="#fff" stroke-width="1.4" />
+            <line x1="764" y1="150" x2="790" y2="126" stroke="#1D6F6B" stroke-width="1" stroke-dasharray="2,2" />
+            <rect x="768" y="98" width="56" height="28" rx="4" fill="#ffffff" stroke="#1D6F6B" stroke-width="1" />
+            <path d="M 773 121 C 783 121, 788 104, 796 104 C 804 104, 809 121, 819 121" fill="none" stroke="#1D6F6B" stroke-width="1.7" />
+          </svg>
+          <div class="mstage-labels">
+            <div class="mstage-lbl" data-x="442" data-y="22" data-size="11.5" style="color:#1B365D;font-weight:700" data-tex="Latent Space $\Omega$"></div>
+            <div class="mstage-lbl" data-x="442" data-y="39" data-size="9.6" style="color:#5d646b" data-tex="arbitrary coords $\mathbf{x}\in\mathbb{R}^d$"></div>
+            <div class="mstage-lbl" data-x="235" data-y="20" data-size="10.2" style="color:#B8651B;font-weight:700" data-tex="stochastic map $f_{\mathrm{obs}}(\mathbf{x}) = \mu(\mathbf{x}) + \xi\cdot\sigma(\mathbf{x})$"></div>
+            <div class="mstage-lbl" data-x="645" data-y="20" data-size="10.2" style="color:#1D6F6B;font-weight:700" data-tex="distribution map $f_{\mathrm{dist}}(\mathbf{x}) = p(\mathbf{y}\mid\mathbf{x})$"></div>
+
+            <div class="mstage-lbl" data-x="32" data-y="83" data-size="11.2" data-anchor="l" style="color:#B8651B;font-weight:700" data-tex="1. Observation-Space View (Ambient $\mathbb{R}^D$ or Mass $M(q)$)"></div>
+            <div class="mstage-lbl" data-x="65" data-y="107" data-size="10" data-anchor="l" style="color:#64748b;font-weight:700" data-tex="$\mathbb{R}^D$"></div>
+            <div class="mstage-lbl" data-x="112" data-y="179" data-size="8.8" style="color:#1B365D;font-weight:600" data-tex="data (small $\sigma$)"></div>
+            <div class="mstage-lbl" data-x="222" data-y="104" data-size="9" style="color:#9E2A2B;font-weight:700" data-tex="gap (large $\sigma$)"></div>
+            <div class="mstage-lbl" data-x="330" data-y="168" data-size="8.8" style="color:#1D6F6B;font-weight:600" data-tex="data (small $\sigma$)"></div>
+            <div class="mstage-lbl" data-x="219" data-y="209" data-size="9.8" style="color:#475569;font-weight:600" data-tex="Pullback: $\bar{G}_{\mathbf{x}} = J_\mu^\top G^{(D)} J_\mu + \Sigma_J$ (gap repulsion)"></div>
+
+            <div class="mstage-lbl" data-x="474" data-y="83" data-size="11.2" data-anchor="l" style="color:#1D6F6B;font-weight:700" data-tex="2. Distribution-Space View (Statistical Manifold $\mathcal{M}_6$)"></div>
+            <div class="mstage-lbl" data-x="507" data-y="107" data-size="9.8" data-anchor="l" style="color:#1D6F6B;font-weight:700" data-tex="$\mathcal{M}_6=\mathbb{R}^6\times\mathbb{S}_{++}^6$"></div>
+            <div class="mstage-lbl" data-x="834" data-y="177" data-size="8.8" data-anchor="r" style="color:#9E2A2B;font-weight:600" data-tex="$\det\Sigma\to 0$"></div>
+            <div class="mstage-lbl" data-x="661" data-y="209" data-size="9.8" style="color:#475569;font-weight:600" data-tex="Pullback: $G_{\mathbf{x}} = J_{\mathbf{x}}^\top \mathcal{I}_{f(\mathbf{x})} J_{\mathbf{x}}$ (local Fisher&ndash;Rao)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ambient-cols">
+        <div class="ambient-box">
+          <h4>1. Choosing the Ambient Metric ($G^{(D)} \neq I_D$, Ch. 11&ndash;12)</h4>
+          <p>
+            Pulling back the $D\times D$ identity matrix $I_D$ breaks whenever biomechanics mixes radians, torques ($\text{N}\!\cdot\!\text{m}$), and kinetic energy ($\text{J}$). Hauberg's Eq. (11.12) equips ambient space with a physically meaningful metric $G^{(D)}$ and pulls it back via $G_{\mathbf{x}} = J_{\mathbf{x}}^\top G_{f(\mathbf{x})}^{(D)} J_{\mathbf{x}}$:
+          </p>
+          <ul>
+            <li><strong>Posture dynamics (left panel):</strong> Pull back the body's joint inertia matrix $M(q)$ (where $q$ is the joint-angle vector) and model noisy predictions as $f_{\mathrm{obs}}(\mathbf{x}) = \mu(\mathbf{x}) + \xi\cdot\sigma(\mathbf{x})$ ($\xi$ unit random noise), so curve energy measures physical kinetic effort while avoiding data gaps.</li>
+            <li><strong>Pianist strike clouds (right panel):</strong> Each pianist's 6-feature strike distribution is a point on the 27-parameter statistical manifold $\mathcal{M}_6 = \mathbb{R}^6 \times \mathbb{S}_{++}^6$ (6 means paired with a $6\times 6$ positive-definite covariance matrix $\Sigma$, formalised in Module 5) equipped with the Fisher&ndash;Rao metric $\mathcal{I}$.</li>
+          </ul>
+        </div>
+        <div class="ambient-box stochastic">
+          <h4>2. Aleatoric Biological Spread vs. Epistemic Model Uncertainty (Ch. 12&ndash;13)</h4>
+          <p>
+            Keep the two sources of randomness separate as we move into Modules 4&ndash;7:
+          </p>
+          <ul>
+            <li><strong>Aleatoric within-pianist spread ($\Sigma_i$):</strong> Inherent strike-to-strike variability across 100 repetitions. Recording 100 more strikes does <em>not</em> erase it; it lives deterministically as one point $\mathcal{N}(\mu_i,\Sigma_i)$ on $\mathcal{M}_6$.</li>
+            <li><strong>Epistemic model uncertainty ($\Sigma_J$, Eq. 13.50):</strong> What our estimator does not know because data are finite ($N=110$ pianists in 27 parameters, or $n = 100$ strikes per pianist). More data shrinks it; in learned decoders, $\Sigma_J = \sum_i \operatorname{Cov}(\nabla_{\mathbf{x}} f_i)$ inside $\bar{G}_{\mathbf{x}}$ keeps paths out of unsupported data gaps.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <p class="mod-bridge">
+      <span class="mod-bridge-tag">Up next &middot; Module 4 &rarr;</span>Fisher&ndash;Rao geodesics answer a symmetric shortest-path question — and solving them across all $5{,}995$ pairs of 27-parameter pianist clouds is computationally heavy. What if we instead ask a different, faster question: if Pianist $A$ supplies the strikes and Pianist $B$'s model scores them, how surprised is $B$ — and why does swapping roles change the answer?
+    </p>
+  </div>
+</section>
+
+<!-- ==================== MODULE 4: BREGMAN DIVERGENCES ==================== -->
+<section id="m3" class="band">
+  <div class="wrap">
+    <div class="mod-head">
+      <div>
+        <div class="mod-kicker">Module 4 &middot; Convex Analysis &amp; Dually Flat Geometry</div>
+        <h2 class="mod-title">KL Surprise, Bregman Divergences, and Legendre Duality</h2>
+        <p class="mod-question"><strong>Core question</strong>When Pianist B's model scores Pianist A's strikes, why is the resulting surprise asymmetric — and what hidden mirror symmetry lies underneath?</p>
+        <div class="dot-badge teal">What a dot means here: a pianist's variance on the Gaussian bowl (4A) &rarr; general convex coordinate $p$ or $q$ (4B)</div>
+      </div>
+      <a class="bridge-pill" href="index.html#method">NeuroPiano bridge: why KL is asymmetric &rarr;</a>
+    </div>
+
+    <!-- BEAT 4A: Direct Visual Link Between Two Pianists' Bell Curves & Exact Bregman Gap -->
+    <div class="beat-block" id="m4-beat-kl-gap">
+      <div class="beat-head">
+        <div class="beat-kicker">4A &middot; From Fisher&ndash;Rao Path Length to Directed KL Surprise</div>
+        <h3 class="beat-title">Same Two Pianists, New Question: Why KL Surprise Is a Vertical Tangent Gap</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Keep the exact same two wrist-height distributions from Module 3's <em>Tight &rarr; Loose</em> preset on screen: tight Pianist $A$ ($\mu = -1.4, \sigma = 0.25$) and loose Pianist $B$ ($\mu = +1.3, \sigma = 1.40$). In Module 3, Fisher&ndash;Rao asked a symmetric path question: <em>what is the shortest path between $A$'s distribution and $B$'s?</em> ($d_{\mathrm{FR}}(A, B) = d_{\mathrm{FR}}(B, A) = 3.93$.) Now we change the question entirely: <em>if Pianist $A$ actually supplies the strikes and we score them with Pianist $B$'s model, how much extra surprise does $B$'s model incur? And what happens if they swap roles?</em>
+        </p>
+        <p>
+          Using the natural logarithm $\ln$ (whose unit of information is a <strong>nat</strong>, the base-$e$ counterpart of a bit), an event assigned probability $p_2$ carries surprise $-\ln p_2$. Averaging the excess surprise $\ln(p_1/p_2)$ over strikes drawn from $p_1$ (written $\mathbb{E}_{p_1}[\cdot]$) defines the <strong>directed Kullback&ndash;Leibler (KL) divergence</strong> $D_{\mathrm{KL}}(p_1\|p_2) = \mathbb{E}_{p_1}[\ln(p_1/p_2)]$. For our Module 3 pair, if tight $A$ plays and loose $B$'s wide bell scores the strikes, $D_{\mathrm{KL}}(A \| B) = 3.10\text{ nats}$; swap roles and $D_{\mathrm{KL}}(B \| A) = 71.78\text{ nats}$ (over $23\times$ higher), because $B$'s wide strikes land deep in $A$'s vanishing tails. Globally, KL is <em>not</em> a faster approximation to Fisher&ndash;Rao distance — it measures directed statistical mismatch (and stays closed-form across all $5{,}995$ pairs of 27-parameter 6D pianist clouds). Only for nearby distributions does twice KL agree with squared Fisher&ndash;Rao distance to second order ($2 D_{\mathrm{KL}} \approx d_{\mathrm{FR}}^2$): on a unit Gaussian ($\sigma = 1$), a $0.01\sigma$ mean shift gives $2 D_{\mathrm{KL}} = 0.000100 = d_{\mathrm{FR}}^2$, while a $1\%$ spread shift gives $2 D_{\mathrm{KL}} = 0.000197 \approx d_{\mathrm{FR}}^2$, recovering the factor of $2$ in $ds_{\mathrm{FR}}^2 = (d\mu^2 + 2d\sigma^2)/\sigma^2$.
+        </p>
+        <p>
+          To see KL directly as geometry on a curve, align two pianists at the same mean: narrow $A$ ($\sigma_A = 0.50\text{ cm}$, variance $v_A = 0.25$) and wide $B$ ($\sigma_B = 1.00\text{ cm}$, variance $v_B = 1.00$). Letting $v$ be the variance of the player actually striking the key and $w$ be the variance of the predicting model, the exact KL divergence equals the vertical gap above the tangent line of the convex curve $F(v) = -\tfrac{1}{2}\ln v$:
+        </p>
+        <div class="eq-block">
+          $$D_{\mathrm{KL}}(v\|w) = \frac{1}{2}\!\left(\frac{v}{w} - 1 - \ln\frac{v}{w}\right) = F(v) - F(w) - F'(w)(v - w) = B_F(v\|w).$$
+        </div>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m3g-role">
+            <button class="pill active" data-role="ba">$B$ plays &middot; $A$ predicts ($D_{\mathrm{KL}}(B\|A)$)</button>
+            <button class="pill" data-role="ab">$A$ plays &middot; $B$ predicts ($D_{\mathrm{KL}}(A\|B)$)</button>
+          </div>
+          <label class="lab-ctrl">
+            <span>Wide $B$ spread $\sigma_B$:</span>
+            <input id="m3g-sigb" type="range" min="50" max="130" value="100" />
+            <span id="m3g-sigb-val" class="lab-val">1.00</span>
+          </label>
+          <span class="lab-hint">Swap roles to watch the tangent anchor jump between $v_A$ and $v_B$.</span>
+        </div>
+
+        <div class="lab-panels even">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title" id="m3g-l-title">Strike Densities: $B$ Plays &middot; $A$ Predicts</span>
+              <span class="lab-panel-sub">Narrow $A$ ($\sigma_A = 0.50\text{ cm}$) vs. wide $B$ ($\sigma_B$ adjustable)</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m3g-svg-left" viewBox="0 0 430 275" aria-label="Two centered Gaussian strike densities"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Exact Gaussian Variance Bowl $F(v) = -\tfrac{1}{2}\ln v$</span>
+              <span class="lab-panel-sub">Vertical gap above tangent at predictor $w$ equals $D_{\mathrm{KL}}(v\|w)$ identically</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m3g-svg-right" viewBox="0 0 430 275" aria-label="Vertical tangent gap on Gaussian variance Bregman bowl"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m3g-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>With $\sigma_A = 0.50\text{ cm}$ and $\sigma_B = 1.00\text{ cm}$, why does the vertical gap shrink from $0.807$ nats down to $0.318$ nats when you swap from <em>$B$ plays, $A$ predicts</em> to <em>$A$ plays, $B$ predicts</em>?</span></summary>
+          <div class="predict-ans">
+            The curve $F(v) = -\tfrac{1}{2}\ln v$ bends much more steeply near small variance $v_A = 0.25$ than at $v_B = 1.00$. Laying the tangent at $w = 0.25$ shoots steeply downward toward $v = 1.00$, opening a tall $0.807$-nat gap (reflecting how harshly $A$'s tight bell penalizes $B$'s wide strikes); laying the shallower tangent at $w = 1.00$ produces only a $0.318$-nat gap.
+          </div>
+        </details>
+      </div>
+
+      <p class="beat-bridge">
+        That vertical tangent-gap construction works for any strictly convex bowl $F(x)$ — and reveals a hidden symmetry when we re-index points by their tangent slopes $\eta = \nabla F(x)$.
+      </p>
+    </div>
+
+    <!-- BEAT 4B: General Bregman Divergences & Legendre Duality -->
+    <div class="beat-block" id="m4-beat-duality">
+      <div class="beat-head">
+        <div class="beat-kicker">4B &middot; General Convex Bowls &amp; Legendre Duality</div>
+        <h3 class="beat-title">Indexing Points by Slope $\eta = \nabla F(x)$: Exact Duality $B_F(p\|q) = B_{F^*}(\eta_q\|\eta_p)$</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          More generally, a <strong>Bregman divergence</strong> $B_F(p\|q)$ is built from any <strong>strictly convex</strong> function $F(x)$ — a smooth bowl curving strictly upward so that its tangent line at any point touches the curve nowhere else. Pick two input points $p$ and $q$ on the horizontal axis (in Module 5, these scalar coordinates become the full 27-dimensional parameter vectors of two pianist distributions). Laying the tangent line at $q$ — whose slope is the gradient $\nabla F(q)$ (simply $F'(q)$ in 1D), and whose height at $p$ is $F(q) + \langle\nabla F(q), p - q\rangle$, where $\langle u, v\rangle = u^\top v$ denotes the dot product — leaves a strictly positive vertical gap $B_F(p\|q)$ below $F(p)$.
+        </p>
+        <p>
+          Because every point on a strictly convex bowl has a unique slope $\eta = \nabla F(x)$, we can index any point by its slope instead of its position ($\eta_p = \nabla F(p)$ and $\eta_q = \nabla F(q)$) — a pairing of flat position and slope coordinates called <strong>dually flat geometry</strong>. Sliding a line of slope $\eta$ vertically until it rests tangent beneath the bowl fixes its negative intercept at $F^*(\eta) = \max_u(\langle\eta, u\rangle - F(u))$, defining the <strong>Legendre dual</strong> bowl $F^*$. Substituting $F^*(\eta_q) = \langle\eta_q, q\rangle - F(q)$ shows that the exact same vertical gap reappears on the dual bowl with its arguments swapped:
+        </p>
+        <div class="eq-block">
+          $$B_F(p\|q) = F(p) - F(q) - \langle \nabla F(q),\, p - q\rangle = F(p) + F^*(\eta_q) - \langle p, \eta_q\rangle = B_{F^*}(\eta_q\|\eta_p).$$
+        </div>
+        <p>
+          In the default <em>Shannon / KL</em> bowl below ($F(x) = x\ln x - x$, with $p = 0.55$ and $q = 2.35$), laying the tangent at $q = 2.35$ gives $B_F(0.55\|2.35) = 1.0013$ (red bar), whereas laying it at $p = 0.55$ gives $B_F(2.35\|0.55) = 1.6128$ (amber bar). On the right-hand Legendre dual bowl $F^*(\eta) = e^\eta$ (at slopes $\eta_p = \ln 0.55 \approx -0.60$ and $\eta_q = \ln 2.35 \approx +0.85$), the identical red vertical gap $B_{F^*}(\eta_q\|\eta_p) = 1.0013$ reappears at the exact same pixel height with the two points swapped.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m3-gens">
+            <button class="pill active" data-gen="kl">Shannon / KL ($x\ln x - x$)</button>
+            <button class="pill" data-gen="sq">Squared Euclidean ($\tfrac{1}{2}x^2$)</button>
+            <button class="pill" data-gen="is">Itakura&ndash;Saito ($-\ln x$)</button>
+            <button class="pill" data-gen="lse">Logistic ($\ln(1+e^x)$)</button>
+          </div>
+          <span class="lab-hint">Drag points $p$ (navy) and $q$ (teal) along the curve</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Convex Generator $F(x)$ &amp; Vertical Tangent Gaps</span>
+              <span class="lab-panel-sub">Red gap = $B_F(p\|q)$ &middot; Amber gap = $B_F(q\|p)$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m3-svg-left" viewBox="0 0 460 290" aria-label="Bregman divergence tangent gap visualization"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Legendre Dual $F^*(\eta)$ &amp; Order Flip</span>
+              <span class="lab-panel-sub">Exact duality: $B_F(p\|q) = B_{F^*}(\eta_q \| \eta_p)$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m3-svg-right" viewBox="0 0 400 290" aria-label="Legendre dual convex conjugate visualization"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m3-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>Which of the four generators above makes $B_F(p\|q) = B_F(q\|p)$ symmetric for every pair of points $(p, q)$?</span></summary>
+          <div class="predict-ans">
+            Only the quadratic generator $F(x) = \tfrac{1}{2}x^2$ (or in $d$ dimensions, any constant-curvature quadratic bowl $\tfrac{1}{2}\mathbf{x}^\top Q \mathbf{x}$, yielding a weighted squared Euclidean distance). Because a parabola has constant second derivative $F''(x)$, the vertical gap above its tangent is identical from either side. Whenever curvature $F''(x)$ varies across the domain, the steeper side produces the larger divergence.
+          </div>
+        </details>
+      </div>
+
+      <p class="mod-bridge">
+        <span class="mod-bridge-tag">Up next &middot; Module 5 &rarr;</span>We now have a fast, asymmetric tangent-gap ruler for 1D numbers — and a slope-indexed dual bowl where swapping arguments leaves the gap unchanged. How do we pack an entire 6D Gaussian strike cloud into a single point on that bowl, and guarantee that switching physical units from centimeters to millimeters never changes a single comparison?
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 5: GAUSSIANS & GL(d) ==================== -->
+<section id="m4" class="band alt">
+  <div class="wrap">
+    <div class="mod-head">
+      <div>
+        <div class="mod-kicker">Module 5 &middot; Exponential Families, Invariance &amp; Smoothing</div>
+        <h2 class="mod-title">Gaussians as Bregman Points: $\mathrm{GL}(d)$ Equivariance and Smoothing</h2>
+        <p class="mod-question"><strong>Core question</strong>How do we turn a 6D Gaussian cloud into a single point on a Bregman bowl — and stabilize finite-sample covariances without breaking invariance to physical units?</p>
+        <div class="dot-badge teal">What an ellipse means here: one pianist's 100-strike Gaussian cloud $\mathcal{N}(\mu_i, \Sigma_i)$ in feature space</div>
+      </div>
+      <a class="bridge-pill" href="index.html#experiments">NeuroPiano bridge: 6D shear lab &rarr;</a>
+    </div>
+
+    <div class="prose-col">
+      <p>
+        A pianist's 6-feature strike vector mixes completely different physical units — joint angles in degrees or radians, elbow torque in $\text{N}\!\cdot\!\text{m}$, and kinetic energy in Joules. If measuring wrist height in millimeters instead of centimeters, or rotating correlated axes, changes which two pianists look closest, our geometry is measuring the spreadsheet's units rather than the body. At the same time, with only $n \approx 100$ finite strikes per pianist, a raw sample covariance $\hat{\Sigma}_i$ can collapse near zero along a tightly grooved joint combination, causing its inverse to blow up. To solve both problems at once — plugging 6D Gaussian clouds into Module 4's Bregman bowl <em>and</em> keeping every comparison immune to unit rescalings and coordinate shears — we rewrite the normal density in exponential-family form.
+      </p>
+      <p>
+        Start in 1D: let $y$ denote one observed biomechanical strike measurement (e.g., wrist height) drawn from a normal density $\mathcal{N}(y \mid \mu, \sigma^2)$. Taking its natural logarithm and expanding $(y - \mu)^2$ gathers the coefficients multiplying $(y, y^2)$ into a 2D <strong>natural parameter</strong> vector $\theta = (\mu/\sigma^2,\ -1/(2\sigma^2))$, leaving a strictly convex normalization term $F(\theta)$ (the <strong>log-normalizer</strong>, collecting all terms independent of $y$):
+      </p>
+      <div class="eq-block">
+        $$\ln\mathcal{N}(y \mid \mu, \sigma^2) = \left(\frac{\mu}{\sigma^2}\right) y + \left(-\frac{1}{2\sigma^2}\right) y^2 - F(\theta).$$
+      </div>
+      <p>
+        In $d$ biomechanical channels ($\mathbf{y} \in \mathbb{R}^d$), scalar variance $\sigma^2$ generalizes to a $d \times d$ <strong>covariance matrix</strong> $\Sigma \in \mathbb{S}_{++}^d$ — the open cone of symmetric <strong>positive-definite</strong> matrices (all eigenvalues strictly positive, guaranteeing positive spread along every direction), and its inverse $\Sigma^{-1}$ is called the <strong>precision</strong> matrix. Replacing $1/\sigma^2$ with $\Sigma^{-1}$ writes $\ln\mathcal{N}(\mathbf{y}\mid\mu,\Sigma) = \langle\theta, T(\mathbf{y})\rangle - F(\theta)$, where $T(\mathbf{y}) = (\mathbf{y}, \mathbf{y}\mathbf{y}^\top)$ are the <strong>sufficient statistics</strong> (the minimal summary of a strike needed to reconstruct its likelihood), $\theta = (\Sigma^{-1}\mu,\, -\tfrac{1}{2}\Sigma^{-1})$ are the natural (precision-weighted) parameters, and $\eta = \nabla F(\theta) = (\mu,\, \Sigma + \mu\mu^\top)$ are the <strong>expectation parameters</strong> (the average sufficient statistics). Subtracting $\ln p_1 - \ln p_2$ puts $+F(\theta_2) - F(\theta_1)$, reversing the argument order in $\theta$ and restoring it on the dual bowl $F^*$.
+      </p>
+      <p>
+        Now check what happens under any invertible linear (or <strong>affine</strong>: linear plus translation) coordinate change $A \in \mathrm{GL}(d)$ (the <strong>General Linear group</strong>: all unit rescalings, rotations, and axis shears such as the 2D shear $A_s = \begin{pmatrix}1 & s \\ 0 & 1\end{pmatrix}$). A quantity is <strong>invariant</strong> if it stays unchanged under $A$, while an estimator is <strong>equivariant</strong> if it transforms consistently with the data ($\Sigma \mapsto A\Sigma A^\top$). Because finite-sample covariances $\hat{\Sigma}_i$ can approach singularity ($\det\hat{\Sigma}_i \to 0$), we smooth $\hat{\Sigma}_i$ with a shrinkage weight $\gamma \in (0, 1)$ strictly into the <strong>relative interior</strong> $\operatorname{ri}(\mathbb{S}_{++}^d)$ (safely inside the positive-definite cone). Adding an <strong>isotropic</strong> ridge $\gamma I$ (equal in every direction, like a fixed circle) breaks $\mathrm{GL}(d)$ equivariance: if shoulder angle is in degrees (variance $\approx 100$) while wrist height is in meters (variance $\approx 0.0001$), adding $0.01\,I$ barely alters shoulder variance ($+0.01\%$) while inflating wrist variance by a factor of $101$. Blending instead with the cohort's $N$-pianist pooled covariance $\bar{\Sigma} = \bar{\Sigma}_{\text{within}} = \tfrac{1}{N}\sum_{i=1}^N \hat{\Sigma}_i$ transforms equivariantly as $A\bar{\Sigma}A^\top$, leaving every KL divergence — and every hierarchical Bregman merge cost $\Delta_{F^*}$ (the log-likelihood cost of merging two clusters) — strictly invariant:
+      </p>
+      <div class="eq-block">
+        $$D_{\mathrm{KL}}(p_1\|p_2) = B_F(\theta_2\|\theta_1) = B_{F^*}(\eta_1\|\eta_2), \qquad \Sigma_i = (1-\gamma)\hat{\Sigma}_i + \gamma\,\bar{\Sigma}.$$
+      </div>
+    </div>
+
+    <div class="lab-card">
+      <div class="lab-toolbar">
+        <label class="lab-ctrl">
+          <span>Coordinate Shear $s$:</span>
+          <input id="m4-shear" type="range" min="-150" max="150" value="85" />
+          <span id="m4-shear-val" class="lab-val">+0.85</span>
+        </label>
+        <label class="lab-ctrl">
+          <span>Smoothing $\gamma$:</span>
+          <input id="m4-gamma" type="range" min="1" max="40" value="12" />
+          <span id="m4-gamma-val" class="lab-val">0.12</span>
+        </label>
+        <div class="btn-group" id="m4-mode">
+          <button class="pill active" data-mode="pooled">Equivariant Pooled ($\gamma\bar{\Sigma}$)</button>
+          <button class="pill" data-mode="iso">Isotropic ($\gamma I$)</button>
+        </div>
+      </div>
+
+      <div class="lab-panels even">
+        <div class="lab-panel">
+          <div class="lab-panel-head">
+            <span class="lab-panel-title">Sheared Feature Space $\mathbf{y}' = A_s\mathbf{y}$</span>
+            <span class="lab-panel-sub">Watch $\hat{\Sigma}_1, \hat{\Sigma}_2$ and pooled anchor $\bar{\Sigma}$ deform</span>
+          </div>
+          <div class="lab-svg-wrap">
+            <svg id="m4-svg-left" viewBox="0 0 430 275" aria-label="2D Gaussian covariance ellipses under GL(2) shear"></svg>
+          </div>
+        </div>
+        <div class="lab-panel">
+          <div class="lab-panel-head">
+            <span class="lab-panel-title">Divergence Drift Under Shear $A_s$</span>
+            <span class="lab-panel-sub">Euclidean &amp; isotropic shrinkage drift; pooled KL stays constant</span>
+          </div>
+          <div class="lab-svg-wrap">
+            <svg id="m4-svg-right" viewBox="0 0 430 275" aria-label="Divergence invariance comparison under shear"></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="readout-strip" id="m4-readout"></div>
+
+      <details class="predict-box">
+        <summary><span class="predict-tag">Predict First</span><span>Toggle from <em>Equivariant Pooled</em> to <em>Isotropic ($\gamma I$)</em> and drag the shear slider $s$ to $+1.2$. Why does KL begin to drift?</span></summary>
+        <div class="predict-ans">
+          The identity matrix $I$ represents a circle only in the original coordinate system; under an axis shear $A_s$, it deforms into a tilted ellipse $A_s I A_s^\top \neq cI$, breaking affine invariance. Replacing $I$ with the cohort's within-pianist pooled covariance $\bar{\Sigma}_{\text{within}}$ transforms consistently as $A_s \bar{\Sigma}_{\text{within}} A_s^\top$, keeping every KL divergence and Bregman agglomerative merge cost invariant while still mapping degenerate covariances into $\operatorname{ri}(\mathbb{S}_{++}^d)$ (Telgarsky &amp; Dasgupta, 2012, Thm. 5.2).
+        </div>
+      </details>
+
+      <details class="tech-note">
+        <summary><span class="tech-tag">Technical Note</span><span>Isometric <code>svec</code> ($\sqrt{2}$) packing, finite-sample Wishart KL floor, and cohort coupling</span></summary>
+        <div class="tech-body">
+          <ul>
+            <li><strong>Symmetric matrix vectorization (<code>svec</code>):</strong> Writing the matrix blocks of $\theta$ and $\eta$ as $\Theta = -\tfrac{1}{2}\Sigma^{-1}$ and $H = \Sigma + \mu\mu^\top$, the matrix inner product $\operatorname{tr}(H^\top \Theta)$ counts each off-diagonal pair twice. When packing $6\times 6$ symmetric matrices into 27D vectors, multiply all 15 off-diagonal entries by $\sqrt{2}$ in both $\Theta$ and $H$ so Euclidean dot products match $\operatorname{tr}(H^\top \Theta)$ and $\nabla_{\theta} F = \eta$ exactly; also omit the shared constant $\tfrac{d}{2}\log(2\pi)$ from both $F$ and $F^*$.</li>
+            <li><strong>Within-pianist vs. total pooled covariance:</strong> Use the within-pianist mean $\bar{\Sigma}_{\text{within}} = \tfrac{1}{N}\sum_i \hat{\Sigma}_i$ (frozen on the training split for held-out pianists) rather than total cohort covariance, which would leak between-pianist mean differences into within-pianist spread. Because $\det\Sigma \to 0$ is a singular boundary, verify sensitivity to $\gamma$ for the tightest pianists.</li>
+            <li><strong>Finite-sample plug-in bias:</strong> For two identical 6D Gaussians estimated from $n = 100$ strikes each, empirical plug-in $\widehat{D}_{\mathrm{KL}}$ carries a Wishart null floor of $\approx 0.29$ nats ($\sim 27/n$).</li>
+            <li><strong>Scale-invariant SPD shape ($d_{\mathrm{SR}}$) vs. asymmetric KL:</strong> Both $D_{\mathrm{KL}}$ and the Spectral Ratio distance $d_{\mathrm{SR}}(\Sigma_1, \Sigma_2) = 1 - \sqrt{\lambda_{\min}/\lambda_{\max}}$ (Cayco-Gajic &amp; Pellegrino, 2026) are $\mathrm{GL}(d)$-congruence invariant, but $d_{\mathrm{SR}}(\Sigma, c\Sigma) = 0$ additionally quotients out overall scalar variance $c > 0$. Thus $d_{\mathrm{SR}}$ isolates pure directional coordination/anisotropy independently of amplitude, whereas directed KL retains mean shifts, overall variance scale, and directional asymmetry.</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <p class="mod-bridge">
+      <span class="mod-bridge-tag">Up next &middot; Module 6 (Population Scale) &rarr;</span>We can now compare any two 6D pianist clouds reliably and without unit distortion. Next we climb to the population level of all 110 pianists: given four cluster archetypes, how do we carve the curved KL landscape into clean territories — and why do those curved boundaries suddenly turn straight?
+    </p>
+  </div>
+</section>
+
+<!-- ==================== MODULE 6: POWER DIAGRAMS ==================== -->
+<section id="m5" class="band">
+  <div class="wrap">
+    <div class="mod-head">
+      <div>
+        <div class="mod-kicker">Module 6 &middot; Laguerre Computational Geometry</div>
+        <h2 class="mod-title">Power Diagrams and Paraboloid Lifting</h2>
+        <p class="mod-question"><strong>Core question</strong>Given four cluster archetypes, how do we partition the curved KL space into clean territories — and why do those curved boundaries turn completely flat?</p>
+        <div class="dot-badge teal">What a dot means here: one pianist cloud on the KL map (6A) &rarr; four cluster archetypes $C_1\dots C_4$ (6B)</div>
+      </div>
+      <a class="bridge-pill" href="index.html#experiments">NeuroPiano bridge: weighted C1&ndash;C4 cells &rarr;</a>
+    </div>
+
+    <!-- BEAT 6A: Animated Semicircle-to-Straight-Line Coordinate Morph -->
+    <div class="beat-block" id="m6-beat-morph">
+      <div class="beat-head">
+        <div class="beat-kicker">6A &middot; Watching a Curved KL Boundary Turn Straight</div>
+        <h3 class="beat-title">How Changing From $(\mu, \sigma)$ to Expectation Coordinates $(\mu, \mu^2 + \sigma^2)$ Flattens KL Walls</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Moving from pairs of pianists (Module 5) to the full 110-pianist population involves three distinct geometric jobs across Modules 6 and 7: <strong>(1) Classification</strong> (Module 6 — given cohort archetypes $C_1, \dots, C_4$ discovered by agglomerative Bregman clustering, assign one query pianist $P$ to the nearest representative), <strong>(2) Cohort Transport</strong> (Module 7A — match all pianists in one cohort against another while accounting for all mass on both sides), and <strong>(3) Cohort Enclosure</strong> (Module 7B — choose one center distribution minimizing worst-case mismatch inside a single cohort).
+        </p>
+        <p>
+          Start with Job 1 (Classification) on two centered models: narrow $A$ ($\mu = 0, \sigma_A = 0.50\text{ cm}$, variance $w_A = 0.25$) and wide $B$ ($\mu = 0, \sigma_B = 1.00\text{ cm}$, variance $w_B = 1.00$). For any query pianist $P(\mu, \sigma)$, the KL loss to model $w$ is $D_{\mathrm{KL}}(P\|Q_w) = \tfrac{1}{2}[\ln(w/\sigma^2) + (\mu^2 + \sigma^2)/w - 1]$. Comparing $A$ against $B$ cancels $-\ln\sigma^2$, leaving a tie whenever the second moment $m_2 = \mu^2 + \sigma^2 = \tfrac{1}{3}\ln 4 \approx 0.462\text{ cm}^2$. In $(\mu, \sigma)$ that tie is a curved semicircle; click <strong>Straighten the boundary</strong> below to morph the vertical axis into the expectation coordinate $m_2 = \mu^2 + \sigma^2$ and watch the semicircle flatten into a straight line while zero pianists change sides or scores.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m5m-morph-btns">
+            <button class="pill active" data-morph="0">Spread axis $(\mu, \sigma)$</button>
+            <button class="pill" data-morph="1">Straighten the boundary $(\mu, \mu^2 + \sigma^2)$</button>
+          </div>
+          <label class="lab-ctrl">
+            <span>Query $\mu$:</span>
+            <input id="m5m-mu" type="range" min="-92" max="92" value="42" />
+            <span id="m5m-mu-val" class="lab-val">+0.42</span>
+          </label>
+          <label class="lab-ctrl">
+            <span>Query $\sigma$:</span>
+            <input id="m5m-sig" type="range" min="10" max="104" value="40" />
+            <span id="m5m-sig-val" class="lab-val">0.40</span>
+          </label>
+          <span class="lab-hint">Drag the black query ring directly, then straighten the vertical axis.</span>
+        </div>
+
+        <div class="lab-panels">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title" id="m5m-l-title">Nearest Model in $(\mu, \sigma)$: Curved Semicircle Boundary</span>
+              <span class="lab-panel-sub" id="m5m-l-sub">Teal = $A$ wins ($\sigma_A=0.50$) &middot; Warm rust = $B$ wins ($\sigma_B=1.00$)</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m5m-svg-left" viewBox="0 0 460 290" aria-label="Animated morph from semicircular KL boundary to straight horizontal line"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Query KL Scores Stay Strictly Invariant Under Morph</span>
+              <span class="lab-panel-sub">Only the coordinate ruler changes; tie occurs at $m_2 = \tfrac{1}{3}\ln 4 \approx 0.462\text{ cm}^2$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m5m-svg-right" viewBox="0 0 400 290" aria-label="Query KL score comparison and second moment gauge"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m5m-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>When you click <em>Straighten the boundary</em> to switch the vertical axis from $\sigma$ to $m_2 = \mu^2 + \sigma^2$, how many of the 37 pianist dots switch from group $A$ to group $B$?</span></summary>
+          <div class="predict-ans">
+            None. Re-plotting the exact same distributions on a new vertical coordinate changes neither $D_{\mathrm{KL}}(P\|A)$ nor $D_{\mathrm{KL}}(P\|B)$. The curved semicircle $\mu^2 + \sigma^2 = 0.462$ becomes the horizontal line $m_2 = 0.462$, while the gray bottom band ($m_2 < \mu^2$) marks infeasible moments that would require negative variance.
+          </div>
+        </details>
+      </div>
+
+      <p class="beat-bridge">
+        With two centered models, switching to expectation coordinates flattened one semicircle into one horizontal wall. More generally, for any four archetypes $C_1, \dots, C_4$ and prior weights $w_i$, those flat walls assemble into a Euclidean Power (Laguerre) diagram.
+      </p>
+    </div>
+
+    <!-- BEAT 6B: General 2D Power Diagrams & Paraboloid Lifting -->
+    <div class="beat-block" id="m6-beat-power">
+      <div class="beat-head">
+        <div class="beat-kicker">6B &middot; Multi-Site Laguerre Cells &amp; Paraboloid Lifting</div>
+        <h3 class="beat-title">Four Archetypes, Prior Weights $w_i$, and the Paraboloid Upper Envelope</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Module 5's argument reversal tells us exactly which coordinate system flattens the walls for any direction of KL: for a query pianist $P$ and fixed archetypes $C_i$, expanding $D_{\mathrm{KL}}(P \| C_i) = F^*(\eta_P) + F(\theta_{C_i}) - \langle \eta_P, \theta_{C_i}\rangle$ cancels $F^*(\eta_P)$ across all $i$, leaving <strong>flat (affine) walls in the query's expectation coordinates $\eta_P$</strong>. Conversely, comparing $D_{\mathrm{KL}}(C_i \| P) = F^*(\eta_{C_i}) + F(\theta_P) - \langle \eta_{C_i}, \theta_P\rangle$ cancels $F(\theta_P)$, producing <strong>flat walls in the query's natural coordinates $\theta_P$</strong>.
+        </p>
+        <p>
+          To build the general multi-site geometry in 2D, start with an ordinary <strong>Voronoi diagram</strong>: given anchor points — called <strong>sites</strong> — at positions $\mathbf{s}_1, \dots, \mathbf{s}_4$ (our four archetypes $C_1$–$C_4$), every query point $\mathbf{q}$ belongs to whichever site is closest in Euclidean distance, so the boundary between two sites is their perpendicular bisector. Now attach a scalar weight $w_i$ to each site (for example, in a Bayesian classifier that favors larger cohorts with prior probability $\rho_i$, setting $w_i \propto 2\ln\rho_i$) and assign $\mathbf{q}$ to the site minimizing the <strong>power distance</strong> $d_{\mathrm{pow}}(\mathbf{q}; \mathbf{s}_i, w_i) = \|\mathbf{q} - \mathbf{s}_i\|_2^2 - w_i$. Expanding the square cancels $\|\mathbf{q}\|_2^2$ across every site, leaving purely linear boundaries:
+        </p>
+        <div class="eq-block">
+          $$\arg\min_i \big(\|\mathbf{q} - \mathbf{s}_i\|_2^2 - w_i\big) \;=\; \arg\max_i \underbrace{\big(2\langle \mathbf{s}_i, \mathbf{q}\rangle - \|\mathbf{s}_i\|_2^2 + w_i\big)}_{H_i(\mathbf{q}):\; \text{tangent plane to } z = \|\mathbf{q}\|_2^2 \text{ lifted by } w_i}.$$
+        </div>
+        <p>
+          The linear-plus-constant (<strong>affine</strong>) function $2\langle \mathbf{s}_i, \mathbf{q}\rangle - \|\mathbf{s}_i\|_2^2$ is the tangent plane to the bowl-shaped paraboloid $z = \|\mathbf{q}\|_2^2$ at $\mathbf{s}_i$. Adding $w_i$ shifts that plane vertically upward by $w_i$, so minimizing power distance selects whichever lifted plane sits highest — the <strong>upper envelope</strong> $\max_i H_i(\mathbf{q})$. Unlike an unweighted Voronoi diagram, heavily out-weighted sites can end up sitting outside their own territory, or even lose their cell completely if their lifted plane lies beneath its neighbors everywhere.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m5-presets">
+            <button class="pill" data-preset="voronoi">Equal Weights (Voronoi)</button>
+            <button class="pill active" data-preset="bayes">Bayes Prior Shift</button>
+            <button class="pill" data-preset="swallow">Hidden / Empty Cell</button>
+          </div>
+          <span class="lab-hint">Drag archetypes $C_1\dots C_4$ directly &middot; Hover anywhere to inspect power distances</span>
+        </div>
+
+        <div class="weight-grid" id="m5-weights"></div>
+
+        <div class="lab-panels even">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Exact 2D Power Diagram (Laguerre Cells)</span>
+              <span class="lab-panel-sub">Query $\mathbf{q}$ in $\eta_P$ for $D_{\mathrm{KL}}(P\|C_i)$ (or $\theta_P$ for $D_{\mathrm{KL}}(C_i\|P)$) &middot; Solid = Power &middot; Dashed = Voronoi</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m5-svg-left" viewBox="0 0 430 300" aria-label="Interactive 2D Power Diagram"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">1D Slice: Paraboloid Lifting $z = x^2$ &amp; Upper Envelope</span>
+              <span class="lab-panel-sub">Higher weight $w_i$ raises plane $H_i(x,0)$, widening its cell</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m5-svg-right" viewBox="0 0 430 300" aria-label="Paraboloid lifting upper envelope visualization"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m5-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>Why do Power Diagram cell boundaries stay straight even when weights $w_i$ differ greatly, and how can a site's cell vanish?</span></summary>
+          <div class="predict-ans">
+            The quadratic term $\|\mathbf{q}\|_2^2$ appears identically in every site's power distance and cancels when equating two sites, leaving the linear boundary $2\langle \mathbf{s}_j - \mathbf{s}_i, \mathbf{q}\rangle = (\|\mathbf{s}_j\|^2 - w_j) - (\|\mathbf{s}_i\|^2 - w_i)$. Geometrically, if a site's lifted tangent plane $H_i(\mathbf{q})$ lies strictly below the upper envelope of its neighbors everywhere (select <em>Hidden / Empty Cell</em>), its cell becomes empty, which cannot happen in an unweighted Voronoi diagram.
+          </div>
+        </details>
+      </div>
+
+      <p class="mod-bridge">
+        <span class="mod-bridge-tag">Up next &middot; Module 7 &rarr;</span>Those flat power-diagram walls solved Job 1 (assigning one pianist to the nearest archetype). Can that exact same flat-wall algebra match two entire cohorts against each other — or bound a single cohort's worst-case spread without letting an extreme outlier get ignored?
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MODULE 7: LIFTING, OT & MEB ==================== -->
+<section id="m6" class="band alt">
+  <div class="wrap">
+    <div class="mod-head">
+      <div>
+        <div class="mod-kicker">Module 7 &middot; Bregman Power Lifting (Nielsen 2026 &amp; Lee 2026)</div>
+        <h2 class="mod-title">Bregman Power Divergences: Exact Lifting, $W_2$ Transport, and Minimax MEB</h2>
+        <p class="mod-question"><strong>Core question</strong>Can that exact same flat power-distance trick let us match two entire cohorts against each other, or bound the worst-case spread of a single cohort?</p>
+        <div class="dot-badge amber">What a dot means here: one pianist distribution inside a cohort (being paired across cohorts in 7A, or enclosed in 7B)</div>
+      </div>
+      <a class="bridge-pill" href="index.html#experiments">NeuroPiano bridge: 110-pianist OT &amp; MEB &rarr;</a>
+    </div>
+
+    <!-- BEAT 7A: Exact Power Lifting & Asymmetric W2 Optimal Transport -->
+    <div class="beat-block" id="m7-beat-ot">
+      <div class="beat-head">
+        <div class="beat-kicker">7A &middot; Exact Power Lifting &amp; Cohort Matching (Nielsen 2026, Thm. 1 &amp; Remark 6)</div>
+        <h3 class="beat-title">Turning Curved KL Matching into Flat Euclidean $W_2$ Optimal Transport</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Suppose you are pairing every pianist in a wide-spread cohort $A$ (with member weights, or <strong>marginal masses</strong>, $a_i$) with a partner in a tight cohort $B$ (masses $b_j$) to minimize total mismatch cost. Now suppose someone charges every pianist in $A$ a fixed entrance fee and every pianist in $B$ a fixed exit fee — no matter whom they are paired with. Those fixed fees change the final bill, <em>but they can never change which pairing is cheapest</em>, because every valid pairing pays the exact same sum of entrance and exit fees.
+        </p>
+        <p>
+          That simple cancellation connects curved 6D Gaussian KL divergence directly to the flat Power diagrams of Module 6 (Nielsen, 2026, Thm. 1). Combining Module 5's order flip $D_{\mathrm{KL}}(p_1\|p_2) = B_F(\theta_2\|\theta_1)$ with Module 4's dual identity $B_F(p\|q) = F(p) + F^*(\eta_q) - \langle p, \eta_q\rangle$ gives $D_{\mathrm{KL}}(p_1\|p_2) = F^*(\eta_1) + F(\theta_2) - \langle\eta_1, \theta_2\rangle$. Completing the square on the cross-term via $-\langle\eta_1, \theta_2\rangle = \tfrac{1}{2}(\|\eta_1 - \theta_2\|_2^2 - \|\eta_1\|_2^2 - \|\theta_2\|_2^2)$ splits curved KL into a flat squared Euclidean distance minus two per-pianist "fee" weights:
+        </p>
+        <div class="eq-block">
+          $$D_{\mathrm{KL}}(p_1\|p_2) = B_F(\theta_2\|\theta_1) = B_{F^*}(\eta_1\|\eta_2) = \frac{1}{2}\Big(\|\eta_1 - \theta_2\|_2^2 - w_{F^*}(\eta_1) - w_F(\theta_2)\Big),$$
+        </div>
+        <p>
+          where $w_{F^*}(\eta_1) = \|\eta_1\|_2^2 - 2F^*(\eta_1)$ and $w_F(\theta_2) = \|\theta_2\|_2^2 - 2F(\theta_2)$. Placing a moment vector $\eta_1$ and a precision vector $\theta_2$ inside one Euclidean norm looks dimensionally suspect, yet the step is purely algebraic: both $+\tfrac{1}{2}\|\eta_1\|_2^2$ and $+\tfrac{1}{2}\|\theta_2\|_2^2$ cancel identically against the two weights.
+        </p>
+        <p>
+          For nearest-archetype classification (Job 1), $w_{F^*}(\eta_1)$ is constant across all archetypes, so $D_{\mathrm{KL}}(P\|C_i)$ territories are exact Euclidean Power cells in $\eta_P$. For Job 2 (comparing two entire cohorts), <strong>Optimal Transport (OT)</strong> finds a minimum-effort matching plan (a <strong>coupling</strong> matrix $\pi_{ij}$ solved via a linear program, or <strong>LP</strong>) where each arrow assigns mass from a source pianist supplying strikes ($p_i \in A$) to a target pianist's model ($q_j \in B$), yielding the directional <strong>Bregman&ndash;Wasserstein</strong> cost $W_{\mathrm{KL}}(A \to B) = \min_\pi \sum_{i,j} \pi_{ij} D_{\mathrm{KL}}(p_i \| q_j)$. Because the lifted squared-Euclidean objective (the 2-Wasserstein problem, <strong>$W_2$</strong>, between $\{\eta_i\}$ and $\{\theta_j\}$) differs from directed $W_{\mathrm{KL}}$ only by the positive factor $\tfrac{1}{2}$ and the two fixed marginal "fee" sums independent of $\pi$, <strong>both LPs share the exact same set of optimal transport plans</strong> (unique here with $\Delta\pi = 0$, though in tied configurations different solvers can return different optimal vertices), while subtracting those marginal sums at the end preserves directional asymmetry between forward ($A \to B$) and reverse ($B \to A$) cohort distances.
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <div class="btn-group" id="m6-dir-group">
+            <button class="pill active" data-dir="fwd">Forward: Wide $A$ &rarr; Tight $B$</button>
+            <button class="pill" data-dir="rev">Reverse: Tight $B$ &rarr; Wide $A$</button>
+          </div>
+          <div class="btn-group" id="m6-space-group">
+            <button class="pill active" data-space="param">Gaussian $(\mu,\sigma)$</button>
+            <button class="pill" data-space="lifted">Lifted Dual $(\eta\leftrightarrow\theta)$</button>
+          </div>
+          <span class="lab-hint">Toggle direction or switch to Lifted Dual ($\eta\leftrightarrow\theta$) to see straight Euclidean $W_2$ segments.</span>
+        </div>
+
+        <div class="lab-panels even">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title" id="m6-ot-l-title">Cohort Transport Coupling $\pi^*$ on $(\mu, \sigma)$</span>
+              <span class="lab-panel-sub" id="m6-ot-l-sub">Cohort $A$ (navy) $\leftrightarrow$ Cohort $B$ (teal) &middot; exact LP match $\Delta\pi = 0.000$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m6-ot-svg-left" viewBox="0 0 430 290" aria-label="Bregman optimal transport coupling"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Directional Asymmetry &amp; Exact Lifting Waterfall</span>
+              <span class="lab-panel-sub">$W_{\mathrm{KL}} = \tfrac{1}{2}\mathbb{E}[\|\eta_i - \theta_j\|^2] - \tfrac{1}{2}\mathbb{E}[w_{F^*}(\eta) + w_F(\theta)]$ (Remark 6)</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m6-ot-svg-right" viewBox="0 0 430 290" aria-label="Optimal transport cost decomposition waterfall"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m6-ot-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>Why does the optimal matching $\pi^*$ for Bregman&ndash;Wasserstein OT match ordinary $W_2$ exactly, while the total cost $W_{\mathrm{KL}}(A \to B)$ still differs from $W_{\mathrm{KL}}(B \to A)$?</span></summary>
+          <div class="predict-ans">
+            In $\sum_{i,j} \pi_{ij}\,D_{\mathrm{KL}}(p_i\|q_j) = \tfrac{1}{2}\sum_{i,j}\pi_{ij}\|\eta_i - \theta_j\|_2^2 - \tfrac{1}{2}\sum_i a_i w_{F^*}(\eta_i) - \tfrac{1}{2}\sum_j b_j w_F(\theta_j)$, the two weight sums depend only on the fixed marginals $a$ and $b$, never on the coupling $\pi$. An ordinary $W_2$ solver therefore recovers the exact KL pairing $\pi^*$. Swapping source and target exchanges which cohort uses moment coordinates $\eta$ and which uses natural coordinates $\theta$, preserving full directional asymmetry in the final transport cost.
+          </div>
+        </details>
+      </div>
+
+      <p class="beat-bridge">
+        Optimal transport compares two cohorts against each other. What if we instead inspect a <em>single</em> cohort and ask how large its worst-case spread is — and which outlying techniques pin down its outer boundary?
+      </p>
+    </div>
+
+    <!-- BEAT 7B: Exact Right-KL Minimax Enclosing Ball (MEB) -->
+    <div class="beat-block" id="m7-beat-meb">
+      <div class="beat-head">
+        <div class="beat-kicker">7B &middot; Worst-Case Cohort Radius &amp; Boundary Supports</div>
+        <h3 class="beat-title">Bounding a Cohort with the Exact Right-KL Minimax Enclosing Ball (MEB)</h3>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Suppose four pianists in a cohort cluster tightly together while a fifth pianist plays with a dramatically wider technique. If you summarize the cohort by its ordinary average (the moment centroid $\bar{q}$, which minimizes <em>average</em> KL mismatch), the four clustered pianists outvote the fifth — leaving that outlying pianist poorly covered with a large worst-case error $\bar{R}$. For Job 3 (bounding the worst-case spread of a single cohort and identifying which extreme pianists pin down its outer envelope), we instead ask for the single center Gaussian $q^*$ that shrinks the <em>largest</em> individual mismatch as far as possible. Minimizing that worst-case KL radius $R^* = \min_q \max_i D_{\mathrm{KL}}(p_i \| q)$ defines the <strong>Right-KL Minimax Enclosing Ball (MEB)</strong> (called <em>Right-KL</em> because the shared center $q$ sits in the right-hand slot of $D_{\mathrm{KL}}(p_i \| q)$). Pulling $q^*$ away from $\bar{q}$ shifts the center until the outermost points balance equally on the egg-shaped ball boundary. By Carath&eacute;odory's theorem in $k$-dimensional parameter space, <strong>at most $k + 1$ active boundary supports suffice to determine the optimal ball</strong> (at most $3$ suffice in the 2D $(\mu,\sigma)$ lab below, though more points can tie on the boundary in symmetric arrangements).
+        </p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-toolbar">
+          <span class="lab-hint" style="margin-left:0;">Drag the amber outlier on $(\mu, \sigma)$ to watch the exact minimax center $q^*$ and its active boundary supports update live.</span>
+        </div>
+
+        <div class="lab-panels even">
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Exact Right-KL Minimax Enclosing Ball (MEB)</span>
+              <span class="lab-panel-sub">Amber rings = active supports touching exact $R^*$ &middot; Hollow diamond = naive $\bar{q}$</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m6-meb-svg-left" viewBox="0 0 430 290" aria-label="Exact Right-KL minimax enclosing ball"></svg>
+            </div>
+          </div>
+          <div class="lab-panel">
+            <div class="lab-panel-head">
+              <span class="lab-panel-title">Exact Minimax Radius $R^*$ vs. Naive Moment Centroid $\bar{R}$</span>
+              <span class="lab-panel-sub">Amber bars = active supports at $R^*$ (Carath&eacute;odory: $\le k + 1 = 3$ suffice)</span>
+            </div>
+            <div class="lab-svg-wrap">
+              <svg id="m6-meb-svg-right" viewBox="0 0 430 290" aria-label="Pointwise KL distances versus minimax radius and moment centroid"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="readout-strip" id="m6-meb-readout"></div>
+
+        <details class="predict-box">
+          <summary><span class="predict-tag">Predict First</span><span>Why does the exact Right-KL MEB center $q^*$ sit higher and farther right than the naive moment average $\bar{q}$, and why do $3$ points suffice to determine the 2D enclosing ball?</span></summary>
+          <div class="predict-ans">
+            The moment average $\bar{q}$ minimizes average KL across all six points, leaving the farthest points ($p_1$ and the outlier) with a larger worst-case radius $\bar{R}$. Minimizing the worst-case radius $\max_i D_{\mathrm{KL}}(p_i \| q)$ shifts $q^*$ in $\eta$-space until the outermost constraints balance; by Carath&eacute;odory's theorem in 2D parameter space, at most $k + 1 = 3$ active supports (amber rings) suffice to pin down the exact boundary $R^*$ (though additional points can tie on the rim in symmetric layouts).
+          </div>
+        </details>
+
+        <details class="tech-note">
+          <summary><span class="tech-tag">Technical Note</span><span>28D/55D bipartite lifting, pre-whitening for float64 stability, and exact convex MEB</span></summary>
+          <div class="tech-body">
+            <ul>
+              <li><strong>How 27D lifts to 28D and 55D (bipartite only):</strong> Adding one height coordinate $z_i = \sqrt{W_{\max} - w_i}$ (with query $z = 0$ and $W_{\max} \ge \max_i w_i$) turns weighted power distance into unweighted Euclidean distance: $\|(\mathbf{q}, 0) - (\mathbf{s}_i, z_i)\|_2^2 = \|\mathbf{q} - \mathbf{s}_i\|_2^2 - w_i + W_{\max}$. For 6D Gaussians ($27$ parameters), one-sided KL lifts to $28\text{D}$, while symmetrized Jeffreys KL stacks both blocks into $55\text{D}$ in <em>swapped</em> bipartite order: queries at $(\eta_1, \theta_1, 0)$ against indexed sites at $(\theta_2, \eta_2, z_2)$ with $w_{\mathrm{sym}} = \|\eta - \theta\|_2^2$. This lifting accelerates Bregman/KL lookup and OT, not Fisher&ndash;Rao geodesics.</li>
+              <li><strong>Whitening before lifting:</strong> Although KL is mathematically $\mathrm{GL}(d)$-invariant, $\|\eta_1 - \theta_2\|_2^2 - w_{F^*}(\eta_1) - w_F(\theta_2)$ suffers severe float64 cancellation when feature scales differ widely (small $\sigma$ drives $\theta_2 = -\tfrac{1}{2}\Sigma^{-1}$ huge). Whiten all 6 channels by $\bar{\Sigma}_{\text{within}}^{-1/2}$ before lifting or calling $W_2$ OT; KL values remain unchanged while numerical precision returns to machine epsilon.</li>
+              <li><strong>Minimax Enclosing Ball (MEB) distinction:</strong> Unlike fixed-query Power lookups or fixed-marginal OT, the KL MEB $\min_q \max_i D_{\mathrm{KL}}(p_i\|q)$ optimizes over the center $\theta_q$, so the center's own weight $-w_F(\theta_q) = 2F(\theta_q) - \|\theta_q\|_2^2$ stays active. Naive weighted Euclidean MEB can exit the positive-definite cone; instead, Power lifting accelerates the farthest-point check $\max_i D_{\mathrm{KL}}(p_i\|q)$ while center updates solve an exact convex Bregman minimax problem in $\eta$-space (up to $k+1 = 28$ rim supports in 27D; left- vs. right-KL balls blend precisions $\theta$ vs. moments $\eta$).</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== QUICK REFERENCE BRIDGE ==================== -->
+<section id="cheat" class="band">
+  <div class="wrap">
+    <h2 class="sec-title">Which Ruler Do You Need?</h2>
+    <p class="sec-sub">Start from the question you are asking — then jump straight to the matching geometric tool.</p>
+
+    <div class="ruler-grid" aria-label="Decision tree recap by question">
+      <a class="ruler-item" href="#m1">
+        <div class="ruler-q">Compare postures or sample fairly on a warped grid?<span>Module 1 &rarr;</span></div>
+        <div class="ruler-a">Pullback metric $G_{\mathbf{x}} = J_{\mathbf{x}}^\top J_{\mathbf{x}}$ keeps path lengths invariant; reweighting by $\sqrt{\det G_{\mathbf{x}}}$ removes coordinate sampling bias; flat charts stay accurate within $r \le \sqrt{2\varepsilon/|\kappa|}$.</div>
+      </a>
+      <a class="ruler-item" href="#m-hauberg">
+        <div class="ruler-q">Interpolate between strikes while avoiding data gaps?<span>Module 2 &rarr;</span></div>
+        <div class="ruler-a">Minimize curve energy $\mathcal{E}[c] = L[c]^2 + \operatorname{Var}(\|\dot{c}_t\|)$ under the uncertainty-inflated metric $\bar{G}_{\mathbf{x}}$, then move on the manifold via $\operatorname{Log}$ and $\operatorname{Exp}$ (watching for topological ties).</div>
+      </a>
+      <a class="ruler-item" href="#m2">
+        <div class="ruler-q">Find the shortest gradual path between two strike clouds?<span>Module 3 &rarr;</span></div>
+        <div class="ruler-a">Fisher&ndash;Rao metric $ds_{\mathrm{FR}}^2$ gives a symmetric path length (hyperbolic arch in 1D; mixed-sign curvature $K \in [-1, +\tfrac{2}{7}]$ for $d \ge 2$).</div>
+      </a>
+      <a class="ruler-item" href="#m3">
+        <div class="ruler-q">Score Pianist A's strikes using Pianist B's model?<span>Modules 4&ndash;5 &rarr;</span></div>
+        <div class="ruler-a">Directed KL divergence $D_{\mathrm{KL}}(A\|B)$ is an asymmetric Bregman tangent gap; blending sample covariances with pooled $\bar{\Sigma}$ keeps KL strictly $\mathrm{GL}(d)$-invariant.</div>
+      </a>
+      <a class="ruler-item" href="#m5">
+        <div class="ruler-q">Assign one query pianist to the nearest archetype?<span>Module 6 &rarr;</span></div>
+        <div class="ruler-a">Shared query terms cancel, turning curved KL territories into straight Euclidean Power (Laguerre) cells in $\eta_P$ for $D_{\mathrm{KL}}(P\|C_i)$ or $\theta_P$ for $D_{\mathrm{KL}}(C_i\|P)$.</div>
+      </a>
+      <a class="ruler-item" href="#m6">
+        <div class="ruler-q">Match two cohorts or bound one cohort's worst-case spread?<span>Module 7 &rarr;</span></div>
+        <div class="ruler-a">With fixed marginals, lifted $W_2$ shares the exact set of optimal plans with directed $W_{\mathrm{KL}}$; for a single cohort, Right-KL MEB finds $q^*$ and $R^*$ (distinct from the average centroid $\bar{q}$).</div>
+      </a>
+    </div>
+
+    <h3 class="sec-title" style="font-size:22px; margin-top:6px;">Quick-Reference Rosetta Stone</h3>
+    <p class="sec-sub">How every geometric primitive in this primer maps directly onto our 110-pianist curved-manifold study.</p>
+
+    <table class="cheat-table">
+      <thead>
+        <tr>
+          <th style="width:22%">Concept</th>
+          <th style="width:32%">Core Object / Formula</th>
+          <th style="width:24%">Key Property</th>
+          <th style="width:22%">Role in NeuroPiano</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pullback Metrics &amp; Charts</strong></td>
+          <td>$G_{\mathbf{x}} = J_{\mathbf{x}}^\top J_{\mathbf{x}}$, local radius $R \sim |\Delta\kappa|^{-1/2}$</td>
+          <td>Reparametrization-invariant lengths (Hauberg 2025); local atlases when $\Delta\kappa \neq 0$ (Lee 2026)</td>
+          <td>Eliminates unit/coordinate arbitrariness; justifies local <code>Latent-PG</code> atlases over <strong>C1&ndash;C4</strong></td>
+        </tr>
+        <tr>
+          <td><strong>$\operatorname{Log}/\operatorname{Exp}$ &amp; Density Geodesics</strong></td>
+          <td>$\operatorname{Log}_{P_1}(P_2) = \dot{c}_{12}(0)$, $G_{\mathbf{x}} = (\hat{p}(\mathbf{x})+\epsilon)^{-1}I$</td>
+          <td>Shortest paths avoid empty high-uncertainty voids (Hauberg 2025, Ch. 9 &amp; 13)</td>
+          <td>Keeps motor-style interpolation &amp; retraining arcs inside valid biomechanical space</td>
+        </tr>
+        <tr>
+          <td><strong>Fisher&ndash;Rao Geometry</strong></td>
+          <td>1D: $ds^2 = (d\mu^2 + 2d\sigma^2)/\sigma^2$ ($K=-\tfrac{1}{2}$); $d\ge 2$: $K\in[-1,+\tfrac{2}{7}]$</td>
+          <td>1D geodesics widen $\sigma$ before tightening; full $\mathcal{M}_d$ has mixed-sign curvature (Skovgaard 1984)</td>
+          <td>Generates falsifiable exploratory retraining hypothesis for dystonia &amp; pedagogy (Q3)</td>
+        </tr>
+        <tr>
+          <td><strong>Bregman Divergence</strong></td>
+          <td>$B_F(p\|q) = F(p)-F(q)-\langle\nabla F(q),p-q\rangle$</td>
+          <td>Asymmetric convex gap; exact dual flip $B_{F^*}(\eta_q\|\eta_p)$</td>
+          <td>Exact divergence engine for 6D Gaussian touch clouds (Sec. 6&ndash;7)</td>
+        </tr>
+        <tr>
+          <td><strong>Pooled Smoothing</strong></td>
+          <td>$\Sigma_i = (1-\gamma)\hat{\Sigma}_i + \gamma\bar{\Sigma}$</td>
+          <td>Maps into $\operatorname{ri}(\mathbb{S}_{++}^6)$ (Telgarsky &amp; Dasgupta 2012) with $\mathrm{GL}(6)$ equivariance</td>
+          <td>$1.22\times 10^{-12}$ shear drift; <strong>6D strike residuals:</strong> $57.3\%$ Top-1 / $77.3\%$ Top-5 within-arpeggio ID, $1.9\%$ Top-1 cross-piece (arpeggio&rarr;octaves); <strong>calibrated bench+insole grounding:</strong> $13.1\%$ Top-1 cross-piece</td>
+        </tr>
+        <tr>
+          <td><strong>Power (Laguerre) Diagram</strong></td>
+          <td>$d_{\mathrm{pow}}(\mathbf{q};\mathbf{s}_i,w_i) = \|\mathbf{q}-\mathbf{s}_i\|_2^2 - w_i$</td>
+          <td>Straight affine walls via paraboloid upper envelope</td>
+          <td>Bayes Power / M&ouml;bius boundaries lift Half-2 fidelity $87.3\% \to 88.2\%$</td>
+        </tr>
+        <tr>
+          <td><strong>Bregman Power Lifting</strong></td>
+          <td>$D_{\mathrm{KL}} = \tfrac{1}{2}(\|\eta_1-\theta_2\|^2 - w_{F^*}(\eta_1) - w_F(\theta_2))$</td>
+          <td>Exact bipartite $28\text{D}/55\text{D}$ KL lifting, convex Bregman MEB &amp; $W_2$ OT (Nielsen 2026)</td>
+          <td>$25.9\times$ speedup; $R^*=1.19 \le 1.37$; $>2/3$ of effort gaps in $\Sigma$ (style-preserving targets in <strong>C2&ndash;C4</strong> vs. <strong>C1</strong> ceiling); unbalanced OT scopes Pilot A to a 5-pianist <strong>C1</strong> tail</td>
+        </tr>
+        <tr>
+          <td><strong>Relational &amp; Disentangled OT</strong></td>
+          <td>Fused GW &amp; Gromov&ndash;Monge Gap $\mathcal{M}_{\mathrm{GMG}}$</td>
+          <td>Preserves pairwise manifold geometry across domains while cutting nuisance/skill leakage (Uscidda 2026)</td>
+          <td>Recovers cross-passage relational peer structure (Mantel $r=0.241$, $p=0.0033$) and cuts skill leakage $3\times\text{--}6\times$ on style axes</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:28px; background:#f8fafd; border:1px solid #e2e8f0; border-radius:10px; padding:16px 20px;">
+      <div style="font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--navy); margin-bottom:8px;">Primary Sources &amp; Recommended Reading</div>
+      <ol class="ref-list" style="margin:0; font-size:13.5px;">
+        <li><strong>S. Hauberg (2025).</strong> <em>Differential Geometry for Generative Modeling.</em> DTU Compute Lecture Notes. <a href="https://www2.compute.dtu.dk/~sohau/weekendwithbernie/Differential_geometry_for_generative_modeling.pdf" target="_blank" rel="noopener">hauberg.org/weekendwithbernie</a></li>
+        <li><strong>L. T. Skovgaard (1984).</strong> <em>A Riemannian geometry of the multivariate normal model.</em> Scandinavian Journal of Statistics, 11(4):211&ndash;223.</li>
+        <li><strong>M. Telgarsky &amp; S. Dasgupta (2012).</strong> <em>Agglomerative Bregman Clustering.</em> ICML 2012. <a href="https://icml.cc/Conferences/2012/papers/758.pdf" target="_blank" rel="noopener">icml.cc/Conferences/2012/papers/758.pdf</a></li>
+        <li><strong>F. Nielsen (2026).</strong> <em>Bregman Power Divergences.</em> arXiv:2607.24197v6. <a href="https://arxiv.org/abs/2607.24197" target="_blank" rel="noopener">arxiv.org/abs/2607.24197</a></li>
+        <li><strong>T. Uscidda (2026).</strong> <em>Advances in Neural Optimal Transport.</em> PhD Thesis, ENSAE Paris / CREST. <a href="https://arxiv.org/abs/2612.12713" target="_blank" rel="noopener">arxiv.org/abs/2612.12713</a></li>
+        <li><strong>D. Schnaus et al. (2026).</strong> <em>Shared Geometry As A Rosetta Stone</em> (<a href="https://arxiv.org/abs/2610.09411" target="_blank" rel="noopener">2610.09411</a>); <strong>A. J. Lee (2026).</strong> <em>Local Orthogonal Atlases</em> (<a href="https://arxiv.org/abs/2612.09518" target="_blank" rel="noopener">2612.09518</a>); <strong>S. L. Wang et al. (2026).</strong> <em>PRH Debates</em> (<a href="https://www.sophielwang.com/prh-debates.pdf" target="_blank" rel="noopener">prh-debates.pdf</a>).</li>
+        <li><strong>N. A. Cayco-Gajic &amp; A. Pellegrino (2026).</strong> <em>Geometry-Aware Similarity Metrics for Neural Representations on Riemannian and Statistical Manifolds.</em> NeurIPS 2026 (Best Paper). <a href="https://arxiv.org/abs/2603.28764" target="_blank" rel="noopener">arxiv.org/abs/2603.28764</a></li>
+      </ol>
+    </div>
+
+    <div style="text-align:center; margin-top:24px;">
+      <a class="bridge-pill" style="font-size:14px; padding:9px 20px;" href="index.html">&larr; Return to Distributional Motor Geometry Explainer</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Interactive Geometry Companion Primer &ensp;&middot;&ensp; Bhardwaj, Nielsen, Bajaj, Furuya (Sony CSL Tokyo &amp; UT Austin) &ensp;&middot;&ensp; Pure SVG + KaTeX
+  </div>
+</footer>
+
+<script src="math-stage.js?v=20261211r"></script>
+<script src="primer.js?v=20261211r"></script>
+</body>
+</html>
