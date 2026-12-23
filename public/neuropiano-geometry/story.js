@@ -355,8 +355,8 @@
     const cvA = setupCanvas("canvas-s2-asym");
     if (!cv || !cvA) return;
 
-    const aRaw = fd && (fd.artist_a_2d || fd.iwama_2d);
-    const bRaw = fd && (fd.artist_b_2d || fd.yasui_2d);
+    const aRaw = fd && fd.artist_a_2d;
+    const bRaw = fd && fd.artist_b_2d;
     const aMu = aRaw ? aRaw.mu : [-0.45, -0.30];
     const aCov = aRaw ? aRaw.cov : [[0.65, -0.18], [-0.18, 0.52]];
     const bMu = bRaw ? bRaw.mu : [0.35, 0.20];
