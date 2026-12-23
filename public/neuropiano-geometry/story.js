@@ -148,6 +148,7 @@
     const st1 = document.getElementById("s1-st-1");
     const st2 = document.getElementById("s1-st-2");
     const st3 = document.getElementById("s1-st-3");
+    const st4 = document.getElementById("s1-st-4");
     const jumpBtn = document.getElementById("s1-jump48");
     const playBtn = document.getElementById("s1-play");
     const audioA = document.getElementById("s1-audio-a");
@@ -159,76 +160,101 @@
     if (!cv || !vid) return;
     const { ctx, w, h } = cv;
 
-    // Guided 3-step blind test: 1) Hear Artist A -> 2) Hear Artist B -> 3) Pull Back Curtain!
+    // Exact 4-step guided flow:
+    //   1) Listen to Artist A  ->  2) Listen to Artist B  ->  3) Pull Back Curtain  ->  4) Mute & Inspect 3D Mechanics
     let curtain = 0.16, targetCurtain = 0.16, userTouchedCurtain = false, peekPhase = 0;
     let audioMode = "mute"; // "mute" | "a" | "b"
-    let heardA = false, heardB = false;
+    let heardA = false, heardB = false, everOpened = false, mutedAfterOpen = false;
 
     function updateGuideUI() {
       const opened = targetCurtain > 0.5;
+      if (opened) everOpened = true;
+      if (everOpened && audioMode === "mute") mutedAfterOpen = true;
+
+      const btnMute = audioBtns.find(b => b.dataset.audio === "mute");
       const btnA = audioBtns.find(b => b.dataset.audio === "a");
       const btnB = audioBtns.find(b => b.dataset.audio === "b");
 
-      // Stepper badges
+      // Determine the single active guided step: 1, 2, 3, 4, or 5 (all done)
+      let activeStep = 5;
+      if (!opened) {
+        if (!heardA) activeStep = 1;
+        else if (!heardB) activeStep = 2;
+        else activeStep = 3;
+      } else if (audioMode !== "mute" && !mutedAfterOpen) {
+        activeStep = 4;
+      } else {
+        activeStep = 5;
+      }
+
+      // 4-step progress pills
       if (st1) {
-        st1.className = "s1-step " + (heardA ? "done" : "active");
+        st1.className = "s1-step " + (heardA ? "done" : (activeStep === 1 ? "active" : ""));
         st1.textContent = heardA ? "✓ 1. Heard A" : "1. Hear A";
       }
       if (st2) {
-        st2.className = "s1-step " + (heardB ? "done" : (heardA ? "active" : ""));
+        st2.className = "s1-step " + (heardB ? "done" : (activeStep === 2 ? "active" : ""));
         st2.textContent = heardB ? "✓ 2. Heard B" : "2. Hear B";
       }
       if (st3) {
-        st3.className = "s1-step " + (opened ? "done" : (heardA && heardB ? "active" : ""));
+        st3.className = "s1-step " + (opened ? "done" : (activeStep === 3 ? "active" : ""));
         st3.textContent = opened ? "✓ 3. Curtain Open" : "3. Open Curtain";
       }
-
-      // Transfer subtle beacon pulse cleanly to the NEXT step in the sequence
-      if (btnA) btnA.classList.toggle("s1-pulse-teal", !heardA && !opened);
-      if (btnB) btnB.classList.toggle("s1-pulse-crimson", heardA && !heardB && !opened);
-      if (toggleBtn) {
-        toggleBtn.textContent = opened ? "Close Curtain" : "Pull Back Curtain";
-        toggleBtn.classList.toggle("s1-pulse", heardA && heardB && !opened);
+      if (st4) {
+        st4.className = "s1-step " + (mutedAfterOpen ? "done" : (activeStep === 4 ? "active" : ""));
+        st4.textContent = mutedAfterOpen ? "✓ 4. Pure Mechanics" : "4. Mute & Inspect";
       }
 
-      // Dynamic curtain prompt & CTA button
-      if (!heardA) {
-        if (promptKicker) promptKicker.textContent = "STEP 1 OF 3 · BLIND LISTENING TEST";
+      // Highlight STRICTLY ONE next button at a time!
+      if (btnA) btnA.classList.toggle("s1-pulse-teal", activeStep === 1);
+      if (btnB) btnB.classList.toggle("s1-pulse-crimson", activeStep === 2);
+      if (toggleBtn) {
+        toggleBtn.textContent = opened ? "Close Curtain" : "Pull Back Curtain";
+        toggleBtn.classList.toggle("s1-pulse", activeStep === 3);
+      }
+      if (btnMute) {
+        btnMute.classList.toggle("s1-pulse-navy", activeStep === 4);
+        btnMute.textContent = activeStep === 4 ? "4. Mute Audio" : (audioMode === "mute" ? "Muted" : "Mute");
+      }
+
+      // Dynamic curtain overlay prompt (only visible while curtain is closed)
+      if (activeStep === 1) {
+        if (promptKicker) promptKicker.textContent = "STEP 1 OF 4 · BLIND LISTENING TEST";
         if (promptTitle) promptTitle.textContent = "First, listen to Artist A behind the curtain.";
-        if (promptSub) promptSub.textContent = "Hear both real pianists play the exact same F-major arpeggio blind—then open the curtain to reveal their 3D bodies.";
+        if (promptSub) promptSub.textContent = "Hear both pianists play the exact same F-major arpeggio blind—then open the curtain and mute the audio to inspect the pure 3D mechanics.";
         if (promptPrimary) { promptPrimary.textContent = "♪ Step 1: Listen to Artist A"; promptPrimary.className = "s1-prompt-cta teal"; }
         if (promptSkip) promptSkip.style.display = "inline-block";
-      } else if (!heardB) {
-        if (promptKicker) promptKicker.textContent = "STEP 2 OF 3 · COMPARE BLIND";
+      } else if (activeStep === 2) {
+        if (promptKicker) promptKicker.textContent = "STEP 2 OF 4 · COMPARE BLIND";
         if (promptTitle) promptTitle.textContent = "Now listen to Artist B play the exact same phrase.";
-        if (promptSub) promptSub.textContent = "Listen carefully—your ears will hear the same F-major arpeggio and nearly identical Key 48 strikes.";
+        if (promptSub) promptSub.textContent = "Listen closely—both pianists strike the exact same notes and Key 48 depth.";
         if (promptPrimary) { promptPrimary.textContent = "♪ Step 2: Listen to Artist B"; promptPrimary.className = "s1-prompt-cta"; }
         if (promptSkip) promptSkip.style.display = "inline-block";
-      } else {
-        if (promptKicker) promptKicker.textContent = "STEP 3 OF 3 · THE REVEAL";
-        if (promptTitle) promptTitle.textContent = "Sounded nearly identical, right? Now see the bodies.";
-        if (promptSub) promptSub.textContent = "Both pianists weigh ~67 kg and hit Key 48 in unison—yet one spends nearly 4× the kinetic energy.";
-        if (promptPrimary) { promptPrimary.textContent = "Pull Back the Curtain →"; promptPrimary.className = "s1-prompt-cta"; }
+      } else if (activeStep === 3) {
+        if (promptKicker) promptKicker.textContent = "STEP 3 OF 4 · THE REVEAL";
+        if (promptTitle) promptTitle.textContent = "Sounded nearly identical, right? Now pull back the curtain.";
+        if (promptSub) promptSub.textContent = "Next you'll mute the audio and watch both real 80-DoF bodies produce that same note.";
+        if (promptPrimary) { promptPrimary.textContent = "Step 3: Pull Back the Curtain →"; promptPrimary.className = "s1-prompt-cta"; }
         if (promptSkip) promptSkip.style.display = "none";
       }
 
-      // Guided status line directly under audio bar
+      // Guided status line directly beneath the audio bar
       if (audioStatus) {
         audioStatus.className = "s1-audio-subbar" + (audioMode === "a" ? " active-a" : audioMode === "b" ? " active-b" : "");
-        if (audioMode === "a") {
-          audioStatus.innerHTML = heardB
-            ? (opened ? "♪ Hearing <strong>Artist A</strong> (393 mJ · 4.2 cm sway) — switch A ↔ B anytime while watching the 3D skeletons."
-                      : "♪ Hearing <strong>Artist A</strong> — you've heard both! Click <strong>Pull Back Curtain</strong> to see the bodies.")
-            : "♪ Hearing <strong>Artist A</strong> (real studio grand piano mic) — Next, click <strong>2. Listen: Artist B</strong> to compare blind.";
+        if (activeStep === 1) {
+          audioStatus.innerHTML = "<strong>Step 1 of 4:</strong> Click <strong>♪ 1. Listen: Artist A</strong> to hear the first pianist blind behind the curtain.";
+        } else if (activeStep === 2) {
+          audioStatus.innerHTML = "♪ Hearing <strong>Artist A</strong> — <strong>Step 2 of 4:</strong> Now click <strong>♪ 2. Listen: Artist B</strong> to compare their sound blind.";
+        } else if (activeStep === 3) {
+          audioStatus.innerHTML = "♪ Both pianists heard — <strong>Step 3 of 4:</strong> Click <strong>Pull Back Curtain</strong> to reveal both real 3D bodies.";
+        } else if (activeStep === 4) {
+          audioStatus.innerHTML = "Curtain open! <strong>Step 4 of 4:</strong> Now click <strong>4. Mute Audio</strong> above to quiet both tracks and inspect the pure 3D mechanics &amp; energy gap below.";
+        } else if (audioMode === "a") {
+          audioStatus.innerHTML = "♪ Hearing <strong>Artist A</strong> (393 mJ · 4.2 cm sway) — click <strong>Mute</strong> for silent mechanics or toggle A ↔ B anytime.";
         } else if (audioMode === "b") {
-          audioStatus.innerHTML = heardA
-            ? (opened ? "♪ Hearing <strong>Artist B</strong> (1,553 mJ · 18.5 cm sway) — switch A ↔ B anytime while watching the 3D skeletons."
-                      : "♪ Hearing <strong>Artist B</strong> — both sound nearly identical! Now click <strong>Pull Back Curtain →</strong> to reveal their bodies.")
-            : "♪ Hearing <strong>Artist B</strong> (real studio grand piano mic) — Next, click <strong>1. Listen: Artist A</strong> to compare blind.";
+          audioStatus.innerHTML = "♪ Hearing <strong>Artist B</strong> (1,553 mJ · 18.5 cm sway) — click <strong>Mute</strong> for silent mechanics or toggle A ↔ B anytime.";
         } else {
-          audioStatus.innerHTML = opened
-            ? "Curtain open! Click <strong>1. Listen: Artist A</strong> or <strong>2. Listen: Artist B</strong> above to hear either pianist live with their 3D skeleton."
-            : "Step 1 of 3: Click <strong>1. Listen: Artist A</strong> to hear the first pianist blind behind the curtain.";
+          audioStatus.innerHTML = "<strong>All 4 steps complete (Muted):</strong> Watch Artist A (393 mJ) vs. Artist B (1,553 mJ · 3.9×) in pure 3D motion, click <strong>Key 48 Peak</strong>, or unmute either pianist anytime.";
         }
       }
     }

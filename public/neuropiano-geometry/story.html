@@ -95,27 +95,29 @@
         </div>
       </div>
       <div class="s1-stage-wrap">
-        <!-- Per-pianist synchronized real grand piano audio mixer + 3-step guide -->
+        <!-- Per-pianist synchronized real grand piano audio mixer + 4-step guide -->
         <div class="s1-audio-bar">
           <div class="s1-audio-left">
             <span class="s1-audio-label">Guided Blind Test</span>
             <div class="pill-group" id="s1-audio-mode">
-              <button class="pill-btn active" data-audio="mute">Muted</button>
+              <button class="pill-btn active" data-audio="mute">Mute</button>
               <button class="pill-btn s1-pulse-teal" data-audio="a">&#9834; 1. Listen: Artist A</button>
               <button class="pill-btn" data-audio="b">&#9834; 2. Listen: Artist B</button>
             </div>
           </div>
-          <div class="s1-steps" id="s1-steps" aria-label="3-step listening guide">
+          <div class="s1-steps" id="s1-steps" aria-label="4-step listening guide">
             <span class="s1-step active" id="s1-st-1">1. Hear A</span>
             <span class="s1-step-arr">&rarr;</span>
             <span class="s1-step" id="s1-st-2">2. Hear B</span>
             <span class="s1-step-arr">&rarr;</span>
             <span class="s1-step" id="s1-st-3">3. Open Curtain</span>
+            <span class="s1-step-arr">&rarr;</span>
+            <span class="s1-step" id="s1-st-4">4. Mute &amp; Inspect</span>
           </div>
           <audio id="s1-audio-a" loop preload="auto"><source src="assets/artist_a_audio_anon.mp3" type="audio/mpeg" /></audio>
           <audio id="s1-audio-b" loop preload="auto"><source src="assets/artist_b_audio_anon.mp3" type="audio/mpeg" /></audio>
         </div>
-        <div id="s1-audio-status" class="s1-audio-subbar">Step 1 of 3: Click <strong>Listen: Artist A</strong> below (or above) to hear the first pianist blind behind the curtain.</div>
+        <div id="s1-audio-status" class="s1-audio-subbar">Step 1 of 4: Click <strong>1. Listen: Artist A</strong> to hear the first pianist blind behind the curtain.</div>
         <!-- Always-visible top bar: Observed Key 48 output synced to the 3D video -->
         <div class="s1-keybar">
           <canvas id="canvas-s1-key" class="stage-canvas" width="1020" height="78"></canvas>
@@ -130,9 +132,9 @@
           <div id="s1-curtain-left" class="s1-curtain-panel left"></div>
           <div id="s1-curtain-right" class="s1-curtain-panel right"></div>
           <div id="s1-curtain-prompt" class="s1-curtain-prompt">
-            <div id="s1-prompt-kicker" class="s1-prompt-kicker">STEP 1 OF 3 &middot; BLIND LISTENING TEST</div>
-            <div id="s1-prompt-title" class="s1-prompt-title">First, close your eyes and listen to Artist A.</div>
-            <div id="s1-prompt-sub" class="s1-prompt-sub">Hear both pianists play the exact same F-major arpeggio blind—then pull back the curtain to see how differently their bodies move.</div>
+            <div id="s1-prompt-kicker" class="s1-prompt-kicker">STEP 1 OF 4 &middot; BLIND LISTENING TEST</div>
+            <div id="s1-prompt-title" class="s1-prompt-title">First, listen to Artist A behind the curtain.</div>
+            <div id="s1-prompt-sub" class="s1-prompt-sub">Hear both pianists play the exact same F-major arpeggio blind—then pull back the curtain and mute the audio to inspect the pure 3D mechanics.</div>
             <div class="s1-prompt-actions">
               <button id="s1-prompt-primary" class="s1-prompt-cta teal" type="button">&#9834; Step 1: Listen to Artist A</button>
               <button id="s1-prompt-skip" class="s1-prompt-skip" type="button">or open curtain now &rarr;</button>
