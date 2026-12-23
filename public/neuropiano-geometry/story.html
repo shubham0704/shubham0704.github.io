@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Distributional Motor Geometry — An Interactive First-Principles Story</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="story.css" />
+</head>
+<body>
+
+<!-- ==================== STICKY CHAPTER RAIL ==================== -->
+<nav class="top-rail" aria-label="Story chapters">
+  <div class="progress-track"><div class="progress-fill" id="scroll-progress"></div></div>
+  <div class="rail-inner">
+    <a class="rail-brand" href="#top">Distributional <span>Motor Geometry</span></a>
+    <div class="rail-pills" id="rail-pills">
+      <a class="rail-pill active" href="#p1">P1 · Curtain</a>
+      <a class="rail-pill" href="#p2">P2 · Residual</a>
+      <a class="rail-pill" href="#p3">P3 · Clouds</a>
+      <a class="rail-pill" href="#p4">P4 · Lifting</a>
+      <a class="rail-pill" href="#p5">P5 · Fatigue</a>
+      <a class="rail-pill" href="#p6">P6 · Costate</a>
+      <a class="rail-pill" href="#p7">P7 · Transfer</a>
+    </div>
+    <div class="rail-ext">
+      <a href="index.html">Study Hub</a>
+      <a href="primer.html">Math Primer &nearr;</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ==================== HERO ==================== -->
+<header id="top" class="story-hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">Interactive First-Principles Tutorial &middot; 110 Concert Pianists &middot; 16,270 Strikes</div>
+    <h1>Same Sound.<br /><em>Twice the Physical Bill.</em></h1>
+    <p class="hero-deck">
+      How exact Bregman Power Geometry turns 3D whole-body dynamics into a living map—separating
+      <strong>motor style</strong> from <strong>motor skill</strong>, exposing hidden strain behind flawless sound, and pinpointing where coaching intervention actually moves the needle.
+    </p>
+    <div class="hero-meta">
+      <strong>Shubham Bhardwaj</strong><sup>1,2</sup> &ensp;&middot;&ensp;
+      <strong>Frank Nielsen</strong><sup>1</sup> &ensp;&middot;&ensp;
+      <strong>Chandrajit Bajaj</strong><sup>2</sup> &ensp;&middot;&ensp;
+      <strong>Shinichi Furuya</strong><sup>1</sup>
+      <br />
+      <sup>1</sup>Sony Computer Science Laboratories, Tokyo &ensp;&middot;&ensp; <sup>2</sup>University of Texas at Austin
+    </div>
+
+    <div class="palette-legend" aria-label="Immutable semantic color key">
+      <span class="pal-item"><span class="pal-dot" style="background:var(--c1)"></span><strong>C1 Expansive</strong> &middot; Overload &amp; Ceiling</span>
+      <span class="pal-item"><span class="pal-dot" style="background:var(--c2)"></span><strong>C2 Balanced</strong> &middot; Arm-Weight Core</span>
+      <span class="pal-item"><span class="pal-dot" style="background:var(--c3)"></span><strong>C3 Quiet-Trunk</strong> &middot; Economy &amp; Exact Geometry</span>
+      <span class="pal-item"><span class="pal-dot" style="background:var(--c4)"></span><strong>C4 High-Whip</strong> &middot; Covariance &amp; Costate</span>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== P1: THE CURTAIN REVEAL ==================== -->
+<section id="p1" class="chapter">
+  <div class="prose-wrap">
+    <div class="chap-kicker"><span class="chap-num">P1</span> The Acoustic Blindspot</div>
+    <h2 class="chap-title">Pull Back the Curtain on an Identical Note</h2>
+    <p class="chap-lead">
+      Close your eyes. Two concert pianists strike the exact same key—right-index Key&nbsp;48 inside an F-major arpeggio. Same depth ($7.59\text{ mm}$). Same speed ($0.28\text{ m/s}$). Same wrist descent ($24\text{--}27\text{ mm/s}$). Your ears swear you are hearing one technique.
+    </p>
+    <p>
+      Now pull the curtain open below. Beneath that identical keystroke, <span class="tok c3">Artist A</span> glides with a rock-still torso and spends $401\text{ mJ}$ of whole-body kinetic energy, while <span class="tok c1">Artist B</span> mobilizes the entire trunk and arm, carrying <strong>$1{,}299\text{ mJ}$—more than three times the mechanical energy</strong> for the exact same sound.
+    </p>
+  </div>
+
+  <!-- STAGE 1: INTERACTIVE CURTAIN REVEAL -->
+  <div class="stage-wrap">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div class="stage-title-group">
+          <div class="stage-kicker">Interactive Stage 1 &middot; Live 60fps Motor Equivalence</div>
+          <h3 class="stage-title">Identical Key 48 Output &rarr; Divergent Whole-Body Machines</h3>
+        </div>
+        <div class="ctrl-bar">
+          <button id="s1-toggle-curtain" class="action-btn crimson">Pull Back Curtain</button>
+          <label class="slider-ctrl">
+            <span>Curtain</span>
+            <input id="s1-curtain" type="range" min="0" max="100" value="18" />
+            <span id="s1-curtain-val" class="mono-val">18%</span>
+          </label>
+          <button id="s1-play" class="pill-btn active">Pause</button>
+        </div>
+      </div>
+      <div class="stage-body">
+        <canvas id="canvas-s1" class="stage-canvas" width="1020" height="390"></canvas>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-cell">
+          <span class="tele-k">Key 48 Output (Both)</span>
+          <span class="tele-v">7.59 mm &middot; 0.28 m/s</span>
+          <span class="tele-sub">Indistinguishable to ear &amp; key sensor</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Artist A Body Energy</span>
+          <span class="tele-v c3">401 mJ</span>
+          <span class="tele-sub">Tight strike-to-strike envelope</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Artist B Body Energy</span>
+          <span class="tele-v c1">1,299 mJ (3.2&times;)</span>
+          <span class="tele-sub">5&times; wider strike-to-strike swing</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Physical Redundancy</span>
+          <span class="tele-v c4">66 DoF &rarr; 1 Key</span>
+          <span class="tele-sub">110 pianists &middot; 16,270 measured strikes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-wrap">
+    <p class="punchline">
+      Sound is a lossy projection. Because 66 bodily degrees of freedom collapse onto a single keybed contact, a performer can sound flawless while silently paying a double physical bill.
+    </p>
+    <p>
+      To see behind the curtain at population scale, we captured <strong>$N = 110$ concert pianists</strong> performing <strong>$16{,}270$ strikes</strong> across two contrasting passages ($10{,}671$ arpeggio strikes + $5{,}599$ strenuous repeated-octave strikes across $N = 108$ paired pianists). Five high-speed cameras ($120\text{ Hz}$) reconstruct 66-DoF 3D inverse kinematics ($2.31\text{ mm}$ fingertip closure; $142\text{ Hz}$), and sensor-calibrated Newton&ndash;Euler inverse dynamics converts motion into 12 energy, power, and torque observables per strike—validated against unseen bench and insole pressure arrays ($97.9\text{--}100.1\%$ BW conservation; video-only lateral sway $|r| = 0.971$).
+    </p>
+
+    <div class="eq-card">
+      <div class="eq-why">Equation 1 &middot; Why Motion Becomes Force &amp; Energy</div>
+      <div class="eq-body">$$M(q)\ddot{q} + C(q,\dot{q})\dot{q} + g(q) = \tau + J_{\mathrm{ext}}(q)^\top F_{\mathrm{ext}}$$</div>
+      <div class="eq-caption">
+        Given 3D joint motion $(q, \dot{q}, \ddot{q})$, rigid-body mechanics extracts kinetic energy surges ($\Delta T$), segmental energy shares, gravitational drop ($\Delta V_g$), engaged mass ($m_{\mathrm{eng}}$), elbow-to-finger whip ($\rho_{\mathrm{coup}}$), and joint torques—while honestly leaving unobserved keybed friction and the 356-dimensional muscle co-contraction nullspace $\ker R_{\mathrm{musc}}^\top$ outside cameras alone.
+      </div>
+    </div>
+
+    <div class="seed-card">
+      <span class="seed-badge">Seed 1 &amp; Seed 2 &middot; Watch for Recall</span>
+      <strong>Two quiet details in Stage 1 will drive the rest of our story:</strong>
+      (1)&nbsp;<span class="tok c1">Artist B</span> does not just average more energy—their energy <strong>swings $5\times$ wider from strike to strike</strong> (returns in <strong>P3</strong> &amp; <strong>P6</strong>).
+      (2)&nbsp;Everything you just saw happened inside <strong>one passage</strong>; we have not yet asked whether a body's dynamic signature survives when the music changes completely (returns in <strong>P7</strong>).
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P2 & P3: RESIDUALIZATION, CLOUDS & GL(6) ==================== -->
+<section id="p2" class="chapter alt">
+  <div class="prose-wrap">
+    <div class="chap-kicker"><span class="chap-num">P2</span> Separating the Performer from the Score</div>
+    <h2 class="chap-title">Strip Out the Score—and Watch 91% Refuse to Sit Still</h2>
+    <p class="chap-lead">
+      Play a loud, high note, and <em>every</em> human arm has to travel farther right and accelerate faster. Compare raw body mechanics directly, and you mostly rediscover the sheet music—not the artist.
+    </p>
+    <p>
+      To isolate genuine motor choices inside the motor-equivalence nullspace, we predict each of the 12 physical observables from 12 score, key, and local limb-speed nuisances inside <strong>leak-free 5-fold pianist-grouped Ridge regression</strong>, then project the Winsorized residuals onto six orthonormal biomechanical axes capturing <strong>$91.3\%$</strong> of residual variance: kinetic surge (PC1, $47.4\%$), energy amplitude (PC2, $17.7\%$), proximal&ndash;distal share (PC3, $11.8\%$), whip &amp; load (PC4, $5.8\%$), finger-vs.-whip trade-off (PC5, $4.8\%$), and active power (PC6, $3.9\%$).
+    </p>
+
+    <div class="eq-card">
+      <div class="eq-why">Equation 2 &middot; Leak-Free Nuisance Removal (Frisch&ndash;Waugh&ndash;Lovell)</div>
+      <div class="eq-body">$$r_k = y_k^{\mathrm{std}} - \hat{f}_{\mathrm{OOF}}\!\left(x_{\mathrm{nuis},k}\right), \qquad z_k = V_6 r_k^{\mathrm{win}} \in \mathbb{R}^6$$</div>
+      <div class="eq-caption">
+        Score and speed demands explain $8.6\%$ linearly, leaving $91.4\%$ in the residual. Crucially, only $\eta^2 \approx 8.6\%$ of that residual separates pianist <em>averages</em>—the other <strong>$\sim 91\%$ fluctuates from strike to strike inside the same performer</strong>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="p3" class="chapter">
+  <div class="prose-wrap">
+    <div class="chap-kicker"><span class="chap-num">P3</span> A Performer Is a Distribution, Not a Pose</div>
+    <h2 class="chap-title">The Mirage of Average Posture—and Why Units Must Not Bend the Ruler</h2>
+
+    <div class="payoff-card">
+      <span class="seed-badge">Payoff &larr; Seed 1</span>
+      Remember that $5\times$ strike-to-strike swing in P1—and the $\sim 91\%$ within-pianist fluctuation in P2? <strong>Average posture throws all of it away.</strong> A performer is not a single frozen dot $\mu_i$; a performer is a <strong>Gaussian distribution</strong> $p_i = \mathcal{N}(\mu_i, \Sigma_i)$ on the curved 27D statistical manifold $\mathcal{M}_6 = \mathbb{R}^6 \times \mathbb{S}_{++}^6$.
+    </div>
+
+    <p>
+      The moment performers become clouds of mixed physical units (millijoules, newton-meters, watts), two familiar tools snap. Adding isotropic ridge $\hat{\Sigma}_i + \gamma I$ breaks unit scaling; and both Euclidean distance and Bures&ndash;Wasserstein ($W_{\mathrm{BW}}$) only survive rigid rotations $\mathrm{O}(6)$—shear or rescale an axis ($A \in \mathrm{GL}(6)$) and their distances explode.
+    </p>
+    <p>
+      Shrinking covariances toward the <strong>pooled cohort covariance</strong> $\bar{\Sigma}$ and measuring <strong>directed KL divergence</strong> fixes both at once: KL is <em>identically invariant</em> under the entire affine group $\mathrm{Aff}(6)$—and it preserves a physical asymmetry that symmetric distances destroy. Try all three live below.
+    </p>
+  </div>
+
+  <!-- STAGE 2: 91% MIRAGE, GL(6) SHEAR & KL ASYMMETRY -->
+  <div class="stage-wrap">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div class="stage-title-group">
+          <div class="stage-kicker">Interactive Stage 2 &middot; Real Artist A &amp; Artist B Clouds</div>
+          <h3 class="stage-title">Collapse Mean Pose, Apply a $\mathrm{GL}(6)$ Shear, and Flip KL Direction</h3>
+        </div>
+        <div class="ctrl-bar">
+          <div class="pill-group" id="s2-mode">
+            <button class="pill-btn active c4" data-mode="cloud">Full Cloud $\mathcal{N}(\mu,\Sigma)$</button>
+            <button class="pill-btn" data-mode="mean">Collapse to Mean Pose</button>
+          </div>
+          <label class="slider-ctrl">
+            <span>Shear $s$</span>
+            <input id="s2-shear" type="range" min="0" max="2.5" step="0.05" value="0" />
+            <span id="s2-shear-val" class="mono-val">0.00</span>
+          </label>
+          <button id="s2-flip" class="action-btn teal">Flip KL Direction</button>
+        </div>
+      </div>
+      <div class="stage-body asym-col">
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>Real PC1&ndash;PC2 Strike Distributions under $A(s) = \bigl[\begin{smallmatrix}1 &amp; s \\ 0 &amp; 1\end{smallmatrix}\bigr]$</span>
+            <span id="s2-cloud-badge" class="mono-val" style="color:var(--c4)">69% in &Sigma;</span>
+          </div>
+          <canvas id="canvas-s2" class="stage-canvas" width="560" height="330"></canvas>
+        </div>
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>Distance Drift under Coordinate Shear $A(s)$</span>
+            <span style="color:var(--c3);font-weight:700">KL = exact 0.000%</span>
+          </div>
+          <div class="bar-list" id="s2-bars">
+            <div class="bar-row">
+              <div class="bar-top"><span>Our GL(6)-Equivariant KL</span><span id="s2-kl-drift" class="mono-val" style="color:var(--c3)">+0.000%</span></div>
+              <div class="bar-track"><div id="s2-kl-bar" class="bar-fill" style="width:1%;background:var(--c3)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span>Bures&ndash;Wasserstein ($W_{\mathrm{BW}}$)</span><span id="s2-bw-drift" class="mono-val" style="color:var(--c2)">+0.0%</span></div>
+              <div class="bar-track"><div id="s2-bw-bar" class="bar-fill" style="width:1%;background:var(--c2)"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-top"><span>Flat Euclidean $(\mu, \Sigma)$</span><span id="s2-euc-drift" class="mono-val" style="color:var(--c1)">+0.0%</span></div>
+              <div class="bar-track"><div id="s2-euc-bar" class="bar-fill" style="width:1%;background:var(--c1)"></div></div>
+            </div>
+          </div>
+
+          <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--rule-soft);">
+            <div class="sub-label">
+              <span>Seed 3 &middot; Live 1D Asymmetry: Wide $\mathcal{N}(0,4)$ vs. Tight $\mathcal{N}(0,1)$</span>
+              <span id="s2-asym-lbl" class="mono-val" style="color:var(--c1)">0.807 nats</span>
+            </div>
+            <canvas id="canvas-s2-asym" class="stage-canvas" width="420" height="145"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-cell">
+          <span class="tele-k">Mean Term $D_{\mathrm{mean}}$</span>
+          <span id="s2-t-mean" class="tele-v c4">0.00</span>
+          <span class="tele-sub">Static posture shift</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Covariance Term $D_{\mathrm{cov}}$</span>
+          <span id="s2-t-cov" class="tele-v c3">0.00</span>
+          <span class="tele-sub">Joint coordination geometry</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Real Cohort Shear Drift</span>
+          <span class="tele-v c3">1.22&times;10<sup>&minus;12</sup></span>
+          <span class="tele-sub">vs. 21.8&times; jump for $W_{\mathrm{BW}}$</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Wide vs. Tight Asymmetry</span>
+          <span class="tele-v c1">2.54&times;</span>
+          <span class="tele-sub">Overflow (0.807) &ne; Containment (0.318)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-wrap">
+    <div class="eq-card">
+      <div class="eq-why">Equation 3 &middot; Equivariant Smoothing &amp; Directed KL Decomposition</div>
+      <div class="eq-body">$$\Sigma_i = (1-\gamma)\hat{\Sigma}_i + \gamma\bar{\Sigma}, \qquad D_{\mathrm{KL}}(p_i\|p_j) = \underbrace{\tfrac{1}{2}(\mu_j-\mu_i)^\top\Sigma_j^{-1}(\mu_j-\mu_i)}_{D_{\mathrm{mean}}} + \underbrace{\tfrac{1}{2}\!\left(\operatorname{tr}(\Sigma_j^{-1}\Sigma_i)-d+\log\tfrac{|\Sigma_j|}{|\Sigma_i|}\right)}_{D_{\mathrm{cov}}}$$</div>
+      <div class="eq-caption">
+        Pooled smoothing maps every finite sample into $\operatorname{ri}(\mathbb{S}_{++}^6)$ without breaking $\mathrm{GL}(6)$ invariance (Telgarsky &amp; Dasgupta, 2012). Note curvature accurately: only a 1D $(\mu,\sigma)$ slice has constant hyperbolic curvature $K=-\tfrac{1}{2}$; for $d\ge 2$, $\mathcal{M}_d$ has mixed-sign curvature $K\in[-1,+\tfrac{2}{7}]$ (Skovgaard, 1984).
+      </div>
+    </div>
+
+    <div class="seed-card">
+      <span class="seed-badge">Seed 3 &middot; Asymmetric Direction</span>
+      Notice what happened when you clicked <strong>Flip KL Direction</strong>: scoring a wide player under a tight model costs <strong>$2.54\times$ more</strong> than the reverse, even with identical averages. That directionality will power both our exact clustering walls (<strong>P4</strong>) and our coaching force field (<strong>P6</strong>).
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P4: BREGMAN POWER LIFTING ==================== -->
+<section id="p4" class="chapter alt">
+  <div class="prose-wrap">
+    <div class="chap-kicker"><span class="chap-num">P4</span> Flattening Curved Geometry Without Approximation</div>
+    <h2 class="chap-title">Unfold the Bowl: Exact Bregman Power Diagrams</h2>
+    <p class="chap-lead">
+      We now have the exact right divergence ($D_{\mathrm{KL}}$). Yet computing curved Voronoi cells, enclosing bounds, and cohort optimal transport directly on $\mathcal{M}_6$ demands repeated $O(d^3)$ matrix inversions. How do we get flat Euclidean speed without losing curved accuracy?
+    </p>
+    <p>
+      Every multivariate Gaussian belongs to a regular exponential family, so its KL divergence is literally the vertical tangent gap—a <strong>Bregman divergence</strong>—on a convex log-partition bowl $F(\theta)$. Pre-whiten by $\bar{\Sigma}^{-1/2}$ (keeping $\mathrm{GL}(6)$ invariance exact while eliminating float64 cancellation) and lift each Gaussian into its dual coordinates $(\eta_i, \theta_i) \in \mathbb{R}^{27}$. Completing the square turns curved KL into an <strong>exact flat Euclidean Power (Laguerre) distance</strong> (Nielsen, 2026):
+    </p>
+
+    <div class="eq-card">
+      <div class="eq-why">Equation 4 &middot; Exact Bregman Power Lifting (28D Directed / 55D Symmetrized)</div>
+      <div class="eq-body">$$D_{\mathrm{KL}}(p_1\|p_2) = \frac{1}{2}\!\Big(\|\eta_1 - \theta_2\|_2^2 - w_{F^*}(\eta_1) - w_F(\theta_2)\Big)$$</div>
+      <div class="eq-caption">
+        Two instant miracles follow: (1)&nbsp;For fixed-query cluster assignment, $w_{F^*}(\eta_1)$ cancels, leaving <strong>straight Euclidean Power walls</strong> (25.9&times; speedup, $|\text{err}| < 7\times 10^{-14}$). (2)&nbsp;For fixed-marginal cohort optimal transport, both weights sum to constants—so <strong>exact Bregman&ndash;KL OT shares the exact optimal coupling set of ordinary flat $W_2$ OT</strong> ($\Delta\pi = 0.0$) while keeping full KL directionality!
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 3: PARABOLOID UNFOLDING & PRIOR-SCALING EMPTY-CELL LAW -->
+  <div class="stage-wrap">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div class="stage-title-group">
+          <div class="stage-kicker">Interactive Stage 3 &middot; Exact Lifting &amp; Empty-Cell Law</div>
+          <h3 class="stage-title">Unfold Curved KL Walls into Flat Power Cells—and Watch Unscaled Priors Swallow C3</h3>
+        </div>
+        <div class="ctrl-bar">
+          <label class="slider-ctrl">
+            <span>Unfold $t$</span>
+            <input id="s3-morph" type="range" min="0" max="100" value="100" />
+            <span id="s3-morph-val" class="mono-val">Flat</span>
+          </label>
+          <label class="slider-ctrl">
+            <span>Prior scale $\alpha$</span>
+            <input id="s3-alpha" type="range" min="0" max="1.0" step="0.05" value="0.15" />
+            <span id="s3-alpha-val" class="mono-val">0.15</span>
+          </label>
+          <button id="s3-demo-empty" class="action-btn crimson">Trigger Empty Cell (&alpha;=1.0)</button>
+        </div>
+      </div>
+      <div class="stage-body two-col">
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>Curved KL Space &harr; Exact Flat Power Diagram (Real 110 Pianists)</span>
+            <span id="s3-c3-badge" class="mono-val" style="color:var(--c3)">C3: 23 alive</span>
+          </div>
+          <canvas id="canvas-s3-cells" class="stage-canvas" width="490" height="310"></canvas>
+        </div>
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>1D Paraboloid Envelope $y = x^2$ &amp; Supporting Planes $H_c(x)$</span>
+            <span style="color:var(--muted);font-size:11.5px">Upper envelope = winning cell</span>
+          </div>
+          <canvas id="canvas-s3-parab" class="stage-canvas" width="490" height="310"></canvas>
+        </div>
+      </div>
+      <div class="stage-body" style="padding-top:0;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Synthetic $\mathcal{M}_6$ Joint $(\mu,\Sigma)$ Benchmark (10 seeds, $\mathrm{GL}(6)$ shear $\kappa=20$)</th>
+              <th>Raw NMI</th>
+              <th>Sheared NMI</th>
+              <th>Shear Drift</th>
+              <th>Asymmetry</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Mean-only Euclidean</td><td>0.844 &plusmn; 0.003</td><td>0.805 &plusmn; 0.045</td><td>7.99</td><td>No</td></tr>
+            <tr><td>Flat parameter $(\mu, \operatorname{vec}\Sigma)$</td><td>0.901 &plusmn; 0.081</td><td>0.629 &plusmn; 0.138</td><td>102.0</td><td>No</td></tr>
+            <tr><td>Bures&ndash;Wasserstein ($W_{\mathrm{BW}}$)</td><td>1.000 &plusmn; 0.000</td><td>0.997 &plusmn; 0.009</td><td>8.04</td><td>No</td></tr>
+            <tr><td>Log-Euclidean SPD ($\Sigma$ only)</td><td>0.842 &plusmn; 0.003</td><td>0.837 &plusmn; 0.007</td><td>5.26&times;10<sup>&minus;2</sup></td><td>No</td></tr>
+            <tr class="hi"><td>Bregman Power Diagrams (Ours &middot; 11.5&ndash;17&times; faster across $d=2\dots 20$)</td><td>1.000 &plusmn; 0.000</td><td>1.000 &plusmn; 0.000</td><td>1.44&times;10<sup>&minus;15</sup></td><td>Yes (3.65&times;)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P5: STYLE VS SKILL & LIVE OCTAVE FATIGUE ==================== -->
+<section id="p5" class="chapter">
+  <div class="prose-wrap">
+    <div class="chap-kicker"><span class="chap-num">P5</span> Style Is Not Skill</div>
+    <h2 class="chap-title">Equal Precision. Double the Cost. Direct Fatigue Inside One Take.</h2>
+    <p class="chap-lead">
+      Turn that exact geometric lens onto all 110 concert pianists, and four reproducible styles emerge: <span class="tok c1">C1 Expansive (n=13)</span>, <span class="tok c2">C2 Balanced (n=47)</span>, <span class="tok c3">C3 Quiet-Trunk (n=23)</span>, and <span class="tok c4">C4 High-Whip (n=27)</span>—even separated by sub-second elbow-to-key Lévy causal ordering ($A_{46}$, Kruskal&ndash;Wallis $p = 0.0316$).
+    </p>
+    <p>
+      Instead of collapsing expertise into one coarse ranking, we measure three distinct physical skill axes: <strong>musical precision</strong> (Tier&nbsp;1), <strong>energetic economy</strong> ($\mathrm{KE}/v^2$, Tier&nbsp;2), and <strong>fatigue resilience under load</strong> (Tier&nbsp;3). All four styles tie in musical precision ($p = 0.58$). Yet inside a single continuous strenuous Octave recording ($N = 108$, ordered chronologically from Early to Late), watch what happens to <span class="tok c1">C1 Expansive</span> versus <span class="tok c4">C4 High-Whip</span> below.
+    </p>
+  </div>
+
+  <!-- STAGE 4: LIVE STRENUOUS OCTAVE FATIGUE FILM -->
+  <div class="stage-wrap">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div class="stage-title-group">
+          <div class="stage-kicker">Interactive Stage 4 &middot; Time-Resolved Strenuous Octave Fatigue (N = 108)</div>
+          <h3 class="stage-title">Early &rarr; Late Inside One Octave Recording: Energy Collapse &amp; Covariance Freezing</h3>
+        </div>
+        <div class="ctrl-bar">
+          <button id="s4-play" class="action-btn crimson">Pause Film</button>
+          <label class="slider-ctrl">
+            <span>Strike</span>
+            <input id="s4-time" type="range" min="0" max="100" value="0" />
+            <span id="s4-time-val" class="mono-val">Early</span>
+          </label>
+          <button id="s4-jump-late" class="pill-btn">Jump to Late Third</button>
+        </div>
+      </div>
+      <div class="stage-body">
+        <canvas id="canvas-s4" class="stage-canvas" width="1020" height="390"></canvas>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-cell">
+          <span class="tele-k">Tier-1 Musical Precision</span>
+          <span class="tele-v c3">Equal (p = 0.58)</span>
+          <span class="tele-sub">All 4 styles sound equally clean</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Octave vs. Arpeggio Drift</span>
+          <span class="tele-v c4">3.49&times; higher</span>
+          <span class="tele-sub">3.82 vs. 1.10 nats (p = 6.7&times;10<sup>&minus;19</sup>)</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">C1 Early &rarr; Late SKL</span>
+          <span class="tele-v c1">6.93 nats</span>
+          <span class="tele-sub">vs. 3.14&ndash;3.81 in C2&ndash;C4 (p = 0.0010)</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">C1 Late Breakdown</span>
+          <span class="tele-v c1">&minus;70.5% KE &middot; 77% Freeze</span>
+          <span class="tele-sub">Chronic strain marker for overuse risk</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prose-wrap">
+    <p class="punchline">
+      Your ears still hear clean octaves—while C1's kinetic energy collapses 70.5% and 77% of C1 pianists freeze their strike-to-strike covariance spread by the final third of the very same recording.
+    </p>
+    <p>
+      And when we learn low-dimensional style embeddings, regularizing with Uscidda's <strong>Gromov&ndash;Monge Gap (<code>GMG</code>)</strong> cuts skill leakage into the style axis by <strong>3&times;&ndash;6&times;</strong> while preserving curved neighborhood geometry (whereas a standard $\beta$-VAE slashes Mantel $r$ in half to $0.356$).
+    </p>
+  </div>
+</section>
+
+<!-- ==================== P6: COACHING FORK & LIVE KL COSTATE ==================== -->
+<section id="p6" class="chapter alt">
+  <div class="prose-wrap">
+    <div class="chap-kicker"><span class="chap-num">P6</span> Where Intervention Matters</div>
+    <h2 class="chap-title">Polish Within Style—or Hit a Ceiling—Guided by the Terminal KL Costate</h2>
+
+    <div class="payoff-card">
+      <span class="seed-badge">Payoff &larr; Seed 1 &amp; Seed 3</span>
+      Every teacher faces one hard fork: <em>polish a student's natural style, or rebuild it?</em> Using <strong>purely physical exemplars</strong> (low Tier-2 energy &amp; low Tier-3 Octave drift, zero subjective ratings) across every cutoff from <strong>Top-20%</strong> to <strong>Top-50%</strong>, optimal transport delivers a crisp split: <strong>C2, C3, and C4 all hold lower-effort peers inside the exact same style</strong>, whereas <strong>C1 hits a hard energetic ceiling (0/13 in $100.0\%$ of 1,000 bootstraps)</strong>—and <strong>over two-thirds (64&ndash;74%) of the coaching shift lives in covariance $\Sigma$</strong>.
+    </div>
+
+    <p>
+      Better still, taking the first variation of the directed KL objective between a performer $p_i$ and their style-preserving lower-effort peer $p_{\mathrm{ref}}$ yields a closed-form <strong>physical coaching force field</strong> on every single strike—the exact terminal boundary condition needed to propagate coaching backward through a port-Hamiltonian world model (<code>C-PHAST</code>):
+    </p>
+
+    <div class="eq-card">
+      <div class="eq-why">Equation 5 &middot; Closed-Form Gaussian Terminal KL Costate (Verified to 2.43 &times; 10<sup>&minus;11</sup>)</div>
+      <div class="eq-body">$$\lambda_T(z) = \Sigma_{\mathrm{ref}}^{-1}(z - \mu_{\mathrm{ref}}) - \Sigma_i^{-1}(z - \mu_i), \qquad \lambda_{\mathrm{phys}}(z) = V_6^\top \lambda_T(z)$$</div>
+      <div class="eq-caption">
+        Click any style below to watch strike particles flow under $-\eta\lambda_T(z)$ in real time—<strong>$68.4\%\text{--}81.3\%$</strong> of the force is zero-mean <em>covariance-shaping</em>, and each style receives a distinct physical prescription.
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE 5: LIVE KL COSTATE VECTOR FIELD & PHYSICAL PRESCRIPTION -->
+  <div class="stage-wrap">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div class="stage-title-group">
+          <div class="stage-kicker">Interactive Stage 5 &middot; Live Terminal KL Costate Flow</div>
+          <h3 class="stage-title">Click a Style to Inspect Its Coaching Force Field &amp; Physical Channel Prescription</h3>
+        </div>
+        <div class="ctrl-bar">
+          <div class="pill-group" id="s5-arch">
+            <button class="pill-btn active c1" data-a="0">C1 &rarr; C2 (Ceiling)</button>
+            <button class="pill-btn" data-a="1">C2 &rarr; C2</button>
+            <button class="pill-btn" data-a="2">C3 &rarr; C3</button>
+            <button class="pill-btn" data-a="3">C4 &rarr; C4</button>
+          </div>
+          <button id="s5-reset" class="action-btn">Replay Flow</button>
+        </div>
+      </div>
+      <div class="stage-body asym-col">
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>Strike Particles Flowing Under $-\eta\lambda_T(z)$ (PC1&ndash;PC2)</span>
+            <span id="s5-kl-live" class="mono-val" style="color:var(--c3)">KL: 0.553 nats</span>
+          </div>
+          <canvas id="canvas-s5" class="stage-canvas" width="560" height="340"></canvas>
+        </div>
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>Pulled-Back Physical Costate $\lambda_{\mathrm{phys}} = V_6^\top \lambda_T$ (Median RMS)</span>
+            <span id="s5-cov-share" class="mono-val" style="color:var(--c4)">80.7% cov</span>
+          </div>
+          <div class="bar-list" id="s5-bars"></div>
+          <div id="s5-banner" class="status-banner alert"></div>
+        </div>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-cell">
+          <span class="tele-k">Bootstrap C1 Ceiling</span>
+          <span class="tele-v c1">0 / 13 (100.0%)</span>
+          <span class="tele-sub">Zero exemplars from Top-20% to Top-50%</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Covariance Force Share</span>
+          <span class="tele-v c4">68.4% &ndash; 81.3%</span>
+          <span class="tele-sub">Reshaping joint synergy, not static pose</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">FD Verification Error</span>
+          <span class="tele-v c3">2.43&times;10<sup>&minus;11</sup></span>
+          <span class="tele-sub">Exact first variation vs. $-\mathbb{E}[\|\lambda_T\|^2]$</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">20-Step KL Reduction</span>
+          <span class="tele-v c3">&minus;58.3%</span>
+          <span class="tele-sub">Direct terminal boundary for C-PHAST</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== P7: CROSS-PASSAGE GENERALIZATION ==================== -->
+<section id="p7" class="chapter">
+  <div class="prose-wrap">
+    <div class="chap-kicker"><span class="chap-num">P7</span> The Generalization Boundary</div>
+    <h2 class="chap-title">Your Arms Rewire for the Piece. Your Grounding and Peer Geometry Stay.</h2>
+
+    <div class="payoff-card">
+      <span class="seed-badge">Payoff &larr; Seed 2</span>
+      Remember our caution back in P1? Within arpeggios, dynamic Gaussian codes identify pianists at <strong>$57.3\%$ Top-1 ($63\times$ chance)</strong>. Now ask those exact same $108$ artists to switch to strenuous octaves: <strong>direct dynamic ID collapses to $1.9\%$</strong>.
+    </div>
+
+    <p>
+      Is that drop merely a coordinate rotation or curvature mismatch between pieces? Testing a strict <strong>5-fold cross-validated alignment ladder</strong>—Global $O(6)$ Procrustes ($0.9\%$), Local <strong>C1&ndash;C4</strong> Orthogonal Atlases (<code>Latent-PG</code>, Lee 2026: $1.9\%$), and Global Ridge Affine ($1.9\%$)—rules out a chart artifact. The nervous system genuinely reconfigures upper-body strike control for the task. Yet flip the passage switch below to watch what <em>refuses</em> to break: <strong>relational peer chords</strong>, <strong>enduring physical scalars</strong>, and <strong>lower-body grounding</strong>.
+    </p>
+  </div>
+
+  <!-- STAGE 6: REPERTOIRE SWITCH -->
+  <div class="stage-wrap">
+    <div class="stage-card">
+      <div class="stage-head">
+        <div class="stage-title-group">
+          <div class="stage-kicker">Interactive Stage 6 &middot; Cross-Passage Transfer Boundary (N = 108)</div>
+          <h3 class="stage-title">Flip Between Arpeggios &amp; Octaves: Task-Coupled Dynamics vs. Enduring Traits</h3>
+        </div>
+        <div class="ctrl-bar">
+          <div class="pill-group" id="s6-task">
+            <button class="pill-btn active c3" data-t="arp">Arpeggio Passage</button>
+            <button class="pill-btn" data-t="oct">Switch &rarr; Strenuous Octaves</button>
+          </div>
+          <div class="pill-group" id="s6-align">
+            <button class="pill-btn active" data-al="raw">Raw 6D</button>
+            <button class="pill-btn" data-al="ortho">Try Global O(6)</button>
+            <button class="pill-btn" data-al="atlas">Try C1&ndash;C4 Atlas</button>
+          </div>
+        </div>
+      </div>
+      <div class="stage-body asym-col">
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>108-Pianist Constellation (Gold = Enduring Peers)</span>
+            <span id="s6-id-badge" class="mono-val" style="color:var(--c3);white-space:nowrap;">Top-1: 57.3%</span>
+          </div>
+          <canvas id="canvas-s6" class="stage-canvas" width="560" height="330"></canvas>
+        </div>
+        <div class="sub-panel">
+          <div class="sub-label">
+            <span>What Endures Across Repertoire (Arpeggio &harr; Octave)</span>
+            <span style="color:var(--gold);font-weight:700">Spearman &rho; / ID</span>
+          </div>
+          <div class="bar-list" id="s6-traits"></div>
+          <div id="s6-status" class="status-banner ok" style="margin-top:14px;"></div>
+        </div>
+      </div>
+      <div class="telemetry-strip">
+        <div class="tele-cell">
+          <span class="tele-k">Within-Arpeggio ID</span>
+          <span class="tele-v c3">57.3% Top-1</span>
+          <span class="tele-sub">77.3% Top-5 (63&times; chance)</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Zero-Shot Cross-Piece</span>
+          <span class="tele-v c1">1.9% Top-1</span>
+          <span class="tele-sub">Global O(6) 0.9% &middot; Local Atlas 1.9%</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Relational Peer Geometry</span>
+          <span class="tele-v" style="color:var(--gold)">Mantel &rho; = 0.243</span>
+          <span class="tele-sub">Fused GW lifts Top-5 to 13.9%</span>
+        </div>
+        <div class="tele-cell">
+          <span class="tele-k">Lower-Body Grounding</span>
+          <span class="tele-v c4">13.1% Top-1</span>
+          <span class="tele-sub">14&times; chance &middot; Posture &rho; = 0.65&ndash;0.69</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== CLOSING SYNTHESIS ==================== -->
+<section class="chapter alt" style="border-bottom:none;">
+  <div class="synthesis-box">
+    <h2>One Loop Closed</h2>
+    <div class="synthesis-grid">
+      <div class="syn-item">
+        <div class="syn-tag">Seed 1 Resolved</div>
+        Over <strong>two-thirds</strong> of individual identity, within-style effort gaps, and corrective KL costate forces live in <strong>strike-to-strike covariance $\Sigma$</strong>—invisible to static average posture.
+      </div>
+      <div class="syn-item">
+        <div class="syn-tag">Seed 3 Resolved</div>
+        Asymmetric KL unfolds via <strong>Bregman Power Diagrams</strong> into exact flat geometry, separating within-style refinement (<code>C2&ndash;C4</code>) from the <code>C1</code> energetic ceiling and generating the exact terminal costate $\lambda_{\mathrm{phys}}$ for <code>C-PHAST</code>.
+      </div>
+      <div class="syn-item">
+        <div class="syn-tag">Seed 2 Resolved</div>
+        Direct cross-passage testing separates <strong>task-coupled upper-body control</strong> ($57\% \to 2\%$) from <strong>enduring bodily traits</strong> (grounding, engaged mass, economy, and relational peer geometry).
+      </div>
+    </div>
+    <p class="syn-closing">
+      Representing movement as a distribution rather than a pose separates motor style from physical cost, and task-coupled control from enduring traits.
+    </p>
+  </div>
+</section>
+
+<footer class="story-foot">
+  Distributional Motor Geometry &ensp;&middot;&ensp;
+  <a href="index.html">Interactive Study Hub</a> &ensp;&middot;&ensp;
+  <a href="primer.html">7-Module Math Primer</a> &ensp;&middot;&ensp;
+  Pure HTML5 Canvas, KaTeX &amp; Verified 110-Pianist Cohort Data
+</footer>
+
+<script src="story.js"></script>
+</body>
+</html>
