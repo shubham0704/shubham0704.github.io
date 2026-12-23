@@ -142,12 +142,59 @@
     const toggleBtn = document.getElementById("s1-toggle-curtain");
     const jumpBtn = document.getElementById("s1-jump48");
     const playBtn = document.getElementById("s1-play");
+    const audioA = document.getElementById("s1-audio-a");
+    const audioB = document.getElementById("s1-audio-b");
+    const audioStatus = document.getElementById("s1-audio-status");
+    const focusA = document.getElementById("s1-focus-a");
+    const focusB = document.getElementById("s1-focus-b");
+    const audioBtns = Array.from(document.querySelectorAll("#s1-audio-mode .pill-btn"));
     if (!cv || !vid) return;
     const { ctx, w, h } = cv;
 
     // Default OPEN (100%) so readers immediately see the real 80-DoF 416-muscle skeletons,
     // and can click "Close Curtain" or drag the slider to experience the acoustic blindfold.
     let curtain = 1.0, targetCurtain = 1.0;
+    let audioMode = "mute"; // "mute" | "a" | "b"
+
+    function setAudioMode(mode) {
+      audioMode = mode;
+      audioBtns.forEach(b => {
+        const m = b.dataset.audio;
+        b.classList.remove("active", "c3", "c1");
+        if (m === mode) {
+          b.classList.add("active");
+          if (m === "a") b.classList.add("c3");
+          if (m === "b") b.classList.add("c1");
+        }
+      });
+      if (focusA) focusA.classList.toggle("on", mode === "a");
+      if (focusB) focusB.classList.toggle("on", mode === "b");
+      if (audioStatus) {
+        audioStatus.className = "s1-audio-status" + (mode === "a" ? " active-a" : mode === "b" ? " active-b" : "");
+        audioStatus.textContent = mode === "a"
+          ? "♪ Hearing Artist A (C3 Quiet-Trunk · 393 mJ) — real studio grand piano mic"
+          : mode === "b"
+            ? "♪ Hearing Artist B (C2 Arm-Weight · 1,553 mJ) — real studio grand piano mic"
+            : "Tip: Close the curtain and switch A ↔ B to hear how close they sound blind";
+      }
+      if (audioA) audioA.pause();
+      if (audioB) audioB.pause();
+      if (mode !== "mute") {
+        // Ensure video is playing when user clicks Listen so audio + 3D motion move in lockstep
+        if (vid.paused) {
+          vid.play().catch(() => {});
+          playBtn.textContent = "Pause";
+          playBtn.classList.add("active");
+        }
+        const activeEl = mode === "a" ? audioA : audioB;
+        if (activeEl) {
+          try { activeEl.currentTime = vid.currentTime || 0; } catch (_) {}
+          activeEl.play().catch(() => {});
+        }
+      }
+    }
+
+    audioBtns.forEach(b => b.addEventListener("click", () => setAudioMode(b.dataset.audio)));
 
     function syncCurtainUI() {
       const closed = Math.max(0, Math.min(1, 1 - curtain));
@@ -179,6 +226,8 @@
         syncCurtainUI();
         vid.currentTime = 2.067;
         vid.pause();
+        if (audioA) audioA.pause();
+        if (audioB) audioB.pause();
         playBtn.textContent = "Play";
         playBtn.classList.remove("active");
       });
@@ -188,8 +237,15 @@
         vid.play().catch(() => {});
         playBtn.textContent = "Pause";
         playBtn.classList.add("active");
+        const activeEl = audioMode === "a" ? audioA : audioMode === "b" ? audioB : null;
+        if (activeEl) {
+          try { activeEl.currentTime = vid.currentTime || 0; } catch (_) {}
+          activeEl.play().catch(() => {});
+        }
       } else {
         vid.pause();
+        if (audioA) audioA.pause();
+        if (audioB) audioB.pause();
         playBtn.textContent = "Play";
         playBtn.classList.remove("active");
       }
@@ -220,6 +276,18 @@
       const dur = (vid.duration && isFinite(vid.duration) && vid.duration > 0.5) ? vid.duration : DUR;
       const curT = (vid.currentTime || 0) % dur;
       const tNorm = curT / dur;
+
+      // Keep active piano audio track locked to video loop without drift
+      if (!vid.paused && audioMode !== "mute") {
+        const activeEl = audioMode === "a" ? audioA : audioB;
+        if (activeEl && activeEl.readyState >= 2) {
+          const drift = Math.abs((activeEl.currentTime || 0) - curT);
+          if (drift > 0.08 && drift < dur - 0.12) {
+            try { activeEl.currentTime = curT; } catch (_) {}
+          }
+          if (activeEl.paused) activeEl.play().catch(() => {});
+        }
+      }
 
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#F5F2EA";

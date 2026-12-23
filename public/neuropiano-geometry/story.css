@@ -709,6 +709,56 @@ footer.story-foot a { color: var(--c3); text-decoration: none; font-weight: 600;
 .s1-stage-wrap {
   background: #0D1219;
 }
+.s1-audio-bar {
+  background: #FAF8F3;
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.s1-audio-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.s1-audio-label {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.s1-audio-status {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--muted);
+}
+.s1-audio-status.active-a { color: var(--c3); font-weight: 700; }
+.s1-audio-status.active-b { color: var(--c1); font-weight: 700; }
+.s1-audio-focus {
+  position: absolute;
+  top: 0;
+  bottom: 31.6%;
+  width: 50%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.s1-audio-focus.left {
+  left: 0;
+  box-shadow: inset 0 0 0 3px rgba(45, 212, 191, 0.85), inset 0 0 28px rgba(45, 212, 191, 0.22);
+}
+.s1-audio-focus.right {
+  right: 0;
+  box-shadow: inset 0 0 0 3px rgba(248, 113, 113, 0.85), inset 0 0 28px rgba(248, 113, 113, 0.22);
+}
+.s1-audio-focus.on { opacity: 1; }
 .s1-keybar {
   background: #F5F2EA;
   border-bottom: 1px solid var(--rule);

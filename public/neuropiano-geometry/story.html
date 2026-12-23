@@ -96,20 +96,36 @@
         </div>
       </div>
       <div class="s1-stage-wrap">
+        <!-- Per-pianist synchronized real grand piano audio mixer -->
+        <div class="s1-audio-bar">
+          <div class="s1-audio-left">
+            <span class="s1-audio-label">Real Piano Audio (Synced)</span>
+            <div class="pill-group" id="s1-audio-mode">
+              <button class="pill-btn active" data-audio="mute">Muted</button>
+              <button class="pill-btn" data-audio="a">&#9834; Listen: Artist A</button>
+              <button class="pill-btn" data-audio="b">&#9834; Listen: Artist B</button>
+            </div>
+          </div>
+          <span id="s1-audio-status" class="s1-audio-status">Tip: Close the curtain and switch A &harr; B to hear how close they sound blind</span>
+          <audio id="s1-audio-a" loop preload="auto"><source src="assets/artist_a_audio_anon.mp3" type="audio/mpeg" /></audio>
+          <audio id="s1-audio-b" loop preload="auto"><source src="assets/artist_b_audio_anon.mp3" type="audio/mpeg" /></audio>
+        </div>
         <!-- Always-visible top bar: Observed Key 48 output synced to the 3D video -->
         <div class="s1-keybar">
           <canvas id="canvas-s1-key" class="stage-canvas" width="1020" height="78"></canvas>
         </div>
         <!-- Real 3D side-by-side MuJoCo comparison behind the parting velvet curtain -->
-        <div class="s1-video-box">
+        <div class="s1-video-box" id="s1-video-box">
           <video id="s1-video" autoplay loop muted playsinline preload="auto">
             <source src="assets/artist_a_vs_b_3d_anon.mp4" type="video/mp4" />
           </video>
+          <div id="s1-focus-a" class="s1-audio-focus left"></div>
+          <div id="s1-focus-b" class="s1-audio-focus right"></div>
           <div id="s1-curtain-left" class="s1-curtain-panel left"></div>
           <div id="s1-curtain-right" class="s1-curtain-panel right"></div>
           <div id="s1-curtain-prompt" class="s1-curtain-prompt">
             <div class="s1-prompt-title">Sound alone hides both 80-DoF bodies beneath the curtain.</div>
-            <div class="s1-prompt-sub">Click <strong>Pull Back Curtain</strong> or drag the slider above to reveal the real 3D reconstructions &rarr;</div>
+            <div class="s1-prompt-sub">Switch <strong>Listen: Artist A &harr; Artist B</strong> above, then click <strong>Pull Back Curtain</strong> to see the bodies &rarr;</div>
           </div>
         </div>
       </div>
