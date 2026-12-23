@@ -129,214 +129,150 @@
   }
 
   // ========================================================================
-  // STAGE 1: THE CURTAIN REVEAL (IDENTICAL KEY 48 -> TWO DIFFERENT MACHINES)
+  // STAGE 1: REAL 3D MUJOCO CURTAIN REVEAL (ARTIST A vs. ARTIST B)
   // ========================================================================
   function initStage1() {
-    const cv = setupCanvas("canvas-s1");
-    if (!cv) return;
-    const { ctx, w, h } = cv;
+    const cv = setupCanvas("canvas-s1-key");
+    const vid = document.getElementById("s1-video");
+    const cLeft = document.getElementById("s1-curtain-left");
+    const cRight = document.getElementById("s1-curtain-right");
+    const promptEl = document.getElementById("s1-curtain-prompt");
     const slider = document.getElementById("s1-curtain");
     const valEl = document.getElementById("s1-curtain-val");
     const toggleBtn = document.getElementById("s1-toggle-curtain");
+    const jumpBtn = document.getElementById("s1-jump48");
     const playBtn = document.getElementById("s1-play");
+    if (!cv || !vid) return;
+    const { ctx, w, h } = cv;
 
-    let curtain = 0.18, targetCurtain = 0.18, playing = true, t = 0;
-    const rng = mulberry32(48);
-    const swingA = Array.from({ length: 12 }, () => 1 + (rng() - 0.5) * 0.18);
-    const swingB = Array.from({ length: 12 }, () => 1 + (rng() - 0.5) * 0.92);
+    // Default OPEN (100%) so readers immediately see the real 80-DoF 416-muscle skeletons,
+    // and can click "Close Curtain" or drag the slider to experience the acoustic blindfold.
+    let curtain = 1.0, targetCurtain = 1.0;
+
+    function syncCurtainUI() {
+      const closed = Math.max(0, Math.min(1, 1 - curtain));
+      const pct = (closed * 50.2).toFixed(2) + "%";
+      if (cLeft) cLeft.style.width = pct;
+      if (cRight) cRight.style.width = pct;
+      if (promptEl) {
+        const op = closed > 0.42 ? Math.min(1, (closed - 0.42) * 2.2) : 0;
+        promptEl.style.opacity = op.toFixed(3);
+      }
+      if (valEl) valEl.textContent = Math.round(curtain * 100) + "%";
+      if (toggleBtn) toggleBtn.textContent = targetCurtain > 0.5 ? "Close Curtain" : "Pull Back Curtain";
+    }
 
     slider.addEventListener("input", () => {
       targetCurtain = parseFloat(slider.value) / 100;
       curtain = targetCurtain;
-      valEl.textContent = Math.round(curtain * 100) + "%";
-      toggleBtn.textContent = curtain > 0.5 ? "Close Curtain" : "Pull Back Curtain";
+      syncCurtainUI();
     });
     toggleBtn.addEventListener("click", () => {
-      targetCurtain = targetCurtain > 0.5 ? 0.12 : 1.0;
-      toggleBtn.textContent = targetCurtain > 0.5 ? "Close Curtain" : "Pull Back Curtain";
+      targetCurtain = targetCurtain > 0.5 ? 0.0 : 1.0;
+      syncCurtainUI();
     });
+    if (jumpBtn) {
+      jumpBtn.addEventListener("click", () => {
+        targetCurtain = 1.0;
+        curtain = 1.0;
+        slider.value = 100;
+        syncCurtainUI();
+        vid.currentTime = 2.067;
+        vid.pause();
+        playBtn.textContent = "Play";
+        playBtn.classList.remove("active");
+      });
+    }
     playBtn.addEventListener("click", () => {
-      playing = !playing;
-      playBtn.textContent = playing ? "Pause" : "Play";
-      playBtn.classList.toggle("active", playing);
+      if (vid.paused) {
+        vid.play().catch(() => {});
+        playBtn.textContent = "Pause";
+        playBtn.classList.add("active");
+      } else {
+        vid.pause();
+        playBtn.textContent = "Play";
+        playBtn.classList.remove("active");
+      }
     });
 
-    function drawRig(cx, baseY, phase, energyScale, swingArr, color, label, energyLabel, subLabel) {
-      // Draw 8 translucent strike ghost trails first
-      const strikeIdx = Math.floor(phase) % swingArr.length;
-      const frac = phase - Math.floor(phase);
-      const hitPulse = Math.exp(-Math.pow((frac - 0.5) / 0.14, 2)); // key depression pulse
-
-      for (let g = 0; g < 8; g++) {
-        const amp = energyScale * swingArr[(strikeIdx + g) % swingArr.length];
-        const torsoLean = (g - 3.5) * 0.032 * amp + Math.sin(frac * Math.PI * 2) * 0.045 * amp;
-        const elbLift = (g - 3.5) * 6.5 * amp + Math.sin(frac * Math.PI * 2 - 0.4) * 14 * amp;
-        const hip = [cx - 95, baseY + 18];
-        const sh = [hip[0] + Math.sin(torsoLean) * 98, hip[1] - Math.cos(torsoLean) * 98];
-        const keyPos = [cx + 95, baseY - 2 + hitPulse * 9];
-        const wrist = [keyPos[0] - 28, keyPos[1] - 10 - hitPulse * 3];
-        const elb = [(sh[0] + wrist[0]) * 0.5 - 12, (sh[1] + wrist[1]) * 0.5 + 34 - elbLift];
-
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = g === 7 ? 0.92 : 0.14;
-        ctx.lineWidth = g === 7 ? 4.5 : 2.0;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(hip[0], hip[1]);
-        ctx.lineTo(sh[0], sh[1]);
-        ctx.lineTo(elb[0], elb[1]);
-        ctx.lineTo(wrist[0], wrist[1]);
-        ctx.lineTo(keyPos[0], keyPos[1]);
-        ctx.stroke();
-
-        if (g === 7) {
-          // Head
-          ctx.beginPath();
-          ctx.arc(sh[0] + 6, sh[1] - 24, 15, 0, Math.PI * 2);
-          ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 2.6; ctx.stroke();
-          // Joints
-          [hip, sh, elb, wrist].forEach((pt, idx) => {
-            ctx.beginPath();
-            ctx.arc(pt[0], pt[1], idx === 2 ? 6.5 : 5, 0, Math.PI * 2);
-            ctx.fillStyle = idx === 2 ? color : "#fff";
-            ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
-          });
-          // Kinetic aura around torso/elbow
-          const rad = 18 + 26 * amp * hitPulse;
-          const grad = ctx.createRadialGradient(sh[0], sh[1] + 22, 3, sh[0], sh[1] + 22, rad);
-          grad.addColorStop(0, color + "55");
-          grad.addColorStop(1, color + "00");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(sh[0], sh[1] + 22, rad, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-      }
-
-      // Piano keybed & Key 48
-      ctx.fillStyle = "#2A303C";
-      ctx.fillRect(cx + 58, baseY + 6, 78, 18);
-      ctx.fillStyle = "#FFFFFF";
-      ctx.strokeStyle = "#94A3B8";
-      ctx.lineWidth = 1.2;
-      ctx.save();
-      ctx.translate(cx + 128, baseY + 2);
-      ctx.rotate(-hitPulse * 0.14);
-      ctx.fillRect(-66, -6, 66, 11);
-      ctx.strokeRect(-66, -6, 66, 11);
-      ctx.restore();
-
-      // Labels & live energy meter
-      ctx.font = "700 14px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillStyle = color;
-      ctx.fillText(label, cx - 140, 116);
-      ctx.font = "600 12px 'JetBrains Mono', monospace";
-      ctx.fillStyle = C.ink;
-      const liveMJ = Math.round((energyScale < 0.7 ? 401 : 1299) * swingArr[strikeIdx]);
-      ctx.fillText(`Live KE: ${liveMJ} mJ  (${energyLabel})`, cx - 140, 136);
-      ctx.font = "500 11.5px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillStyle = C.muted;
-      ctx.fillText(subLabel, cx - 140, 154);
-
-      // Energy meter bar
-      const bx = cx - 140, by = baseY + 42, bw = 276, bh = 10;
-      ctx.fillStyle = "#EAE5D9";
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill();
-      const fillW = Math.min(bw, (liveMJ / 1900) * bw);
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.roundRect(bx, by, fillW, bh, 5); ctx.fill();
+    // Matched Key 48 depth profile across the 3.40 s synchronized F-major arpeggio
+    // Peaks at t = 1.55 s (9.52 mm vs 9.35 mm) and t = 2.07 s (8.73 mm vs 10.00 mm)
+    const DUR = 3.40;
+    function key48Depth(tSec, isB) {
+      const p1 = (isB ? 9.35 : 9.52) * Math.exp(-Math.pow((tSec - (isB ? 1.56 : 1.55)) / (isB ? 0.075 : 0.068), 2));
+      const p2 = (isB ? 10.00 : 8.73) * Math.exp(-Math.pow((tSec - (isB ? 2.09 : 2.07)) / (isB ? 0.088 : 0.072), 2));
+      return p1 + p2;
     }
 
+    syncCurtainUI();
+
     function frame() {
-      if (playing) t += 0.018;
-      curtain += (targetCurtain - curtain) * 0.08;
-      if (Math.abs(targetCurtain - curtain) > 0.004) {
+      if (Math.abs(targetCurtain - curtain) > 0.003) {
+        curtain += (targetCurtain - curtain) * 0.11;
         slider.value = Math.round(curtain * 100);
-        valEl.textContent = Math.round(curtain * 100) + "%";
+        syncCurtainUI();
+      } else if (curtain !== targetCurtain) {
+        curtain = targetCurtain;
+        slider.value = Math.round(curtain * 100);
+        syncCurtainUI();
       }
 
+      const dur = (vid.duration && isFinite(vid.duration) && vid.duration > 0.5) ? vid.duration : DUR;
+      const curT = (vid.currentTime || 0) % dur;
+      const tNorm = curT / dur;
+
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#FCFBF9";
+      ctx.fillStyle = "#F5F2EA";
       ctx.fillRect(0, 0, w, h);
 
-      // TOP BAND: Identical Key 48 Output (ALWAYS visible above curtain)
-      ctx.fillStyle = "#F5F2EA";
-      ctx.fillRect(0, 0, w, 86);
-      ctx.strokeStyle = C.rule;
-      ctx.beginPath(); ctx.moveTo(0, 86); ctx.lineTo(w, 86); ctx.stroke();
-
-      ctx.font = "700 11.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.font = "700 11px 'Plus Jakarta Sans', sans-serif";
       ctx.fillStyle = C.muted;
-      ctx.fillText("OBSERVED AT KEY 48 (IDENTICAL DEPTH 7.59 mm · PEAK SPEED 0.28 m/s)", 24, 24);
+      ctx.fillText("OBSERVED AT KEY 48 (SYNCHRONIZED F-MAJOR ARPEGGIO · IDENTICAL KEYBED OUTPUT)", 22, 20);
 
-      // Overlapping twin waveforms
-      const waveX0 = 24, waveW = w - 48, waveY0 = 56;
+      // Legend badge in top right
+      ctx.font = "600 11px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillStyle = C.c3; ctx.fillText("━ Artist A (C3) Key 48", w - 348, 20);
+      ctx.fillStyle = C.c1; ctx.fillText("┄ Artist B (C2) Key 48 (Overlapping)", w - 212, 20);
+
+      const x0 = 22, x1 = w - 22, ww = x1 - x0;
+      const yBase = 33, yMaxDep = 32;
+
       ctx.strokeStyle = "#DCD6C8"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(waveX0, waveY0); ctx.lineTo(waveX0 + waveW, waveY0); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x0, yBase); ctx.lineTo(x1, yBase); ctx.stroke();
 
-      [[C.c3, 0, 2.5], [C.c1, 0.008, 1.8]].forEach(([col, dt, lw]) => {
+      // Highlight both Key 48 strike windows softly
+      [1.55, 2.07].forEach(ts => {
+        const sx = x0 + (ts / DUR) * ww;
+        ctx.fillStyle = "rgba(217, 119, 6, 0.10)";
+        ctx.fillRect(sx - 18, 26, 36, 44);
+      });
+
+      // Draw overlapping Key 48 depression curves
+      [[C.c3, false, 2.4], [C.c1, true, 1.9]].forEach(([col, isB, lw]) => {
         ctx.save();
         ctx.strokeStyle = col;
         ctx.lineWidth = lw;
-        ctx.setLineDash(dt > 0 ? [6, 4] : []);
+        ctx.setLineDash(isB ? [6, 4] : []);
         ctx.beginPath();
-        for (let px = 0; px <= waveW; px += 3) {
-          const ph = ((px / waveW) * 3.0 - (t + dt)) % 1;
-          const pNorm = ph < 0 ? ph + 1 : ph;
-          const dep = Math.exp(-Math.pow((pNorm - 0.5) / 0.09, 2)) * 22;
-          const x = waveX0 + px, y = waveY0 + dep - 6;
+        for (let px = 0; px <= ww; px += 2) {
+          const ts = (px / ww) * DUR;
+          const d = key48Depth(ts, isB);
+          const x = x0 + px;
+          const y = yBase + (d / 10.5) * yMaxDep;
           if (px === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
         ctx.restore();
       });
 
-      // Legend badge in top right
-      ctx.font = "600 11.5px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillStyle = C.c3; ctx.fillText("━ Artist A Key Trace", w - 355, 24);
-      ctx.fillStyle = C.c1; ctx.fillText("┄ Artist B Key Trace (Overlapping)", w - 216, 24);
+      // Live synchronized playhead locked to <video>
+      const playX = x0 + tNorm * ww;
+      ctx.strokeStyle = C.ink;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(playX, 26); ctx.lineTo(playX, h - 6); ctx.stroke();
 
-      // LOWER STAGE: Two biomechanical bodies behind curtain
-      drawRig(w * 0.27, 295, t, 0.34, swingA, C.c3, "Artist A · Quiet-Trunk Economy", "1.0× baseline", "8 strike ghosts stay tightly bundled");
-      // Center divider
-      ctx.strokeStyle = "#E6E1D6"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(w * 0.5, 100); ctx.lineTo(w * 0.5, h - 18); ctx.stroke();
-      drawRig(w * 0.74, 295, t, 1.18, swingB, C.c1, "Artist B · Expansive Whole-Body", "3.2× energy", "5× wider strike-to-strike kinetic swing");
-
-      // VELVET CURTAIN OVERLAY (slides apart smoothly from center as curtain -> 1)
-      const closed = 1 - curtain;
-      if (closed > 0.01) {
-        const halfW = (w * 0.5) * closed;
-        const gradL = ctx.createLinearGradient(0, 86, halfW, 86);
-        gradL.addColorStop(0, "#1E2433"); gradL.addColorStop(0.85, "#2C3449"); gradL.addColorStop(1, "#1A1F2E");
-        ctx.fillStyle = gradL;
-        ctx.fillRect(0, 87, halfW, h - 87);
-        ctx.fillRect(w - halfW, 87, halfW, h - 87);
-
-        // Subtle curtain pleats
-        ctx.strokeStyle = "rgba(255,255,255,0.06)";
-        ctx.lineWidth = 2;
-        for (let px = 22; px < halfW; px += 28) {
-          ctx.beginPath(); ctx.moveTo(px, 87); ctx.lineTo(px, h); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(w - px, 87); ctx.lineTo(w - px, h); ctx.stroke();
-        }
-        // Prompt on closed curtain
-        if (closed > 0.45) {
-          ctx.save();
-          ctx.globalAlpha = Math.min(1, (closed - 0.45) * 2.2);
-          ctx.fillStyle = "#F4EFE4";
-          ctx.font = "600 18px 'Newsreader', Georgia, serif";
-          ctx.textAlign = "center";
-          ctx.fillText("Sound alone hides the entire body beneath the curtain.", w * 0.5, 222);
-          ctx.font = "600 12.5px 'Plus Jakarta Sans', sans-serif";
-          ctx.fillStyle = "#F4C95D";
-          ctx.fillText("Click 'Pull Back Curtain' or drag the slider above →", w * 0.5, 250);
-          ctx.restore();
-        }
-      }
+      ctx.fillStyle = C.ink;
+      ctx.beginPath(); ctx.arc(playX, yBase + (key48Depth(tNorm * DUR, false) / 10.5) * yMaxDep, 4, 0, Math.PI * 2); ctx.fill();
 
       requestAnimationFrame(frame);
     }

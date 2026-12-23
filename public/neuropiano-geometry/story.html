@@ -76,46 +76,62 @@
     </p>
   </div>
 
-  <!-- STAGE 1: INTERACTIVE CURTAIN REVEAL -->
+  <!-- STAGE 1: INTERACTIVE 3D CURTAIN REVEAL (REAL SYNCHRONIZED MUJOCO TWINS) -->
   <div class="stage-wrap">
     <div class="stage-card">
       <div class="stage-head">
         <div class="stage-title-group">
-          <div class="stage-kicker">Interactive Stage 1 &middot; Live 60fps Motor Equivalence</div>
+          <div class="stage-kicker">Interactive Stage 1 &middot; Real 80-DoF 416-Muscle Motor Equivalence</div>
           <h3 class="stage-title">Identical Key 48 Output &rarr; Divergent Whole-Body Machines</h3>
         </div>
         <div class="ctrl-bar">
-          <button id="s1-toggle-curtain" class="action-btn crimson">Pull Back Curtain</button>
+          <button id="s1-toggle-curtain" class="action-btn crimson">Close Curtain</button>
           <label class="slider-ctrl">
             <span>Curtain</span>
-            <input id="s1-curtain" type="range" min="0" max="100" value="18" />
-            <span id="s1-curtain-val" class="mono-val">18%</span>
+            <input id="s1-curtain" type="range" min="0" max="100" value="100" />
+            <span id="s1-curtain-val" class="mono-val">100%</span>
           </label>
+          <button id="s1-jump48" class="pill-btn">Key 48 Peak</button>
           <button id="s1-play" class="pill-btn active">Pause</button>
         </div>
       </div>
-      <div class="stage-body">
-        <canvas id="canvas-s1" class="stage-canvas" width="1020" height="390"></canvas>
+      <div class="s1-stage-wrap">
+        <!-- Always-visible top bar: Observed Key 48 output synced to the 3D video -->
+        <div class="s1-keybar">
+          <canvas id="canvas-s1-key" class="stage-canvas" width="1020" height="78"></canvas>
+        </div>
+        <!-- Real 3D side-by-side MuJoCo comparison behind the parting velvet curtain -->
+        <div class="s1-video-box">
+          <video id="s1-video" autoplay loop muted playsinline preload="auto">
+            <source src="assets/artist_a_vs_b_3d_anon.mp4" type="video/mp4" />
+          </video>
+          <div id="s1-curtain-left" class="s1-curtain-panel left"></div>
+          <div id="s1-curtain-right" class="s1-curtain-panel right"></div>
+          <div id="s1-curtain-prompt" class="s1-curtain-prompt">
+            <div class="s1-prompt-title">Sound alone hides both 80-DoF bodies beneath the curtain.</div>
+            <div class="s1-prompt-sub">Click <strong>Pull Back Curtain</strong> or drag the slider above to reveal the real 3D reconstructions &rarr;</div>
+          </div>
+        </div>
       </div>
       <div class="telemetry-strip">
         <div class="tele-cell">
           <span class="tele-k">Key 48 Output (Both)</span>
-          <span class="tele-v">7.59 mm &middot; 0.28 m/s</span>
-          <span class="tele-sub">Indistinguishable to ear &amp; key sensor</span>
+          <span class="tele-v">9.5&ndash;10.0 mm &middot; Locked</span>
+          <span class="tele-sub">Same F-major arpeggio &middot; 2 real pianists</span>
         </div>
         <div class="tele-cell">
-          <span class="tele-k">Artist A Body Energy</span>
-          <span class="tele-v c3">401 mJ</span>
-          <span class="tele-sub">Tight strike-to-strike envelope</span>
+          <span class="tele-k">Artist A (C3 Quiet-Trunk)</span>
+          <span class="tele-v c3">393 mJ</span>
+          <span class="tele-sub">4.2 cm pelvis sway &middot; 66.8 kg model</span>
         </div>
         <div class="tele-cell">
-          <span class="tele-k">Artist B Body Energy</span>
-          <span class="tele-v c1">1,299 mJ (3.2&times;)</span>
-          <span class="tele-sub">5&times; wider strike-to-strike swing</span>
+          <span class="tele-k">Artist B (C2 Arm-Weight)</span>
+          <span class="tele-v c1">1,553 mJ (3.9&times;)</span>
+          <span class="tele-sub">18.5 cm sway (4.4&times;) &middot; 67.2 kg model</span>
         </div>
         <div class="tele-cell">
           <span class="tele-k">Physical Redundancy</span>
-          <span class="tele-v c4">66 DoF &rarr; 1 Key</span>
+          <span class="tele-v c4">80 DoF &rarr; 1 Key</span>
           <span class="tele-sub">110 pianists &middot; 16,270 measured strikes</span>
         </div>
       </div>
@@ -139,32 +155,23 @@
     </div>
   </div>
 
-  <!-- REAL 3D PHYSICS CINEMA REEL (ANONYMIZED) -->
+  <!-- REAL 3D PHYSICS VALIDATION REEL (ANONYMIZED) -->
   <div class="stage-wrap">
     <div class="cinema-card">
       <div class="cinema-head">
         <div class="stage-title-group">
-          <div class="stage-kicker">Real Synchronized 3D Physics &middot; Markerless MuJoCo Reconstruction</div>
-          <h3 class="stage-title">Watch Artist A vs. Artist B Play the Exact Same Arpeggio—Side by Side</h3>
+          <div class="stage-kicker">Sensor Validation &middot; Markerless MuJoCo Reconstruction</div>
+          <h3 class="stage-title">Close-Up Finger Closure &amp; Blind Unseen Bench-Force Prediction</h3>
         </div>
-        <span style="font-family:var(--mono);font-size:11.5px;color:#94A3B8;">100% Anonymized 80-DoF Twins &middot; Shared Muscle Scale</span>
+        <span style="font-family:var(--mono);font-size:11.5px;color:#94A3B8;">100% Anonymized 3D Mesh &middot; Autoplay Loop</span>
       </div>
-      <div class="cinema-hero">
-        <video autoplay loop muted playsinline controls preload="metadata">
-          <source src="assets/artist_a_vs_b_3d_anon.mp4" type="video/mp4" />
-        </video>
-        <div class="cinema-cap">
-          <strong>Same passage, synchronized to the millisecond on Key&nbsp;48 (gold highlight):</strong> Both 80-DoF 416-muscle reconstructions are rendered from the identical 3/4 camera under a <em>single shared P95 muscle-activation scale</em> (inferred min-effort, not sEMG). Bottom-left: Key&nbsp;48 depth traces overlap almost identically across both strikes ($t = 1.55\text{ s}$ and $2.07\text{ s}$). Bottom-right: hidden above the keybed, <span style="color:#5EEAD4;font-weight:700;">Artist A (C3 Quiet-Trunk)</span> glides calmly at $393\text{ mJ}$ median upper-body kinetic energy ($4.2\text{ cm}$ pelvis sway), while <span style="color:#FCA5A5;font-weight:700;">Artist B (C2 High-Energy Arm-Weight)</span> surges at $1{,}553\text{ mJ}$ ($3.9\times$ median; $18.5\text{ cm}$ sway, $4.4\times$ wider) to produce the exact same note.
-        </div>
-      </div>
-      <div class="cinema-divider"></div>
       <div class="cinema-grid">
         <div class="cinema-slot">
           <video autoplay loop muted playsinline controls preload="metadata">
             <source src="assets/twin_416muscle_anon.mp4" type="video/mp4" />
           </video>
           <div class="cinema-cap">
-            <strong>80-DoF 416-Muscle Close-Up (Artist A):</strong> Multi-view 3D IK locks all 10 fingertips to $2.31\text{ mm}$ closure across the full phrase.
+            <strong>80-DoF 416-Muscle Close-Up (Artist A):</strong> Multi-view 3D IK locks all 10 fingertips to $2.31\text{ mm}$ closure across the full phrase (inferred min-effort actuation, not sEMG).
           </div>
         </div>
         <div class="cinema-slot">
