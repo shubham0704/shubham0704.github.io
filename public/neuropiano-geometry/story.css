@@ -725,11 +725,34 @@ footer.story-foot a { color: var(--c3); text-decoration: none; font-weight: 600;
 }
 .cinema-head .stage-kicker { color: #5EEAD4; }
 .cinema-head .stage-title { color: #FFFFFF; }
+.cinema-hero {
+  padding: 18px 20px 6px;
+}
+.cinema-hero video {
+  width: 100%;
+  height: auto;
+  max-height: 610px;
+  object-fit: contain;
+  background: #0D1219;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  display: block;
+}
+.cinema-hero .cinema-cap {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.52;
+  color: #CBD5E1;
+}
+.cinema-divider {
+  margin: 14px 20px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
 .cinema-grid {
   display: grid;
   grid-template-columns: 0.56fr 1fr;
   gap: 16px;
-  padding: 18px 20px 20px;
+  padding: 16px 20px 20px;
   align-items: stretch;
 }
 .cinema-slot {

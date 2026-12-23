@@ -144,18 +144,27 @@
     <div class="cinema-card">
       <div class="cinema-head">
         <div class="stage-title-group">
-          <div class="stage-kicker">Real 3D Physics Engine &middot; Markerless MuJoCo Reconstruction</div>
-          <h3 class="stage-title">Watch the Whole-Body Twin Play—and Predict Unseen Bench Forces Blind</h3>
+          <div class="stage-kicker">Real Synchronized 3D Physics &middot; Markerless MuJoCo Reconstruction</div>
+          <h3 class="stage-title">Watch Artist A vs. Artist B Play the Exact Same Arpeggio—Side by Side</h3>
         </div>
-        <span style="font-family:var(--mono);font-size:11.5px;color:#94A3B8;">100% Anonymized 3D Mesh &middot; Autoplay Loop</span>
+        <span style="font-family:var(--mono);font-size:11.5px;color:#94A3B8;">100% Anonymized 80-DoF Twins &middot; Shared Muscle Scale</span>
       </div>
+      <div class="cinema-hero">
+        <video autoplay loop muted playsinline controls preload="metadata">
+          <source src="assets/artist_a_vs_b_3d_anon.mp4" type="video/mp4" />
+        </video>
+        <div class="cinema-cap">
+          <strong>Same passage, synchronized to the millisecond on Key&nbsp;48 (gold highlight):</strong> Both 80-DoF 416-muscle reconstructions are rendered from the identical 3/4 camera under a <em>single shared P95 muscle-activation scale</em> (inferred min-effort, not sEMG). Bottom-left: Key&nbsp;48 depth traces overlap almost identically across both strikes ($t = 1.55\text{ s}$ and $2.07\text{ s}$). Bottom-right: hidden above the keybed, <span style="color:#5EEAD4;font-weight:700;">Artist A (C3 Quiet-Trunk)</span> glides calmly at $393\text{ mJ}$ median upper-body kinetic energy ($4.2\text{ cm}$ pelvis sway), while <span style="color:#FCA5A5;font-weight:700;">Artist B (C2 High-Energy Arm-Weight)</span> surges at $1{,}553\text{ mJ}$ ($3.9\times$ median; $18.5\text{ cm}$ sway, $4.4\times$ wider) to produce the exact same note.
+        </div>
+      </div>
+      <div class="cinema-divider"></div>
       <div class="cinema-grid">
         <div class="cinema-slot">
           <video autoplay loop muted playsinline controls preload="metadata">
             <source src="assets/twin_416muscle_anon.mp4" type="video/mp4" />
           </video>
           <div class="cinema-cap">
-            <strong>80-DoF 416-Muscle Whole-Body Twin:</strong> Multi-view 3D IK locks all 10 fingertips to 2.31&nbsp;mm closure with inferred min-effort actuation (not sEMG).
+            <strong>80-DoF 416-Muscle Close-Up (Artist A):</strong> Multi-view 3D IK locks all 10 fingertips to $2.31\text{ mm}$ closure across the full phrase.
           </div>
         </div>
         <div class="cinema-slot">
@@ -163,7 +172,7 @@
             <source src="assets/twin_hackchair_anon.mp4" type="video/mp4" />
           </video>
           <div class="cinema-cap">
-            <strong>Blind Sensor Verification:</strong> Video-only 66-DoF Newton&ndash;Euler inverse dynamics predicts unseen 22&times;12 Hackchair bench Center-of-Pressure sway (median $|r| = 0.971$ across 217 recordings; shown take $|r| = 0.993$).
+            <strong>Blind Sensor Verification:</strong> Video-only 66-DoF Newton&ndash;Euler inverse dynamics predicts unseen $22\times 12$ Hackchair bench Center-of-Pressure sway (median $|r| = 0.971$ across 217 recordings; shown take $|r| = 0.993$).
           </div>
         </div>
       </div>
@@ -225,7 +234,7 @@
     <div class="stage-card">
       <div class="stage-head">
         <div class="stage-title-group">
-          <div class="stage-kicker">Interactive Stage 2 &middot; Real Artist A &amp; Artist B Clouds</div>
+          <div class="stage-kicker">Interactive Stage 2 &middot; Same Artist A &amp; Artist B as P1, Now Across All Strikes</div>
           <h3 class="stage-title">Collapse Mean Pose, Apply a $\mathrm{GL}(6)$ Shear, and Flip KL Direction</h3>
         </div>
         <div class="ctrl-bar">
