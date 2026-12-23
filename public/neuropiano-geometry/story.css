@@ -932,6 +932,35 @@ footer.story-foot a { color: var(--c3); text-decoration: none; font-weight: 600;
   font-size: 13.5px;
   color: #F4C95D;
   line-height: 1.45;
+  max-width: 520px;
+}
+.s1-prompt-cta {
+  margin-top: 16px;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid rgba(244, 201, 93, 0.72);
+  background: linear-gradient(135deg, #A62639, #C8384D);
+  color: #FFFDF8;
+  font-family: var(--sans);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 10px 22px;
+  border-radius: 999px;
+  box-shadow: 0 6px 22px rgba(166, 38, 57, 0.45), 0 0 0 0 rgba(244, 201, 93, 0.55);
+  animation: s1Beacon 2.2s ease-in-out infinite;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.s1-prompt-cta:hover {
+  transform: translateY(-1px) scale(1.03);
+  box-shadow: 0 10px 28px rgba(166, 38, 57, 0.6), 0 0 0 4px rgba(244, 201, 93, 0.25);
+}
+.action-btn.s1-pulse {
+  animation: s1Beacon 2.2s ease-in-out infinite;
+}
+@keyframes s1Beacon {
+  0%, 100% { box-shadow: 0 4px 14px rgba(166, 38, 57, 0.35), 0 0 0 0 rgba(244, 201, 93, 0.52); }
+  50% { box-shadow: 0 6px 20px rgba(166, 38, 57, 0.52), 0 0 0 8px rgba(244, 201, 93, 0); }
 }
 
 /* Cinema Video Showcase inside P1 */

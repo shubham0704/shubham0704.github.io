@@ -84,11 +84,11 @@
           <h3 class="stage-title">Identical Key 48 Output &rarr; Divergent Whole-Body Machines</h3>
         </div>
         <div class="ctrl-bar">
-          <button id="s1-toggle-curtain" class="action-btn crimson">Close Curtain</button>
+          <button id="s1-toggle-curtain" class="action-btn crimson s1-pulse">Pull Back Curtain</button>
           <label class="slider-ctrl">
             <span>Curtain</span>
-            <input id="s1-curtain" type="range" min="0" max="100" value="100" />
-            <span id="s1-curtain-val" class="mono-val">100%</span>
+            <input id="s1-curtain" type="range" min="0" max="100" value="16" />
+            <span id="s1-curtain-val" class="mono-val">16%</span>
           </label>
           <button id="s1-jump48" class="pill-btn">Key 48 Peak</button>
           <button id="s1-play" class="pill-btn active">Pause</button>
@@ -124,7 +124,8 @@
           <div id="s1-curtain-right" class="s1-curtain-panel right"></div>
           <div id="s1-curtain-prompt" class="s1-curtain-prompt">
             <div class="s1-prompt-title">Sound alone hides both bodies beneath the curtain.</div>
-            <div class="s1-prompt-sub">Switch <strong>Listen: Artist A &harr; Artist B</strong> above, then click <strong>Pull Back Curtain</strong> to see the real 3D motion &rarr;</div>
+            <div class="s1-prompt-sub">Switch <strong>&#9834; Listen: Artist A &harr; Artist B</strong> above to hear them blind—then reveal the real 3D skeletons:</div>
+            <button id="s1-prompt-open" class="s1-prompt-cta" type="button">Pull Back the Curtain &rarr;</button>
           </div>
         </div>
       </div>

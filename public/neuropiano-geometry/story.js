@@ -140,6 +140,7 @@
     const slider = document.getElementById("s1-curtain");
     const valEl = document.getElementById("s1-curtain-val");
     const toggleBtn = document.getElementById("s1-toggle-curtain");
+    const promptOpenBtn = document.getElementById("s1-prompt-open");
     const jumpBtn = document.getElementById("s1-jump48");
     const playBtn = document.getElementById("s1-play");
     const audioA = document.getElementById("s1-audio-a");
@@ -151,9 +152,9 @@
     if (!cv || !vid) return;
     const { ctx, w, h } = cv;
 
-    // Default OPEN (100%) so readers immediately see the real 80-DoF 416-muscle skeletons,
-    // and can click "Close Curtain" or drag the slider to experience the acoustic blindfold.
-    let curtain = 1.0, targetCurtain = 1.0;
+    // Default CLOSED with a gentle breathing 12%-22% center peek teasing the live 3D skeletons,
+    // inviting the reader to listen blind first and then pull the curtain open!
+    let curtain = 0.16, targetCurtain = 0.16, userTouchedCurtain = false, peekPhase = 0;
     let audioMode = "mute"; // "mute" | "a" | "b"
 
     function setAudioMode(mode) {
@@ -204,22 +205,36 @@
       if (promptEl) {
         const op = closed > 0.42 ? Math.min(1, (closed - 0.42) * 2.2) : 0;
         promptEl.style.opacity = op.toFixed(3);
+        promptEl.style.visibility = op > 0.02 ? "visible" : "hidden";
       }
       if (valEl) valEl.textContent = Math.round(curtain * 100) + "%";
-      if (toggleBtn) toggleBtn.textContent = targetCurtain > 0.5 ? "Close Curtain" : "Pull Back Curtain";
+      if (toggleBtn) {
+        toggleBtn.textContent = targetCurtain > 0.5 ? "Close Curtain" : "Pull Back Curtain";
+        toggleBtn.classList.toggle("s1-pulse", !userTouchedCurtain && targetCurtain <= 0.5);
+      }
     }
 
     slider.addEventListener("input", () => {
+      userTouchedCurtain = true;
       targetCurtain = parseFloat(slider.value) / 100;
       curtain = targetCurtain;
       syncCurtainUI();
     });
     toggleBtn.addEventListener("click", () => {
+      userTouchedCurtain = true;
       targetCurtain = targetCurtain > 0.5 ? 0.0 : 1.0;
       syncCurtainUI();
     });
+    if (promptOpenBtn) {
+      promptOpenBtn.addEventListener("click", () => {
+        userTouchedCurtain = true;
+        targetCurtain = 1.0;
+        syncCurtainUI();
+      });
+    }
     if (jumpBtn) {
       jumpBtn.addEventListener("click", () => {
+        userTouchedCurtain = true;
         targetCurtain = 1.0;
         curtain = 1.0;
         slider.value = 100;
@@ -263,7 +278,14 @@
     syncCurtainUI();
 
     function frame() {
-      if (Math.abs(targetCurtain - curtain) > 0.003) {
+      if (!userTouchedCurtain) {
+        // Gentle rhythmic breathing peek (11% <-> 23%) teasing the live 3D skeletons behind the velvet!
+        peekPhase += 0.024;
+        curtain = 0.17 + 0.06 * Math.sin(peekPhase);
+        targetCurtain = curtain;
+        slider.value = Math.round(curtain * 100);
+        syncCurtainUI();
+      } else if (Math.abs(targetCurtain - curtain) > 0.003) {
         curtain += (targetCurtain - curtain) * 0.11;
         slider.value = Math.round(curtain * 100);
         syncCurtainUI();
