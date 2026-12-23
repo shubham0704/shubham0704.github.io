@@ -140,7 +140,14 @@
     const slider = document.getElementById("s1-curtain");
     const valEl = document.getElementById("s1-curtain-val");
     const toggleBtn = document.getElementById("s1-toggle-curtain");
-    const promptOpenBtn = document.getElementById("s1-prompt-open");
+    const promptPrimary = document.getElementById("s1-prompt-primary");
+    const promptSkip = document.getElementById("s1-prompt-skip");
+    const promptKicker = document.getElementById("s1-prompt-kicker");
+    const promptTitle = document.getElementById("s1-prompt-title");
+    const promptSub = document.getElementById("s1-prompt-sub");
+    const st1 = document.getElementById("s1-st-1");
+    const st2 = document.getElementById("s1-st-2");
+    const st3 = document.getElementById("s1-st-3");
     const jumpBtn = document.getElementById("s1-jump48");
     const playBtn = document.getElementById("s1-play");
     const audioA = document.getElementById("s1-audio-a");
@@ -152,13 +159,84 @@
     if (!cv || !vid) return;
     const { ctx, w, h } = cv;
 
-    // Default CLOSED with a gentle breathing 12%-22% center peek teasing the live 3D skeletons,
-    // inviting the reader to listen blind first and then pull the curtain open!
+    // Guided 3-step blind test: 1) Hear Artist A -> 2) Hear Artist B -> 3) Pull Back Curtain!
     let curtain = 0.16, targetCurtain = 0.16, userTouchedCurtain = false, peekPhase = 0;
     let audioMode = "mute"; // "mute" | "a" | "b"
+    let heardA = false, heardB = false;
+
+    function updateGuideUI() {
+      const opened = targetCurtain > 0.5;
+      const btnA = audioBtns.find(b => b.dataset.audio === "a");
+      const btnB = audioBtns.find(b => b.dataset.audio === "b");
+
+      // Stepper badges
+      if (st1) {
+        st1.className = "s1-step " + (heardA ? "done" : "active");
+        st1.textContent = heardA ? "✓ 1. Heard A" : "1. Hear A";
+      }
+      if (st2) {
+        st2.className = "s1-step " + (heardB ? "done" : (heardA ? "active" : ""));
+        st2.textContent = heardB ? "✓ 2. Heard B" : "2. Hear B";
+      }
+      if (st3) {
+        st3.className = "s1-step " + (opened ? "done" : (heardA && heardB ? "active" : ""));
+        st3.textContent = opened ? "✓ 3. Curtain Open" : "3. Open Curtain";
+      }
+
+      // Transfer subtle beacon pulse cleanly to the NEXT step in the sequence
+      if (btnA) btnA.classList.toggle("s1-pulse-teal", !heardA && !opened);
+      if (btnB) btnB.classList.toggle("s1-pulse-crimson", heardA && !heardB && !opened);
+      if (toggleBtn) {
+        toggleBtn.textContent = opened ? "Close Curtain" : "Pull Back Curtain";
+        toggleBtn.classList.toggle("s1-pulse", heardA && heardB && !opened);
+      }
+
+      // Dynamic curtain prompt & CTA button
+      if (!heardA) {
+        if (promptKicker) promptKicker.textContent = "STEP 1 OF 3 · BLIND LISTENING TEST";
+        if (promptTitle) promptTitle.textContent = "First, listen to Artist A behind the curtain.";
+        if (promptSub) promptSub.textContent = "Hear both real pianists play the exact same F-major arpeggio blind—then open the curtain to reveal their 3D bodies.";
+        if (promptPrimary) { promptPrimary.textContent = "♪ Step 1: Listen to Artist A"; promptPrimary.className = "s1-prompt-cta teal"; }
+        if (promptSkip) promptSkip.style.display = "inline-block";
+      } else if (!heardB) {
+        if (promptKicker) promptKicker.textContent = "STEP 2 OF 3 · COMPARE BLIND";
+        if (promptTitle) promptTitle.textContent = "Now listen to Artist B play the exact same phrase.";
+        if (promptSub) promptSub.textContent = "Listen carefully—your ears will hear the same F-major arpeggio and nearly identical Key 48 strikes.";
+        if (promptPrimary) { promptPrimary.textContent = "♪ Step 2: Listen to Artist B"; promptPrimary.className = "s1-prompt-cta"; }
+        if (promptSkip) promptSkip.style.display = "inline-block";
+      } else {
+        if (promptKicker) promptKicker.textContent = "STEP 3 OF 3 · THE REVEAL";
+        if (promptTitle) promptTitle.textContent = "Sounded nearly identical, right? Now see the bodies.";
+        if (promptSub) promptSub.textContent = "Both pianists weigh ~67 kg and hit Key 48 in unison—yet one spends nearly 4× the kinetic energy.";
+        if (promptPrimary) { promptPrimary.textContent = "Pull Back the Curtain →"; promptPrimary.className = "s1-prompt-cta"; }
+        if (promptSkip) promptSkip.style.display = "none";
+      }
+
+      // Guided status line directly under audio bar
+      if (audioStatus) {
+        audioStatus.className = "s1-audio-subbar" + (audioMode === "a" ? " active-a" : audioMode === "b" ? " active-b" : "");
+        if (audioMode === "a") {
+          audioStatus.innerHTML = heardB
+            ? (opened ? "♪ Hearing <strong>Artist A</strong> (393 mJ · 4.2 cm sway) — switch A ↔ B anytime while watching the 3D skeletons."
+                      : "♪ Hearing <strong>Artist A</strong> — you've heard both! Click <strong>Pull Back Curtain</strong> to see the bodies.")
+            : "♪ Hearing <strong>Artist A</strong> (real studio grand piano mic) — Next, click <strong>2. Listen: Artist B</strong> to compare blind.";
+        } else if (audioMode === "b") {
+          audioStatus.innerHTML = heardA
+            ? (opened ? "♪ Hearing <strong>Artist B</strong> (1,553 mJ · 18.5 cm sway) — switch A ↔ B anytime while watching the 3D skeletons."
+                      : "♪ Hearing <strong>Artist B</strong> — both sound nearly identical! Now click <strong>Pull Back Curtain →</strong> to reveal their bodies.")
+            : "♪ Hearing <strong>Artist B</strong> (real studio grand piano mic) — Next, click <strong>1. Listen: Artist A</strong> to compare blind.";
+        } else {
+          audioStatus.innerHTML = opened
+            ? "Curtain open! Click <strong>1. Listen: Artist A</strong> or <strong>2. Listen: Artist B</strong> above to hear either pianist live with their 3D skeleton."
+            : "Step 1 of 3: Click <strong>1. Listen: Artist A</strong> to hear the first pianist blind behind the curtain.";
+        }
+      }
+    }
 
     function setAudioMode(mode) {
       audioMode = mode;
+      if (mode === "a") heardA = true;
+      if (mode === "b") heardB = true;
       audioBtns.forEach(b => {
         const m = b.dataset.audio;
         b.classList.remove("active", "c3", "c1");
@@ -170,14 +248,6 @@
       });
       if (focusA) focusA.classList.toggle("on", mode === "a");
       if (focusB) focusB.classList.toggle("on", mode === "b");
-      if (audioStatus) {
-        audioStatus.className = "s1-audio-status" + (mode === "a" ? " active-a" : mode === "b" ? " active-b" : "");
-        audioStatus.textContent = mode === "a"
-          ? "♪ Hearing Artist A (C3 Quiet-Trunk · 393 mJ) — real studio grand piano mic"
-          : mode === "b"
-            ? "♪ Hearing Artist B (C2 Arm-Weight · 1,553 mJ) — real studio grand piano mic"
-            : "Tip: Close the curtain and switch A ↔ B to hear how close they sound blind";
-      }
       if (audioA) audioA.pause();
       if (audioB) audioB.pause();
       if (mode !== "mute") {
@@ -193,6 +263,7 @@
           activeEl.play().catch(() => {});
         }
       }
+      updateGuideUI();
     }
 
     audioBtns.forEach(b => b.addEventListener("click", () => setAudioMode(b.dataset.audio)));
@@ -208,10 +279,6 @@
         promptEl.style.visibility = op > 0.02 ? "visible" : "hidden";
       }
       if (valEl) valEl.textContent = Math.round(curtain * 100) + "%";
-      if (toggleBtn) {
-        toggleBtn.textContent = targetCurtain > 0.5 ? "Close Curtain" : "Pull Back Curtain";
-        toggleBtn.classList.toggle("s1-pulse", !userTouchedCurtain && targetCurtain <= 0.5);
-      }
     }
 
     slider.addEventListener("input", () => {
@@ -219,17 +286,34 @@
       targetCurtain = parseFloat(slider.value) / 100;
       curtain = targetCurtain;
       syncCurtainUI();
+      updateGuideUI();
     });
     toggleBtn.addEventListener("click", () => {
       userTouchedCurtain = true;
       targetCurtain = targetCurtain > 0.5 ? 0.0 : 1.0;
       syncCurtainUI();
+      updateGuideUI();
     });
-    if (promptOpenBtn) {
-      promptOpenBtn.addEventListener("click", () => {
+    if (promptPrimary) {
+      promptPrimary.addEventListener("click", () => {
+        if (!heardA) {
+          setAudioMode("a");
+        } else if (!heardB) {
+          setAudioMode("b");
+        } else {
+          userTouchedCurtain = true;
+          targetCurtain = 1.0;
+          syncCurtainUI();
+          updateGuideUI();
+        }
+      });
+    }
+    if (promptSkip) {
+      promptSkip.addEventListener("click", () => {
         userTouchedCurtain = true;
         targetCurtain = 1.0;
         syncCurtainUI();
+        updateGuideUI();
       });
     }
     if (jumpBtn) {
@@ -239,6 +323,7 @@
         curtain = 1.0;
         slider.value = 100;
         syncCurtainUI();
+        updateGuideUI();
         vid.currentTime = 2.067;
         vid.pause();
         if (audioA) audioA.pause();
@@ -276,6 +361,7 @@
     }
 
     syncCurtainUI();
+    updateGuideUI();
 
     function frame() {
       if (!userTouchedCurtain) {
