@@ -355,10 +355,12 @@
     const cvA = setupCanvas("canvas-s2-asym");
     if (!cv || !cvA) return;
 
-    const aMu = fd ? fd.artist_a_2d.mu : [-0.45, -0.30];
-    const aCov = fd ? fd.artist_a_2d.cov : [[0.65, -0.18], [-0.18, 0.52]];
-    const bMu = fd ? fd.artist_b_2d.mu : [0.35, 0.20];
-    const bCov = fd ? fd.artist_b_2d.cov : [[2.45, 0.85], [0.85, 1.65]];
+    const aRaw = fd && (fd.artist_a_2d || fd.iwama_2d);
+    const bRaw = fd && (fd.artist_b_2d || fd.yasui_2d);
+    const aMu = aRaw ? aRaw.mu : [-0.45, -0.30];
+    const aCov = aRaw ? aRaw.cov : [[0.65, -0.18], [-0.18, 0.52]];
+    const bMu = bRaw ? bRaw.mu : [0.35, 0.20];
+    const bCov = bRaw ? bRaw.cov : [[2.45, 0.85], [0.85, 1.65]];
 
     // Pre-sample 55 real-distributed points from each Gaussian (standard normal -> Cholesky)
     function chol2(S) {
@@ -494,15 +496,15 @@
       const covPct = klNow.c / (klNow.tot + 1e-12) * 100;
       document.getElementById("s2-t-mean").textContent = `${klNow.m.toFixed(2)} nats`;
       document.getElementById("s2-t-cov").textContent = collapse > 0.8 ? "ERASED (0.00)" : `${klNow.c.toFixed(2)} nats (${covPct.toFixed(0)}%)`;
-      document.getElementById("s2-cloud-badge").textContent = collapse > 0.8 ? "0% cov (MIRAGE)" : `${covPct.toFixed(0)}% in Σ`;
+      document.getElementById("s2-cloud-badge").textContent = collapse > 0.8 ? "0% in Σ (MIRAGE)" : `${covPct.toFixed(0)}% of KL in Σ`;
 
-      // Render 2D canvas
+      // Render 2D canvas (generous zoom centered on Artist A & B means)
       const { ctx, w, h } = cv;
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#FCFBF9"; ctx.fillRect(0, 0, w, h);
 
-      const cx = w * 0.5, cy = h * 0.52;
-      const sc = 36 / (1 + shear * 0.28);
+      const cx = w * 0.5, cy = h * 0.54;
+      const sc = 56 / (1 + shear * 0.42);
 
       // Sheared background grid
       ctx.strokeStyle = "#ECE7DC"; ctx.lineWidth = 1;
@@ -513,41 +515,46 @@
         ctx.beginPath(); ctx.moveTo(cx + q1[0] * sc, cy - q1[1] * sc); ctx.lineTo(cx + q2[0] * sc, cy - q2[1] * sc); ctx.stroke();
       }
 
-      // Draw Artist B (Crimson) & Artist A (Teal) clouds
+      // Draw Artist B (Crimson) & Artist A (Teal) clouds using exact sheared covariances aS, bS
       const keep = 1 - collapse;
-      function drawCloud(pts, mu, S, col, soft, tag) {
+      function drawCloud(pts, mu, S, col, soft) {
         const mx = cx + mu[0] * sc, my = cy - mu[1] * sc;
         if (keep > 0.04) {
           const Sdraw = [[S[0][0] * keep * keep, S[0][1] * keep * keep], [S[1][0] * keep * keep, S[1][1] * keep * keep]];
-          drawEllipse(ctx, mx, my, Sdraw, sc, sc, 2.0, col + "66", soft, 1.4, [5, 4]);
-          drawEllipse(ctx, mx, my, Sdraw, sc, sc, 1.0, col, soft, 2.2);
+          drawEllipse(ctx, mx, my, Sdraw, sc, sc, 2.0, col + "66", soft, 1.5, [5, 4]);
+          drawEllipse(ctx, mx, my, Sdraw, sc, sc, 1.0, col, soft, 2.4);
           ctx.fillStyle = col;
-          ctx.globalAlpha = 0.42 * keep;
+          ctx.globalAlpha = 0.46 * keep;
           pts.forEach(p => {
             const ps = mv2(A, p);
             const x = cx + (mu[0] + (ps[0] - mu[0]) * keep) * sc;
             const y = cy - (mu[1] + (ps[1] - mu[1]) * keep) * sc;
-            ctx.beginPath(); ctx.arc(x, y, 2.7, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(x, y, 2.9, 0, Math.PI * 2); ctx.fill();
           });
           ctx.globalAlpha = 1;
         }
         // Mean marker
-        ctx.beginPath(); ctx.arc(mx, my, collapse > 0.6 ? 7 : 5, 0, Math.PI * 2);
+        ctx.beginPath(); ctx.arc(mx, my, collapse > 0.6 ? 7.5 : 5.5, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill();
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke();
       }
-      drawCloud(ptsB, bM, bCov, C.c1, C.c1s, "Artist B (Wide)");
-      drawCloud(ptsA, aM, aCov, C.c3, C.c3s, "Artist A (Tight)");
+      drawCloud(ptsB, bM, bS, C.c1, C.c1s);
+      drawCloud(ptsA, aM, aS, C.c3, C.c3s);
 
-      // Clean non-overlapping corner legend inside Stage 2 canvas
-      ctx.font = "700 12px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillStyle = C.c3; ctx.fillText("● Artist A (Tight · C3)", 14, 22);
-      ctx.fillStyle = C.c1; ctx.fillText("● Artist B (Wide · C2)", w - 152, 22);
+      // Clean, legible non-overlapping corner legend inside Stage 2 canvas
+      ctx.fillStyle = "rgba(252,251,249,0.90)";
+      ctx.fillRect(8, 6, 178, 22);
+      ctx.fillRect(w - 186, 6, 178, 22);
+      ctx.font = "700 12.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillStyle = C.c3; ctx.fillText("● Artist A (Tight Cloud)", 14, 21);
+      ctx.fillStyle = C.c1; ctx.fillText("● Artist B (Wide Cloud)", w - 178, 21);
 
       if (collapse > 0.7) {
-        ctx.fillStyle = "rgba(166,38,57,0.92)";
+        ctx.fillStyle = "rgba(252,251,249,0.94)";
+        ctx.fillRect(10, h - 30, w - 20, 24);
+        ctx.fillStyle = "rgba(166,38,57,0.95)";
         ctx.font = "700 12.5px 'Plus Jakarta Sans', sans-serif";
-        ctx.fillText("Average posture hides ~69% of the difference between Artist A & B!", 16, h - 14);
+        ctx.fillText(`Average posture erases ${covPct.toFixed(0)}% of the real dynamic difference between Artist A & B!`, 16, h - 13);
       }
       requestAnimationFrame(frame);
     }
@@ -1086,6 +1093,10 @@
       ctx.font = "700 11.5px 'Plus Jakarta Sans', sans-serif";
       ctx.fillStyle = ad.col; ctx.fillText(`Source (${ad.key.split("→")[0]})`, 14, 20);
       ctx.fillStyle = C.c3; ctx.fillText(`Lower-Effort Peer Target (${ad.key.split("→")[1]})`, w - 210, 20);
+      // Crisp legend strip at bottom of Stage 5 canvas
+      ctx.font = "600 10.5px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillStyle = C.muted;
+      ctx.fillText("Dashed = starting cloud   ·   Solid = live flow   ·   Teal = lower-effort peer target", 14, h - 10);
 
       requestAnimationFrame(frame);
     }
@@ -1100,21 +1111,27 @@
     if (!cv) return;
     const { ctx, w, h } = cv;
 
-    const pianists = fd ? fd.pianists.slice(0, 108) : [];
+    const pianists = fd && Array.isArray(fd.pianists) ? fd.pianists.slice(0, 108) : [];
     const rng = mulberry32(1080);
 
+    // Normalize real pianist coordinates cleanly into [-1, 1] so all 108 fill the constellation nicely!
+    let maxAbsX = 0.25, maxAbsY = 0.25;
+    pianists.forEach(p => {
+      maxAbsX = Math.max(maxAbsX, Math.abs(p.x || 0));
+      maxAbsY = Math.max(maxAbsY, Math.abs(p.y || 0));
+    });
     // Build realistic Octave positions: upper-body dynamic coordinates rewire strongly
     // while retaining weak Mantel r ~ 0.243 relational structure
-    const arpPos = pianists.map(p => [p.x * 1.1, p.y * 1.1]);
+    const arpPos = pianists.map(p => [(p.x / maxAbsX) * 0.92, (p.y / maxAbsY) * 0.86]);
     const octPos = arpPos.map(([x, y]) => [
-      0.24 * x + (rng() - 0.5) * 1.95,
-      0.24 * y + (rng() - 0.5) * 1.45,
+      0.24 * x + (rng() - 0.5) * 1.55,
+      0.24 * y + (rng() - 0.5) * 1.30,
     ]);
     const curPos = arpPos.map(p => [p[0], p[1]]);
-    // 14 enduring relational peer chords (high-affinity pairs preserved by Fused GW)
+    // 18 enduring relational peer chords (high-affinity pairs preserved by Fused GW)
     const peerEdges = [];
     for (let i = 0; i < Math.min(18, pianists.length); i++) {
-      const a = i * 5 % pianists.length;
+      const a = (i * 5) % pianists.length;
       const b = (a + 7) % pianists.length;
       peerEdges.push([a, b]);
     }
@@ -1265,11 +1282,12 @@
     fetch("data/figdata.json")
       .then(r => r.json())
       .then(fd => {
-        initStage2(fd);
-        initStage3(fd);
-        initStage6(fd);
+        try { initStage2(fd); } catch (e) { console.error("Stage2 err:", e); initStage2(null); }
+        try { initStage3(fd); } catch (e) { console.error("Stage3 err:", e); initStage3(null); }
+        try { initStage6(fd); } catch (e) { console.error("Stage6 err:", e); initStage6(null); }
       })
-      .catch(() => {
+      .catch(e => {
+        console.error("figdata fetch err:", e);
         initStage2(null);
         initStage3(null);
         initStage6(null);
