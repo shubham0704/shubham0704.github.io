@@ -141,13 +141,37 @@
         From those 3D joint positions $q$, velocities $\dot{q}$, and accelerations $\ddot{q}$, standard rigid-body mechanics (Newton&ndash;Euler inverse dynamics) turns motion into force and energy:
       </p>
 
-      <div class="eq-block">
-        <div class="eq-label">Equation 1 &middot; From 3D motion to joint torques and energy</div>
-        <div class="eq-math">$$M(q)\ddot{q} + C(q,\dot{q})\dot{q} + g(q) = \tau + J_{\mathrm{ext}}(q)^\top F_{\mathrm{ext}}$$</div>
+      <div class="eq-block eq-interactive" id="eq-1">
+        <div class="eq-head">
+          <div class="eq-label">Equation 1 &middot; From 3D motion to joint torques and energy</div>
+          <div class="eq-hint-wrap">
+            <span class="eq-hint">Hover or click a term</span>
+            <button type="button" class="eq-reset">Reset</button>
+          </div>
+        </div>
+        <svg class="eq-svg" aria-hidden="true"></svg>
+        <div class="eq-stage">
+          <div class="eq-line">
+            <button type="button" class="eq-tok" data-term="lhs" data-col="iris">$\displaystyle M(q)\ddot{q} + C(q,\dot{q})\dot{q} + g(q)$</button>
+            <span class="eq-op">$\displaystyle =$</span>
+            <button type="button" class="eq-tok" data-term="tau" data-col="crimson">$\displaystyle \tau$</button>
+            <span class="eq-op">$\displaystyle +$</span>
+            <button type="button" class="eq-tok" data-term="ext" data-col="teal">$\displaystyle J_{\mathrm{ext}}(q)^\top F_{\mathrm{ext}}$</button>
+          </div>
+        </div>
         <div class="eq-terms">
-          <div><strong>Left side ($M, C, g$):</strong> Body mass, rotational coupling, and gravity—known directly from tracked motion.</div>
-          <div><strong>Internal torques ($\tau$):</strong> Rotational effort across spine, shoulders, elbows, wrists, and fingers.</div>
-          <div><strong>External contacts ($F_{\mathrm{ext}}$):</strong> Forces exchanged with keys and bench via Jacobian $J_{\mathrm{ext}}$.</div>
+          <button type="button" class="eq-term" data-term="lhs" data-col="iris">
+            <span class="eq-term-title">Inertia &amp; gravity ($M, C, g$)</span>
+            Mass, rotational coupling, and gravity—known directly from 5-camera tracked motion $(q, \dot{q}, \ddot{q})$.
+          </button>
+          <button type="button" class="eq-term" data-term="tau" data-col="crimson">
+            <span class="eq-term-title">Internal torques ($\tau$)</span>
+            Net rotational effort across spine, shoulders, elbows, wrists, and fingers—driving the Figure&nbsp;1 muscle glow.
+          </button>
+          <button type="button" class="eq-term" data-term="ext" data-col="teal">
+            <span class="eq-term-title">External contacts ($J_{\mathrm{ext}}^\top F_{\mathrm{ext}}$)</span>
+            Forces exchanged with keys and bench, verified blind against the unseen pressure bench ($|r| = 0.971$).
+          </button>
         </div>
       </div>
 
@@ -202,13 +226,44 @@
         Clipping extreme $1\%$ outliers and running Principal Component Analysis (PCA) distills the leftover residuals $r_k$ onto six clean, perpendicular axes capturing <strong>$91.3\%$</strong> of residual movement variance: kinetic surge (PC1, $47.4\%$), energy amplitude (PC2, $17.7\%$), torso-vs.-hand share (PC3, $11.8\%$), whip &amp; load (PC4, $5.8\%$), finger-vs.-whip trade-off (PC5, $4.8\%$), and active power (PC6, $3.9\%$).
       </p>
 
-      <div class="eq-block">
-        <div class="eq-label">Equation 2 &middot; Leak-free score removal and 6D projection</div>
-        <div class="eq-math">$$r_k = y_k^{\mathrm{std}} - \hat{f}_{\mathrm{OOF}}\!\left(x_{\mathrm{nuis},k}\right), \qquad z_k = V_6 r_k^{\mathrm{win}} \in \mathbb{R}^6$$</div>
-        <div class="eq-terms">
-          <div><strong>$y_k^{\mathrm{std}}$:</strong> Standardized 12D physical vector for strike $k$.</div>
-          <div><strong>$\hat{f}_{\mathrm{OOF}}(x_{\mathrm{nuis},k})$:</strong> Out-of-fold score prediction fit strictly on other pianists.</div>
-          <div><strong>$z_k = V_6 r_k^{\mathrm{win}}$:</strong> Clipped residual projected onto six orthonormal PCA axes.</div>
+      <div class="eq-block eq-interactive" id="eq-2">
+        <div class="eq-head">
+          <div class="eq-label">Equation 2 &middot; Leak-free score removal and 6D projection</div>
+          <div class="eq-hint-wrap">
+            <span class="eq-hint">Hover or click a term</span>
+            <button type="button" class="eq-reset">Reset</button>
+          </div>
+        </div>
+        <svg class="eq-svg" aria-hidden="true"></svg>
+        <div class="eq-stage">
+          <div class="eq-line">
+            <button type="button" class="eq-tok" data-term="rk" data-col="iris">$\displaystyle r_k$</button>
+            <span class="eq-op">$\displaystyle =$</span>
+            <button type="button" class="eq-tok" data-term="y" data-col="ochre">$\displaystyle y_k^{\mathrm{std}}$</button>
+            <span class="eq-op">$\displaystyle -$</span>
+            <button type="button" class="eq-tok" data-term="foof" data-col="crimson">$\displaystyle \hat{f}_{\mathrm{OOF}}(x_{\mathrm{nuis},k})$</button>
+            <span class="eq-op">$\displaystyle ,\quad$</span>
+            <button type="button" class="eq-tok" data-term="zk" data-col="teal">$\displaystyle z_k = V_6 r_k^{\mathrm{win}}$</button>
+            <span class="eq-op">$\displaystyle \in \mathbb{R}^6$</span>
+          </div>
+        </div>
+        <div class="eq-terms is-four">
+          <button type="button" class="eq-term" data-term="rk" data-col="iris">
+            <span class="eq-term-title">Personal residual ($r_k$)</span>
+            $91.4\%$ of variance remains after subtracting the score—and $\sim 91\%$ swings strike-to-strike inside one artist.
+          </button>
+          <button type="button" class="eq-term" data-term="y" data-col="ochre">
+            <span class="eq-term-title">Raw strike physics ($y_k^{\mathrm{std}}$)</span>
+            Standardized 12D energy, power, whip, mass, and torque observables measured on strike $k$.
+          </button>
+          <button type="button" class="eq-term" data-term="foof" data-col="crimson">
+            <span class="eq-term-title">Score demand ($\hat{f}_{\mathrm{OOF}}$)</span>
+            Out-of-fold Ridge model fit strictly on other pianists—removes key, finger, and speed demands without leaking identity.
+          </button>
+          <button type="button" class="eq-term" data-term="zk" data-col="teal">
+            <span class="eq-term-title">6D PCA projection ($z_k$)</span>
+            Outlier-clipped residual projected onto six orthonormal biomechanical axes capturing $91.3\%$ of variance.
+          </button>
         </div>
       </div>
 
@@ -315,9 +370,40 @@
     </figure>
 
     <div class="prose">
-      <div class="eq-block">
-        <div class="eq-label">Equation 3 &middot; Unit-safe shrinkage and directed KL decomposition</div>
-        <div class="eq-math">$$\begin{aligned} \Sigma_i &= (1-\gamma)\hat{\Sigma}_i + \gamma\bar{\Sigma} \\[8pt] D_{\mathrm{KL}}(p_i\|p_j) &= \underbrace{\tfrac{1}{2}(\mu_j-\mu_i)^\top\Sigma_j^{-1}(\mu_j-\mu_i)}_{D_{\mathrm{mean}}\text{ (average shift)}} \\[6pt] &\quad + \underbrace{\tfrac{1}{2}\!\left(\operatorname{tr}(\Sigma_j^{-1}\Sigma_i)-d+\log\tfrac{|\Sigma_j|}{|\Sigma_i|}\right)}_{D_{\mathrm{cov}}\text{ (shape \&amp; spread difference)}} \end{aligned}$$</div>
+      <div class="eq-block eq-interactive" id="eq-3">
+        <div class="eq-head">
+          <div class="eq-label">Equation 3 &middot; Unit-safe shrinkage and directed KL decomposition</div>
+          <div class="eq-hint-wrap">
+            <span class="eq-hint">Hover or click a term</span>
+            <button type="button" class="eq-reset">Reset</button>
+          </div>
+        </div>
+        <svg class="eq-svg" aria-hidden="true"></svg>
+        <div class="eq-stage">
+          <div class="eq-line">
+            <button type="button" class="eq-tok" data-term="shrink" data-col="iris">$\displaystyle \Sigma_i = (1-\gamma)\hat{\Sigma}_i + \gamma\bar{\Sigma}$</button>
+          </div>
+          <div class="eq-line">
+            <span class="eq-op">$\displaystyle D_{\mathrm{KL}}(p_i\|p_j) =$</span>
+            <button type="button" class="eq-tok" data-term="dmean" data-col="ochre">$\displaystyle \tfrac{1}{2}(\mu_j-\mu_i)^\top\Sigma_j^{-1}(\mu_j-\mu_i)$</button>
+            <span class="eq-op">$\displaystyle +$</span>
+            <button type="button" class="eq-tok" data-term="dcov" data-col="teal">$\displaystyle \tfrac{1}{2}\!\left(\operatorname{tr}(\Sigma_j^{-1}\Sigma_i)-d+\log\tfrac{|\Sigma_j|}{|\Sigma_i|}\right)$</button>
+          </div>
+        </div>
+        <div class="eq-terms">
+          <button type="button" class="eq-term" data-term="shrink" data-col="iris">
+            <span class="eq-term-title">Pooled shrinkage ($\Sigma_i$)</span>
+            Blends each player's raw covariance toward the cohort average $\bar{\Sigma}$, staying $\mathrm{GL}(6)$-equivariant and safely invertible.
+          </button>
+          <button type="button" class="eq-term" data-term="dmean" data-col="ochre">
+            <span class="eq-term-title">Average shift ($D_{\mathrm{mean}}$)</span>
+            Mahalanobis distance between average poses $\mu_i$ and $\mu_j$, measured in units of player $j$'s spread $\Sigma_j$.
+          </button>
+          <button type="button" class="eq-term" data-term="dcov" data-col="teal">
+            <span class="eq-term-title">Shape &amp; spread ($D_{\mathrm{cov}}$)</span>
+            Pure covariance difference—carries roughly two-thirds of identity and drives the $2.54\times$ overflow asymmetry.
+          </button>
+        </div>
       </div>
 
       <details class="math-note">
@@ -343,13 +429,44 @@
         Completing the square on $\|\eta_1 - \theta_2\|_2^2$ absorbs the bowl's curvature into two scalar point-weights, $w_{F^*}(\eta_1)$ and $w_F(\theta_2)$, turning curved KL into an <strong>exact flat Euclidean Power (Laguerre) distance</strong> (Nielsen, 2026):
       </p>
 
-      <div class="eq-block">
-        <div class="eq-label">Equation 4 &middot; Exact Bregman Power lifting</div>
-        <div class="eq-math">$$D_{\mathrm{KL}}(p_1\|p_2) = \frac{1}{2}\!\Big(\|\eta_1 - \theta_2\|_2^2 - w_{F^*}(\eta_1) - w_F(\theta_2)\Big)$$</div>
-        <div class="eq-terms">
-          <div><strong>$\eta_1, \theta_2 \in \mathbb{R}^{27}$:</strong> Dual moment and natural vectors for the two Gaussian clouds.</div>
-          <div><strong>$w_{F^*}(\eta_1), w_F(\theta_2)$:</strong> Per-point scalar weights absorbing the curvature of $F(\theta)$.</div>
-          <div><strong>Flat speed, zero loss:</strong> For any fixed query $\eta_1$, $w_{F^*}$ cancels across clusters—leaving straight Power walls ($11.5\text{--}25.9\times$ faster, $|\text{err}| < 7\times 10^{-14}$).</div>
+      <div class="eq-block eq-interactive" id="eq-4">
+        <div class="eq-head">
+          <div class="eq-label">Equation 4 &middot; Exact Bregman Power lifting</div>
+          <div class="eq-hint-wrap">
+            <span class="eq-hint">Hover or click a term</span>
+            <button type="button" class="eq-reset">Reset</button>
+          </div>
+        </div>
+        <svg class="eq-svg" aria-hidden="true"></svg>
+        <div class="eq-stage">
+          <div class="eq-line">
+            <button type="button" class="eq-tok" data-term="dkl" data-col="iris">$\displaystyle D_{\mathrm{KL}}(p_1\|p_2)$</button>
+            <span class="eq-op">$\displaystyle = \tfrac{1}{2}\!\Big($</span>
+            <button type="button" class="eq-tok" data-term="flat" data-col="teal">$\displaystyle \|\eta_1 - \theta_2\|_2^2$</button>
+            <span class="eq-op">$\displaystyle -$</span>
+            <button type="button" class="eq-tok" data-term="w1" data-col="ochre">$\displaystyle w_{F^*}(\eta_1)$</button>
+            <span class="eq-op">$\displaystyle -$</span>
+            <button type="button" class="eq-tok" data-term="w2" data-col="crimson">$\displaystyle w_F(\theta_2)$</button>
+            <span class="eq-op">$\displaystyle \Big)$</span>
+          </div>
+        </div>
+        <div class="eq-terms is-four">
+          <button type="button" class="eq-term" data-term="dkl" data-col="iris">
+            <span class="eq-term-title">Curved KL ($D_{\mathrm{KL}}$)</span>
+            Exact asymmetric divergence on $\mathcal{M}_6$—no approximation, no lost decimals ($|\text{err}| &lt; 7\times 10^{-14}$).
+          </button>
+          <button type="button" class="eq-term" data-term="flat" data-col="teal">
+            <span class="eq-term-title">Flat distance ($\|\eta_1 - \theta_2\|_2^2$)</span>
+            Ordinary Euclidean squared distance pairing moment vector $\eta_1$ with precision-weighted natural vector $\theta_2$.
+          </button>
+          <button type="button" class="eq-term" data-term="w1" data-col="ochre">
+            <span class="eq-term-title">Query weight ($w_{F^*}(\eta_1)$)</span>
+            Depends only on query $p_1$—cancels identically when comparing across clusters ($11.5\text{--}25.9\times$ speedup).
+          </button>
+          <button type="button" class="eq-term" data-term="w2" data-col="crimson">
+            <span class="eq-term-title">Site Power weight ($w_F(\theta_2)$)</span>
+            Absorbs bowl curvature and shifts each cluster's tangent plane $H_c(x)$ vertically in Figure&nbsp;3.
+          </button>
         </div>
       </div>
 
@@ -534,13 +651,44 @@
         Differentiating $D_{\mathrm{KL}}(p_i \| p_{\mathrm{ref}})$ with respect to a strike's position yields a closed-form corrective arrow $\lambda_T(z)$ at every point in 6D space (Equation&nbsp;5). Multiplying by $V_6^\top$ pulls that arrow directly back into our 12 physical channels—kinetic surge, active power, elbow-to-finger whip, and torque. In optimal control, this terminal sensitivity is called a <strong>terminal costate</strong>: it hands a physics-based dynamical world model (such as our companion port-Hamiltonian model, <code>C-PHAST</code>) the exact boundary gradient needed to steer whole-body motion backward in time.
       </p>
 
-      <div class="eq-block">
-        <div class="eq-label">Equation 5 &middot; Closed-form Gaussian terminal KL costate</div>
-        <div class="eq-math">$$\lambda_T(z) = \Sigma_{\mathrm{ref}}^{-1}(z - \mu_{\mathrm{ref}}) - \Sigma_i^{-1}(z - \mu_i), \qquad \lambda_{\mathrm{phys}}(z) = V_6^\top \lambda_T(z)$$</div>
-        <div class="eq-terms">
-          <div><strong>$\lambda_T(z) \in \mathbb{R}^6$:</strong> Exact gradient of $D_{\mathrm{KL}}(p_i \| p_{\mathrm{ref}})$ at strike $z$.</div>
-          <div><strong>$\lambda_{\mathrm{phys}}(z)$:</strong> Translates the 6D coaching arrow back into all 12 physical channels.</div>
-          <div><strong>Covariance dominates:</strong> $68.4\%\text{--}81.3\%$ of this force is zero-mean covariance shaping.</div>
+      <div class="eq-block eq-interactive" id="eq-5">
+        <div class="eq-head">
+          <div class="eq-label">Equation 5 &middot; Closed-form Gaussian terminal KL costate</div>
+          <div class="eq-hint-wrap">
+            <span class="eq-hint">Hover or click a term</span>
+            <button type="button" class="eq-reset">Reset</button>
+          </div>
+        </div>
+        <svg class="eq-svg" aria-hidden="true"></svg>
+        <div class="eq-stage">
+          <div class="eq-line">
+            <button type="button" class="eq-tok" data-term="lt" data-col="iris">$\displaystyle \lambda_T(z)$</button>
+            <span class="eq-op">$\displaystyle =$</span>
+            <button type="button" class="eq-tok" data-term="pull" data-col="teal">$\displaystyle \Sigma_{\mathrm{ref}}^{-1}(z - \mu_{\mathrm{ref}})$</button>
+            <span class="eq-op">$\displaystyle -$</span>
+            <button type="button" class="eq-tok" data-term="push" data-col="crimson">$\displaystyle \Sigma_i^{-1}(z - \mu_i)$</button>
+          </div>
+          <div class="eq-line">
+            <button type="button" class="eq-tok" data-term="lphys" data-col="ochre">$\displaystyle \lambda_{\mathrm{phys}}(z) = V_6^\top \lambda_T(z)$</button>
+          </div>
+        </div>
+        <div class="eq-terms is-four">
+          <button type="button" class="eq-term" data-term="lt" data-col="iris">
+            <span class="eq-term-title">Terminal costate ($\lambda_T(z)$)</span>
+            Exact 6D gradient of $D_{\mathrm{KL}}(p_i \| p_{\mathrm{ref}})$ at strike $z$—the fastest coaching direction on the manifold.
+          </button>
+          <button type="button" class="eq-term" data-term="pull" data-col="teal">
+            <span class="eq-term-title">Target pull ($\Sigma_{\mathrm{ref}}^{-1}(z-\mu_{\mathrm{ref}})$)</span>
+            Draws outlier strikes inward toward the tighter lower-effort peer envelope (solid teal ellipse in Fig.&nbsp;5).
+          </button>
+          <button type="button" class="eq-term" data-term="push" data-col="crimson">
+            <span class="eq-term-title">Baseline release ($-\Sigma_i^{-1}(z-\mu_i)$)</span>
+            Subtracts the pianist's own starting spread so $68.4\%\text{--}81.3\%$ of the force reshapes covariance rather than pose.
+          </button>
+          <button type="button" class="eq-term" data-term="lphys" data-col="ochre">
+            <span class="eq-term-title">Physical pullback ($\lambda_{\mathrm{phys}}$)</span>
+            Maps the 6D arrow back into all 12 biomechanical channels—the exact terminal boundary force for <code>C-PHAST</code>.
+          </button>
         </div>
       </div>
 

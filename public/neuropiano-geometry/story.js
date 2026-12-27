@@ -1319,6 +1319,109 @@
   }
 
   // ========================================================================
+  // INTERACTIVE EQUATIONS: AMARI-STYLE NOTATION FOCUS-DIMMING + SVG ARCS
+  // ========================================================================
+  function initEquations() {
+    const blocks = Array.from(document.querySelectorAll(".eq-block.eq-interactive"));
+    const redrawers = [];
+
+    blocks.forEach(block => {
+      const svg = block.querySelector(".eq-svg");
+      const toks = Array.from(block.querySelectorAll(".eq-tok"));
+      const terms = Array.from(block.querySelectorAll(".eq-term"));
+      const resetBtn = block.querySelector(".eq-reset");
+      if (!svg) return;
+
+      let hoverTerm = null;
+      let lockedTerm = null;
+
+      function drawConnector(active) {
+        svg.innerHTML = "";
+        if (!active) return;
+
+        const br = block.getBoundingClientRect();
+        svg.setAttribute("viewBox", `0 0 ${br.width.toFixed(1)} ${br.height.toFixed(1)}`);
+
+        const tokEl = toks.find(el => el.dataset.term === active);
+        const termEl = terms.find(el => el.dataset.term === active);
+        if (!tokEl || !termEl) return;
+
+        const tr = tokEl.getBoundingClientRect();
+        const cr = termEl.getBoundingClientRect();
+        const col = getComputedStyle(tokEl).getPropertyValue("--tok-col").trim() || INK.orange;
+
+        const x1 = tr.left + tr.width * 0.5 - br.left;
+        const y1 = tr.bottom - br.top + 1;
+        const x2 = cr.left + cr.width * 0.5 - br.left;
+        const y2 = cr.top - br.top - 1;
+        const dy = Math.max(24, Math.abs(y2 - y1) * 0.52);
+
+        const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + dy).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+        const NS = "http://www.w3.org/2000/svg";
+
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", col);
+        path.setAttribute("stroke-width", "1.5");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-opacity", "0.82");
+        svg.appendChild(path);
+
+        [[x1, y1], [x2, y2]].forEach(([cx, cy]) => {
+          const dot = document.createElementNS(NS, "circle");
+          dot.setAttribute("cx", cx.toFixed(1));
+          dot.setAttribute("cy", cy.toFixed(1));
+          dot.setAttribute("r", "3");
+          dot.setAttribute("fill", col);
+          svg.appendChild(dot);
+        });
+      }
+
+      function sync() {
+        const active = hoverTerm !== null ? hoverTerm : lockedTerm;
+        block.classList.toggle("has-active", active !== null);
+        block.classList.toggle("is-locked", lockedTerm !== null);
+        toks.forEach(el => el.classList.toggle("is-lit", active !== null && el.dataset.term === active));
+        terms.forEach(el => el.classList.toggle("is-lit", active !== null && el.dataset.term === active));
+        drawConnector(active);
+      }
+
+      [...toks, ...terms].forEach(el => {
+        const key = el.dataset.term;
+        el.addEventListener("mouseenter", () => { hoverTerm = key; sync(); });
+        el.addEventListener("mouseleave", () => { hoverTerm = null; sync(); });
+        el.addEventListener("focus", () => { hoverTerm = key; sync(); });
+        el.addEventListener("blur", () => { hoverTerm = null; sync(); });
+        el.addEventListener("click", () => {
+          lockedTerm = (lockedTerm === key) ? null : key;
+          sync();
+        });
+      });
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          lockedTerm = null;
+          hoverTerm = null;
+          sync();
+        });
+      }
+
+      redrawers.push({
+        clear: () => { lockedTerm = null; hoverTerm = null; sync(); },
+        redraw: () => sync(),
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      redrawers.forEach(r => r.redraw());
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") redrawers.forEach(r => r.clear());
+    });
+  }
+
+  // ========================================================================
   // BOOTSTRAP
   // ========================================================================
   function boot() {
@@ -1331,6 +1434,7 @@
         throwOnError: false,
       });
     }
+    initEquations();
     initChrome();
     initFig1();
     initFig4();
