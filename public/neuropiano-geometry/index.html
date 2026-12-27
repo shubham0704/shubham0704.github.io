@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Distributional Motor Geometry: Separating Style from Skill with Bregman Power Diagrams</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,6 +31,7 @@
       <a href="#roadmap">Open Questions</a>
       <a href="#bibtex">Citation</a>
       <a href="story.html" class="primer-pill-link" style="background:#A62639;border-color:#A62639;color:#fff;">Visual Story &nearr;</a>
+      <a href="mechanics.html" class="primer-pill-link">Mechanics &nearr;</a>
       <a href="primer.html" class="primer-pill-link">Geometry Primer &nearr;</a>
     </nav>
   </div>
@@ -147,13 +147,13 @@
         <h3>Exact $\mathrm{GL}(6)$ coordinate invariance under shear and unit rescaling</h3>
       </div>
       <p class="exp-desc">
-        Mixing millijoules, newton-meters, watts, and oblique joint axes subjects any biomechanical space to invertible linear transformations $\mathbf{z}' = A\mathbf{z} + b$. Drag the shear slider on the real <strong>Artist A</strong> (C3) and <strong>Artist B</strong> (C2) covariance ovals to watch our $\mathrm{GL}(6)$-equivariant divergences hold exact zero drift while Euclidean and Bures–Wasserstein ($W_{\mathrm{BW}}$) metrics distort dramatically.
+        Mixing millijoules, newton-meters, watts, and oblique joint axes subjects any biomechanical space to invertible linear transformations $\mathbf{z}' = A\mathbf{z} + b$. Drag the shear slider on the real <strong>Iwama</strong> (C3) and <strong>Yasui</strong> (C2) covariance ovals to watch our $\mathrm{GL}(6)$-equivariant divergences hold exact zero drift while Euclidean and Bures–Wasserstein ($W_{\mathrm{BW}}$) metrics distort dramatically.
       </p>
 
       <div class="panel-row">
         <div class="panel">
           <div class="panel-title">Deforming real covariance clouds</div>
-          <div class="panel-sub">Real PC1–PC2 clouds of <em>Artist A</em> (teal) and <em>Artist B</em> (red) under $A(s, \kappa) = \bigl[\begin{smallmatrix}\kappa & s \\ 0 & 1/\kappa\end{smallmatrix}\bigr]$.</div>
+          <div class="panel-sub">Real PC1–PC2 clouds of <em>Iwama</em> (teal) and <em>Yasui</em> (red) under $A(s, \kappa) = \bigl[\begin{smallmatrix}\kappa & s \\ 0 & 1/\kappa\end{smallmatrix}\bigr]$.</div>
           <div class="slider-line">
             <label for="shear-s">Shear $s$</label>
             <input id="shear-s" class="scrub" type="range" min="0" max="3" step="0.05" value="1.5" />
@@ -244,7 +244,7 @@
         <div class="seg-group" id="exp3-presets">
           <button class="seg-btn active" data-preset="ot">Exact $W_2$ OT Flow</button>
           <button class="seg-btn" data-preset="meb">Certified MEB &amp; 4 Supports</button>
-          <button class="seg-btn" data-preset="pair">Artist A (C3) vs. Artist B (C2)</button>
+          <button class="seg-btn" data-preset="iwama">Iwama (C3) vs. Yasui (C2)</button>
           <button class="seg-btn" data-preset="extremes">Tightest Twins &amp; Diameter</button>
         </div>
       </div>
@@ -456,7 +456,7 @@
       <div class="arc-card teal">
         <div class="arc-k">Arc III &middot; Beyond the Plant</div>
         <h4>Muscles, Unpaired Audio &amp; Parkinson's</h4>
-        <p><strong>Q5.</strong> Static weight ($\%$-BW), <em>ForceBody</em> uncertainty, and sEMG break the 356D muscle null-space ceiling (Lee 2026, Thm. 2).</p>
+        <p><strong>Q5.</strong> Static weight ($\%$-BW), <em>ForceBody</em> uncertainty, and sEMG break the 276D/342D muscle null-space ceiling (Lee 2026, Thm. 2).</p>
         <p><strong>Q6.</strong> Initializing coarsely via <code>GeoWarP</code> (Schnaus et al. 2026) and refining locally across our <strong>C1–C4</strong> charts via <code>Latent-PG</code> atlases (Lee 2026) maps unpaired concert audio/video onto 66-DoF touch archetypes, while residualization fixes the <em>sense of similarity</em> (Wang et al. 2026) to score-invariant motor style.</p>
         <p><strong>Q7.</strong> Quantifying Parkinson's ON/OFF medication response and DBS tuning via curved $W_2$ + cyclic return maps.</p>
       </div>

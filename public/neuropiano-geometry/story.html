@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="robots" content="noindex, nofollow" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Distributional Motor Geometry — An Interactive Research Essay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,8 +27,9 @@
   </a>
   <nav class="site-nav" aria-label="Site navigation">
     <a href="#top" class="is-active">Essay</a>
-    <a href="index.html">Study Hub</a>
+    <a href="mechanics.html">Mechanics</a>
     <a href="primer.html">Math Primer</a>
+    <a href="index.html">Study Hub</a>
   </nav>
 </header>
 
@@ -179,10 +180,15 @@
         From Equation&nbsp;1 we compute <strong>12 physical observables per strike</strong>: kinetic energy (mean, peak, and surge $\Delta T$), how energy splits across torso, upper arm, and hand, gravitational arm drop ($\Delta V_g$), effective moving mass ($m_{\mathrm{eng}}$), elbow-to-finger whip coupling ($\rho_{\mathrm{coup}}$), active internal power, and elbow and finger torques.
       </p>
 
+      <div class="ed-callout">
+        <span class="callout-kicker">Companion Deep Dive &middot; Vision to Physics</span>
+        Curious how five sensor subsystems turn silent video into personalized $66\times 66$ inertia matrices, multi-view inverse kinematics, and exact torques—with zero neural-network force guessing? Open the <strong><a href="mechanics.html">Mechanics companion &rarr;</a></strong> for the full multi-view objective, raw pixel-edge finger verification, and blind pressure-bench checks.
+      </div>
+
       <details class="math-note">
         <summary>Physical honesty note: what cameras can and cannot see</summary>
         <div class="note-body">
-          Video-only inverse dynamics recovers joint motion, kinetic energy, and net joint torques $\tau$, verified below against unseen pressure sensors ($97.9\text{--}100.1\%$ body-weight conservation; lateral sway $|r| = 0.971$). Cameras alone cannot observe keybed friction or <em>muscle co-contraction</em>—opposing muscles stiffening a joint without moving it (the 356-dimensional recruitment nullspace $\ker R_{\mathrm{musc}}^\top$). The golden glow in Figure&nbsp;1 visualizes minimum-effort recruitment explaining $\tau$, not electrical surface EMG (sEMG).
+          Video-only inverse dynamics recovers joint motion, kinetic energy, and net joint torques $\tau$, verified below against unseen pressure sensors ($97.9\text{--}100.1\%$ body-weight conservation; lateral sway $|r| = 0.971$). Cameras alone cannot observe keybed friction or <em>muscle co-contraction</em>—opposing muscles stiffening a joint without moving it (recruitment nullspace $\ker R_{\mathrm{musc}}^\top$: $\ge 276$ modes in 66-DoF upper body, $\ge 342$ modes in 80-DoF whole body). The golden glow in Figure&nbsp;1 visualizes minimum-effort recruitment explaining $\tau$, not electrical surface EMG (sEMG).
         </div>
       </details>
     </div>
@@ -836,7 +842,7 @@
 
   <footer class="ed-foot">
     <span>Distributional Motor Geometry &middot; Interactive Research Essay</span>
-    <span><a href="index.html">Study Hub</a> &ensp;&middot;&ensp; <a href="primer.html">Math Primer</a></span>
+    <span><a href="mechanics.html">Mechanics</a> &ensp;&middot;&ensp; <a href="primer.html">Math Primer</a> &ensp;&middot;&ensp; <a href="index.html">Study Hub</a></span>
   </footer>
 
 </main>
