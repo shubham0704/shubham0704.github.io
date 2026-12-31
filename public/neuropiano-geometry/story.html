@@ -226,10 +226,85 @@
         Play a loud, high note, and <em>every</em> human arm has to travel farther right and accelerate faster. If you compare raw body mechanics directly across strikes, you mostly rediscover the sheet music rather than the pianist.
       </p>
       <p>
-        To isolate genuine personal choices—what the body does freely once the note is satisfied—we first predict all 12 physical observables of strike $k$ solely from 12 score and key-speed demands ($x_{\mathrm{nuis},k}$: which key, which finger, how deep and fast it was pressed). Crucially, we train that linear Ridge predictor <strong>only on other pianists</strong> (5-fold pianist-grouped out-of-fold prediction, $\hat{f}_{\mathrm{OOF}}$) so it subtracts universal score demands without memorizing any player's habits.
+        Before writing any equation, it helps to separate the <strong>two different 12-number vectors</strong> we measure on every strike&nbsp;$k$—one describes <em>what the music and keys demanded</em>, the other describes <em>how the pianist's body answered</em>. Because both happen to have length&nbsp;12, listing them side by side prevents the illusion that we ever subtract a key number from a torque:
+      </p>
+
+      <!-- TWO-COLUMN TYPED SPACE LEDGER (STYLE 4: CALM HAIRLINES, 0px RADIUS) -->
+      <div class="sec2-ledger">
+        <div class="sec2-col">
+          <div class="sec2-col-head is-crimson">
+            <span class="sec2-kicker">Inputs &middot; Task &amp; Kinematics</span>
+            <span class="sec2-sym">$x_{\mathrm{nuis},k} \in \mathbb{R}^{12}$</span>
+          </div>
+          <ul class="sec2-list">
+            <li><strong>Score context (3):</strong> piano key index, hand (L/R), striking finger.</li>
+            <li><strong>Key output (4):</strong> key-down duration, max depth, peak key speed, peak acceleration.</li>
+            <li><strong>Gross limb geometry (5):</strong> vertical speeds of fingertip, wrist, elbow, and shoulder, plus finger leverage.</li>
+          </ul>
+        </div>
+        <div class="sec2-col">
+          <div class="sec2-col-head is-ochre">
+            <span class="sec2-kicker">Outputs &middot; Body Physics</span>
+            <span class="sec2-sym">$y_k \in \mathbb{R}^{12}$</span>
+          </div>
+          <ul class="sec2-list">
+            <li><strong>Kinetic budget (3):</strong> mean, peak, and end-minus-start surge $\Delta T$ (mJ).</li>
+            <li><strong>Energy shares (3):</strong> torso, upper-arm, and hand fraction of kinetic energy.</li>
+            <li><strong>Inertia &amp; gravity (3):</strong> limb gravity drop $\Delta V_g$ (mJ), <em>felt mass</em> $m_{\mathrm{eng}}$ (g — how heavy the 66-DoF arm feels pushing back at the key), and <em>elbow&ndash;finger whip</em> $\rho_{\mathrm{coup}} = |M_{\mathrm{elb,pip}}|/M_{\mathrm{pip}}$ (how strongly accelerating the elbow jerks the middle finger through off-diagonal inertia).</li>
+            <li><strong>Joint effort (3):</strong> elbow torque, multi-finger torque norm (N&middot;m), and active internal power (W).</li>
+          </ul>
+        </div>
+      </div>
+      <p class="sec2-crosslink">
+        For the full derivation of $M(q)$, $\rho_{\mathrm{coup}}$, and $m_{\mathrm{eng}}$ from personalized video mechanics, see <a href="mechanics.html#sec-inertia">Mechanics &sect;2 &rarr;</a>.
+      </p>
+
+      <!-- VISUAL CHANNEL-BY-CHANNEL FLOW STRIP (3 INTENTIONAL ROWS, ZERO AWKWARD WRAPS) -->
+      <div class="sec2-flow" aria-label="Channel-by-channel score subtraction pipeline">
+        <div class="sec2-flow-row">
+          <span class="sec2-node is-crimson">12 task demands<br /><small>$x_{\mathrm{nuis},k}$</small></span>
+          <span class="sec2-arrow">&xrarr; <small>$\hat{f}_{\mathrm{OOF}}$ (other pianists)</small> &xrarr;</span>
+          <span class="sec2-node is-muted">12 expected physics<br /><small>$\hat{y}_k^{\mathrm{std}}$</small></span>
+        </div>
+        <div class="sec2-flow-row is-sub">
+          <span class="sec2-node is-ochre">12 measured physics<br /><small>$y_k^{\mathrm{std}}$</small></span>
+          <span class="sec2-arrow">&minus; <small>expected (slot by slot)</small> &xrarr;</span>
+          <span class="sec2-node is-iris">12 personal surplus<br /><small>$r_k$</small></span>
+        </div>
+        <div class="sec2-flow-row is-sub">
+          <span class="sec2-node is-iris">12 surplus<br /><small>$r_k$</small></span>
+          <span class="sec2-arrow">&xrarr; <small>clip 1%</small> &xrarr;</span>
+          <span class="sec2-node is-muted">Winsorized<br /><small>$r_k^{\mathrm{win}}$</small></span>
+          <span class="sec2-arrow">&xrarr; <small>$V_6$</small> &xrarr;</span>
+          <span class="sec2-node is-teal">6 axes<br /><small>$z_k$</small></span>
+        </div>
+      </div>
+
+      <!-- WORKED REAL STRIKE CHECK (STYLE 1: SINGLE-SLOT CONCRETE EXAMPLE) -->
+      <div class="sec2-worked">
+        <div class="sec2-worked-head">Worked check on one real matched strike &middot; Right-hand C5 (depth 7.50 vs. 7.62&nbsp;mm, speed 0.32 vs. 0.31&nbsp;m/s)</div>
+        <div class="sec2-worked-grid">
+          <div class="sec2-worked-card">
+            <div class="sec2-w-name is-teal">Artist A &middot; Quiet trunk</div>
+            <div class="sec2-w-line"><span>Kinetic energy</span><strong>370 &minus; 833 = &minus;463 mJ</strong> <small>($-0.11\,$SD)</small></div>
+            <div class="sec2-w-line"><span>Elbow&ndash;PIP whip</span><strong>10.00 &minus; 9.95 = +0.05</strong> <small>($+0.02\,$SD)</small></div>
+          </div>
+          <div class="sec2-worked-card">
+            <div class="sec2-w-name is-crimson">Artist B &middot; Expansive sweep</div>
+            <div class="sec2-w-line"><span>Kinetic energy</span><strong>2,050 &minus; 1,492 = +558 mJ</strong> <small>($+0.13\,$SD)</small></div>
+            <div class="sec2-w-line"><span>Elbow&ndash;PIP whip</span><strong>6.08 &minus; 8.83 = &minus;2.75</strong> <small>($-1.17\,$SD)</small></div>
+          </div>
+        </div>
+        <p class="sec2-worked-note">
+          Because $x_{\mathrm{nuis},k}$ includes gross vertical limb speeds, Artist&nbsp;B's faster arm motion raises the expected baseline on the very same note from 833&nbsp;mJ to 1,492&nbsp;mJ—yet Artist&nbsp;B still spends <strong>+558&nbsp;mJ above</strong> even that expectation, while relying far less on passive elbow-to-finger whip.
+        </p>
+      </div>
+
+      <p>
+        Now every symbol in Equation&nbsp;2 has a clear job. Because the 12 physics channels carry mixed units (mJ, N&middot;m, W, g), we first standardize each channel to zero mean and unit variance ($y_k^{\mathrm{std}} \in \mathbb{R}^{12}$). A 5-fold pianist-grouped out-of-fold Ridge model $\hat{f}_{\mathrm{OOF}} : \mathbb{R}^{12}_{\mathrm{nuis}} \to \mathbb{R}^{12}_{\mathrm{phys}}$, trained strictly on <em>other</em> pianists so individual habits cannot leak into the baseline, predicts the expected physics for each slot; subtracting it yields the personal surplus residual $r_k \in \mathbb{R}^{12}$.
       </p>
       <p>
-        Clipping extreme $1\%$ outliers and running Principal Component Analysis (PCA) distills the leftover residuals $r_k$ onto six clean, perpendicular axes capturing <strong>$91.3\%$</strong> of residual movement variance: kinetic surge (PC1, $47.4\%$), energy amplitude (PC2, $17.7\%$), torso-vs.-hand share (PC3, $11.8\%$), whip &amp; load (PC4, $5.8\%$), finger-vs.-whip trade-off (PC5, $4.8\%$), and active power (PC6, $3.9\%$).
+        Finally, clipping the extreme $1\%$ tails and re-standardizing (the <em>Winsorized</em> residual $r_k^{\mathrm{win}}$) keeps isolated tracking glitches from tilting the axes, and multiplying by the $6\times 12$ Principal Component Analysis (PCA) loading matrix $V_6$ projects those 12 correlated channels onto six perpendicular axes capturing <strong>$91.3\%$</strong> of residual variance: kinetic surge (PC1, $47.4\%$), energy amplitude (PC2, $17.7\%$), torso-vs.-hand share (PC3, $11.8\%$), whip &amp; load (PC4, $5.8\%$), finger-vs.-whip trade-off (PC5, $4.8\%$), and active power (PC6, $3.9\%$).
       </p>
 
       <div class="eq-block eq-interactive" id="eq-2">
@@ -259,16 +334,16 @@
             $91.4\%$ of variance remains after subtracting the score—and $\sim 91\%$ swings strike-to-strike inside one artist.
           </button>
           <button type="button" class="eq-term" data-term="y" data-col="ochre">
-            <span class="eq-term-title">Raw strike physics ($y_k^{\mathrm{std}}$)</span>
-            Standardized 12D energy, power, whip, mass, and torque observables measured on strike $k$.
+            <span class="eq-term-title">Standardized physics ($y_k^{\mathrm{std}}$)</span>
+            12D energy, share, gravity, felt mass, whip, torque, and power channels scaled to unit variance.
           </button>
           <button type="button" class="eq-term" data-term="foof" data-col="crimson">
-            <span class="eq-term-title">Score demand ($\hat{f}_{\mathrm{OOF}}$)</span>
-            Out-of-fold Ridge model fit strictly on other pianists—removes key, finger, and speed demands without leaking identity.
+            <span class="eq-term-title">Expected physics ($\hat{f}_{\mathrm{OOF}}$)</span>
+            Out-of-fold Ridge map from 12 task demands to 12 physics channels, fit strictly on other pianists.
           </button>
           <button type="button" class="eq-term" data-term="zk" data-col="teal">
             <span class="eq-term-title">6D PCA projection ($z_k$)</span>
-            Outlier-clipped residual projected onto six orthonormal biomechanical axes capturing $91.3\%$ of variance.
+            1%-clipped residual projected by $V_6$ onto six orthonormal axes capturing $91.3\%$ of variance.
           </button>
         </div>
       </div>
