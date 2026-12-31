@@ -263,7 +263,7 @@
       <div class="sec2-flow" aria-label="Channel-by-channel score subtraction pipeline">
         <div class="sec2-flow-row">
           <span class="sec2-node is-crimson">12 task demands<br /><small>$x_{\mathrm{nuis},k}$</small></span>
-          <span class="sec2-arrow">&xrarr; <small>$\hat{f}_{\mathrm{OOF}}$ (other pianists)</small> &xrarr;</span>
+          <span class="sec2-arrow">&xrarr; <small>$\hat{f}_{\mathrm{OOF}}$ (88 other pianists)</small> &xrarr;</span>
           <span class="sec2-node is-muted">12 expected physics<br /><small>$\hat{y}_k^{\mathrm{std}}$</small></span>
         </div>
         <div class="sec2-flow-row is-sub">
@@ -301,7 +301,7 @@
       </div>
 
       <p>
-        Now every symbol in Equation&nbsp;2 has a clear job. Because the 12 physics channels carry mixed units (mJ, N&middot;m, W, g), we first standardize each channel to zero mean and unit variance ($y_k^{\mathrm{std}} \in \mathbb{R}^{12}$). A 5-fold pianist-grouped out-of-fold Ridge model $\hat{f}_{\mathrm{OOF}} : \mathbb{R}^{12}_{\mathrm{nuis}} \to \mathbb{R}^{12}_{\mathrm{phys}}$, trained strictly on <em>other</em> pianists so individual habits cannot leak into the baseline, predicts the expected physics for each slot; subtracting it yields the personal surplus residual $r_k \in \mathbb{R}^{12}$.
+        Now every symbol in Equation&nbsp;2 has a clear job. Because the 12 physics channels carry mixed units (mJ, N&middot;m, W, g), we standardize each channel to zero mean and unit variance ($y_k^{\mathrm{std}} \in \mathbb{R}^{12}$). Splitting the 110 pianists into five disjoint groups of 22 (assigning each pianist's full recording to one group), we train a linear Ridge predictor $\hat{f}_{\mathrm{OOF}} : \mathbb{R}^{12}_{\mathrm{nuis}} \to \mathbb{R}^{12}_{\mathrm{phys}}$—along with the channel mean/std scaling—strictly on the other <strong>88 pianists</strong> so individual habits cannot leak into the baseline. Subtracting that out-of-fold expectation yields the personal surplus residual $r_k \in \mathbb{R}^{12}$.
       </p>
       <p>
         Finally, clipping the extreme $1\%$ tails and re-standardizing (the <em>Winsorized</em> residual $r_k^{\mathrm{win}}$) keeps isolated tracking glitches from tilting the axes, and multiplying by the $6\times 12$ Principal Component Analysis (PCA) loading matrix $V_6$ projects those 12 correlated channels onto six perpendicular axes capturing <strong>$91.3\%$</strong> of residual variance: kinetic surge (PC1, $47.4\%$), energy amplitude (PC2, $17.7\%$), torso-vs.-hand share (PC3, $11.8\%$), whip &amp; load (PC4, $5.8\%$), finger-vs.-whip trade-off (PC5, $4.8\%$), and active power (PC6, $3.9\%$).
@@ -339,7 +339,7 @@
           </button>
           <button type="button" class="eq-term" data-term="foof" data-col="crimson">
             <span class="eq-term-title">Expected physics ($\hat{f}_{\mathrm{OOF}}$)</span>
-            Out-of-fold Ridge map from 12 task demands to 12 physics channels, fit strictly on other pianists.
+            Out-of-fold Ridge map from 12 task demands to 12 physics channels, fit strictly on the 88 other pianists.
           </button>
           <button type="button" class="eq-term" data-term="zk" data-col="teal">
             <span class="eq-term-title">6D PCA projection ($z_k$)</span>
