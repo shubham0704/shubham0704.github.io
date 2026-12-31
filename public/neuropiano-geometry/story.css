@@ -1364,51 +1364,9 @@ footer.ed-foot a:hover { color: var(--ink); border-bottom-color: var(--orange); 
   color: var(--ink-3);
 }
 
-/* Section 3 — 3-rule intuition strip */
-.sec3-rules {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin: 1.35rem 0 1.35rem;
-}
-.sec3-rule {
-  border: 1px solid var(--rule);
-  border-top: 2px solid var(--ink);
-  background: var(--paper-2);
-  padding: 12px 13px 11px;
-}
-.sec3-rule.is-teal    { border-top-color: var(--teal); }
-.sec3-rule.is-iris    { border-top-color: var(--orange); }
-.sec3-rule.is-crimson { border-top-color: var(--crimson); }
-.sec3-rule-head {
-  font-family: var(--mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--ink);
-  margin-bottom: 6px;
-}
-.sec3-rule.is-teal .sec3-rule-head    { color: var(--teal); }
-.sec3-rule.is-iris .sec3-rule-head    { color: var(--orange-ink); }
-.sec3-rule.is-crimson .sec3-rule-head { color: var(--crimson); }
-.sec3-rule p {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.sec3-rule p strong { color: var(--ink); font-weight: 500; }
-
-details.math-note + details.math-note {
-  margin-top: 0.75rem;
-}
-
 @media (max-width: 860px) {
   .sec2-ledger,
   .sec2-worked-grid,
-  .sec3-rules,
   .split-fig, .split-fig.even, .val-grid, .style-grid {
     grid-template-columns: 1fr;
   }
