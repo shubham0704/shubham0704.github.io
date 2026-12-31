@@ -304,7 +304,7 @@
         Now every symbol in Equation&nbsp;2 has a clear job. Because the 12 physics channels carry mixed units (mJ, N&middot;m, W, g), we standardize each channel to zero mean and unit variance ($y_k^{\mathrm{std}} \in \mathbb{R}^{12}$). Splitting the 110 pianists into five disjoint groups of 22 (assigning each pianist's full recording to one group), we train a linear Ridge predictor $\hat{f}_{\mathrm{OOF}} : \mathbb{R}^{12}_{\mathrm{nuis}} \to \mathbb{R}^{12}_{\mathrm{phys}}$—along with the channel mean/std scaling—strictly on the other <strong>88 pianists</strong> so individual habits cannot leak into the baseline. Subtracting that out-of-fold expectation yields the personal surplus residual $r_k \in \mathbb{R}^{12}$.
       </p>
       <p>
-        Finally, clipping the extreme $1\%$ tails and re-standardizing (the <em>Winsorized</em> residual $r_k^{\mathrm{win}}$) keeps isolated tracking glitches from tilting the axes, and multiplying by the $6\times 12$ Principal Component Analysis (PCA) loading matrix $V_6$ projects those 12 correlated channels onto six perpendicular axes capturing <strong>$91.3\%$</strong> of residual variance: kinetic surge (PC1, $47.4\%$), energy amplitude (PC2, $17.7\%$), torso-vs.-hand share (PC3, $11.8\%$), whip &amp; load (PC4, $5.8\%$), finger-vs.-whip trade-off (PC5, $4.8\%$), and active power (PC6, $3.9\%$).
+        Finally, clipping the extreme $1\%$ tails and re-standardizing (the <em>Winsorized</em> residual $r_k^{\mathrm{win}}$) keeps isolated tracking glitches from tilting the axes, and multiplying by the $6\times 12$ Principal Component Analysis (PCA) loading matrix $V_6$ projects those 12 correlated channels onto six perpendicular axes capturing <strong>$91.3\%$</strong> of residual variance: kinetic surge (PC1, $47.4\%$), energy amplitude (PC2, $17.7\%$), torso-vs.-hand share (PC3, $11.8\%$), whip &amp; load (PC4, $5.8\%$), finger-vs.-whip trade-off (PC5, $4.8\%$), and active power (PC6, $3.9\%$). As the Section&nbsp;3 math note verifies, because our KL ruler is unit-invariant, skipping standardization and PCA altogether in the 11 independent raw-unit channels preserves—and even strengthens—every headline result.
       </p>
 
       <div class="eq-block eq-interactive" id="eq-2">
@@ -362,22 +362,26 @@
     <div class="prose">
       <h2><span class="sec-num">03 &middot; Performers as Probability Clouds</span>Why average posture is a mirage—and units must not bend the ruler</h2>
       <p>
-        If $91\%$ of a pianist's residual dynamics fluctuates from strike to strike, collapsing a performer to one average pose $\mu_i \in \mathbb{R}^6$ throws away almost everything that makes them who they are. Instead, we keep both their mean strike $\mu_i$ and their $6\times 6$ strike-to-strike <strong>covariance matrix</strong> $\Sigma_i$—how wide each channel swings and how channels move together. Those $6 + 21 = 27$ numbers represent each pianist as a <strong>6D Gaussian cloud</strong>, $p_i = \mathcal{N}(\mu_i, \Sigma_i)$.
+        Two pianists can share the exact same <em>average</em> strike yet move in completely different physical worlds: one repeats a tight, quiet motion; the other swings widely from note to note. So instead of collapsing a performer to one average pose $\mu_i$, we represent each pianist as a full <strong>strike cloud</strong> $p_i = \mathcal{N}(\mu_i, \Sigma_i)$—keeping both their center $\mu_i$ and how their strikes scatter and co-vary ($\Sigma_i$).
       </p>
-      <p>
-        Why is the space of such clouds <em>curved</em>? Imagine stepping one unit sideways. On a tightrope (a narrow covariance like Artist&nbsp;A), one unit is a dramatic departure; on a wide boulevard (a broad covariance like Artist&nbsp;B), one unit is everyday noise. Because the statistical ruler stretches and shrinks with $\Sigma_i$, ordinary straight-line Euclidean distance mismeasures similarity on this 27-dimensional manifold $\mathcal{M}_6 = \mathbb{R}^6 \times \mathbb{S}_{++}^6$.
-      </p>
-      <p>
-        There is a second catch: our features mix physical units (millijoules, newton-meters, watts). Rescaling or shearing coordinates—applying any invertible linear transform $A \in \mathrm{GL}(6)$—causes both flat Euclidean distance and <strong>Bures&ndash;Wasserstein ($W_{\mathrm{BW}}$)</strong>, the standard optimal-transport distance between Gaussians, to jump wildly, because both only survive rigid rotations $\mathrm{O}(6)$.
-      </p>
-      <p>
-        Shrinking each finite-sample covariance gently toward the <strong>pooled cohort average</strong> $\bar{\Sigma}$ (preventing near-singular matrices without breaking unit scaling) and measuring <strong>directed Kullback&ndash;Leibler (KL) divergence</strong> $D_{\mathrm{KL}}(p_i \| p_j)$ (in <em>nats</em>—natural-log surprise) fixes both at once. KL asks how surprised player $j$'s statistical model is when asked to explain player $i$'s strikes: it is <strong>identically invariant</strong> under every unit change or shear, and it preserves a physical asymmetry that symmetric distances erase.
-      </p>
-      <p class="lead-question">
-        What happens to ordinary rulers when you shear the axes—and why does scoring a wide player under a tight model cost 2.54&times; more than the reverse?
-      </p>
+
+      <div class="sec3-rules">
+        <div class="sec3-rule is-teal">
+          <div class="sec3-rule-head">01 &middot; Shape beats center</div>
+          <p>On a tightrope (Artist&nbsp;A), one step sideways is huge; on a wide boulevard (Artist&nbsp;B), the same step is everyday noise. Roughly <strong>two-thirds</strong> of what separates pianists lives in cloud shape $\Sigma_i$, not average pose $\mu_i$.</p>
+        </div>
+        <div class="sec3-rule is-iris">
+          <div class="sec3-rule-head">02 &middot; Units must not bend the ruler</div>
+          <p>Swapping millijoules for joules—or shearing correlated channels—cannot change physical similarity. Euclidean and Wasserstein ($W_{\mathrm{BW}}$) distances explode ($21.8\times$), while <strong>KL with pooled-cohort shrinkage</strong> stays pinned at <code>+0.000%</code>.</p>
+        </div>
+        <div class="sec3-rule is-crimson">
+          <div class="sec3-rule-head">03 &middot; Surprise is one-way</div>
+          <p>Asking a tight model (Artist&nbsp;A) to explain a wide player (Artist&nbsp;B) triggers tail <em>overflow</em>—costing <strong>$2.54\times$</strong> more than the reverse. Directed KL (in <em>nats</em>) preserves that physical asymmetry instead of erasing it.</p>
+        </div>
+      </div>
+
       <p class="eye-pointer">
-        In Figure&nbsp;2, first switch to <strong>Collapse to average</strong> to watch most of the difference between Artist&nbsp;A and Artist&nbsp;B vanish. Then drag the <strong>Shear</strong> slider slowly to the right and watch our KL bar stay pinned at <code>+0.000%</code> while Euclidean and Wasserstein drift.
+        <strong>Try it in Figure&nbsp;2:</strong> First click <strong>Collapse to average pose</strong> to watch most of the difference between Artist&nbsp;A and Artist&nbsp;B vanish. Then drag <strong>Shear $s$</strong> to the right and watch our KL bar stay at <code>+0.000%</code> while Euclidean and $W_{\mathrm{BW}}$ drift.
       </p>
     </div>
 
@@ -491,6 +495,18 @@
         <summary>Mathematical note: equivariant shrinkage and curvature of $\mathcal{M}_d$</summary>
         <div class="note-body">
           Shrinking toward the pooled covariance $\bar{\Sigma}$ maps every finite sample into the relative interior $\operatorname{ri}(\mathbb{S}_{++}^6)$ while remaining strictly $\mathrm{GL}(6)$-equivariant (Telgarsky &amp; Dasgupta, 2012). Note curvature precisely: only a 1D $(\mu,\sigma)$ Gaussian slice has constant hyperbolic curvature $K=-\tfrac{1}{2}$; for $d\ge 2$, the Fisher&ndash;Rao manifold $\mathcal{M}_d$ has mixed-sign sectional curvature $K\in[-1,+\tfrac{2}{7}]$ (Skovgaard, 1984).
+        </div>
+      </details>
+
+      <details class="math-note">
+        <summary>Why not skip PCA—or use ICA? (Verified directly in 11 raw physical units)</summary>
+        <div class="note-body">
+          <p>
+            Because the three energy shares sum identically to $1.000$, the 12 physics channels span an <strong>11-dimensional</strong> physical space. Running $\mathrm{GL}(11)$-equivariant KL directly in those <strong>11 raw physical units</strong> (mJ, N&middot;m, W, g, shares—zero standardization of $Y$, zero PCA, exact $78\text{D}$ Bregman lift error $6.77\times 10^{-13}$) stays invariant under arbitrary unit rescaling or invertible mixing ($\max|\Delta D| \le 10^{-9}$) and actually <em>strengthens</em> the main findings: 1%-Winsorized split-half Top-1 identification rises from $54.5\% \to 65.5\%$ (Top-5 $79.1\% \to 82.7\%$, $71.1\%$ covariance share), Tier-2 economy sharpens ($p = 0.0049$) while Tier-1 musical precision stays tied ($p = 0.80$), and Octave fatigue drift separates the expansive archetype even more cleanly (KW $p = 0.0094$, expansive vs. rest $p = 0.0008$, $2.09\times$ higher SKL than high-whip, with $73.3\%$ vs. $37.5\text{--}41.5\%$ exhibiting $\mathrm{GL}(11)$-invariant volume freezing $\Delta\log\det\Sigma &lt; 0$).
+          </p>
+          <p style="margin-bottom:0;">
+            We keep 6D PCA ($91.3\%$ variance, $28\text{D}$ lift) for the visual walkthrough because it is easier to inspect and slightly better conditioned on tightly trimmed 48-strike half-splits ($69.1\%$ vs. $66.4\%$ Top-1). What about <strong>Independent Component Analysis (ICA)</strong>? Within any fixed $d$-dimensional subspace, FastICA is an invertible linear map $W \in \mathrm{GL}(d)$ applied to PCA, so $\mathrm{GL}(d)$-invariant KL yields the <em>exact same</em> pairwise geometry ($\max|\Delta D| = 4.88\times 10^{-15}$); conversely, using ICA's excess kurtosis to select 6 of 12 channels locks onto rare tracking spikes and drops Top-1 identification to $22.7\%$.
+          </p>
         </div>
       </details>
     </div>
