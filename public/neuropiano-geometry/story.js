@@ -698,10 +698,10 @@
 
       // 4 tangent planes H_c(x) = 2 s_c x - s_c^2 + w_c
       const s1d = [
-        { x: -0.82, w: 0.14 + 1.15 * alpha * Math.log((13 / 110) / 0.25), col: INK.crimson, code: "C1" },
-        { x: -0.05, w: 0.09 + 1.15 * alpha * Math.log((47 / 110) / 0.25), col: INK.ochre, code: "C2" },
-        { x: 0.34,  w: -0.04 + 1.15 * alpha * Math.log((23 / 110) / 0.25), col: INK.teal, code: "C3" },
-        { x: 0.80,  w: 0.05 + 1.15 * alpha * Math.log((27 / 110) / 0.25), col: INK.plum, code: "C4" },
+        { x: -0.82, w: 0.14 + 1.15 * alpha * Math.log((22 / 110) / 0.25), col: INK.crimson, code: "P1" },
+        { x: -0.05, w: 0.09 + 1.15 * alpha * Math.log((26 / 110) / 0.25), col: INK.ochre, code: "P2" },
+        { x: 0.34,  w: -0.04 + 1.15 * alpha * Math.log((37 / 110) / 0.25), col: INK.teal, code: "P3" },
+        { x: 0.80,  w: 0.05 + 1.15 * alpha * Math.log((25 / 110) / 0.25), col: INK.plum, code: "P4" },
       ];
       s1d.forEach(s => {
         cp.strokeStyle = s.col; cp.lineWidth = 1.4; cp.globalAlpha = 0.78;
@@ -733,7 +733,7 @@
       }
       cp.font = "500 10.5px 'IBM Plex Mono', monospace";
       cp.fillStyle = INK.ink3;
-      cp.fillText("Projected 1D Power cells (upper envelope)", 16, hp - 24);
+      cp.fillText("1D Power cells (upper envelope)", 16, 18);
     }
 
     function animateTo(mTarget, aTarget) {
@@ -773,6 +773,117 @@
       targetAlpha = alpha;
       alphaVal.textContent = alpha.toFixed(2);
       render();
+    });
+    render();
+    window.__redrawFig3 = render;
+  }
+
+  // ========================================================================
+  // FIGURE 2a: FIVE REAL PIANISTS OVERLAPPING DOT-ROWS (A2 RESIDUAL KE)
+  // ========================================================================
+  function initDotRows() {
+    const cv = setupCanvas("canvas-f2-dots");
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const readout = document.getElementById("f2d-readout");
+
+    const PLAYERS = [
+      { label: "Player 1", mu: -560, sd: 522, col: INK.teal, vals: [-1498,-1346,-805,-1116,214,491,-774,-795,-1062,-821,-568,-537,-218,-211,-760,-328,-552,-290,-977,-843,-779,-373,-833,-908,-1202,-937,-1159,-1244,-721,-353,-1277,-1525,-1233,-646,51,201,-661,-828,295,78,1274,515,-239,-559,-115,-179,-433,-767,-1088,-1258,-1263,-990,-348,-347,-477,-507,-900,-400,-29,-192,-535,-82,-35,-402,-649,-188,-792,-638,-301,141,-673,-665,-1193,-714,-861,-755,-905,-625,-818,-1035,-715,-967,-572,-424,-1134,-983,266,510,486,-133,-679,-1184,527,345,-578,-659,-921,-1222] },
+      { label: "Player 2", mu: -811, sd: 952, col: INK.teal, vals: [-449,-670,-490,-1128,-781,-843,-393,-988,-373,-1069,-1900,-1664,147,608,-1125,-118,1171,385,-1838,-2610,-336,-1614,-1271,-1126,-1125,241,-297,279,-307,2423,-576,-969,-1936,-1467,552,2226,-532,-386,-383,-720,-614,-275,-701,-128,-1451,-1263,-1145,-1028,-870,-1083,-1056,-2958,-1233,-2120,-1360,-1528,-1788,-292,-609,-959,-538,-634,408,-129,-2621,-32,203,-425,-1514,-1922,772,-2117,-1848,-1415,-436,575,10,-221,-1894,-1022,-913,-431,-936,522,-1581,-1959,-2449,-2129,-1291,-1537,-1144,-2301,-605] },
+      { label: "Player 3", mu: -955, sd: 1205, col: INK.plum, vals: [-1438,-1606,-2625,-2236,-1992,843,-1767,-2667,-826,-2845,1097,1251,-1680,-362,-1656,-2990,21,148,-2377,-3098,-1258,-161,-1081,-634,-1707,-467,-996,-1932,-529,-431,-2056,-2830,-2261,157,159,167,-1533,-1239,-385,-3097,528,756,105,-756,-667,-1078,1570,1642,-756,-1052,-1651,-2025,-1556,-665,-377,-2602,-1389,-2963,-544,79,-2825,66,-1252,-3076,1129,1222,-3135,-984,-1584,-1178,-1325,-1733,-3135,-277,-1302,-1195,-874,503,683,-2511,-1745,499,944,-166,-640,-662,-1095,1146,-85,28,-907,-755,-1999,-1309,-126,355,-1046,-940] },
+      { label: "Player 4", mu: 452, sd: 1693, col: INK.ochre, vals: [-967,-472,-1856,-1094,-465,-665,386,-1492,110,-1090,962,2788,490,-1003,3005,615,5617,5247,3541,2299,251,2840,32,1416,-98,2110,742,1035,224,-807,-363,-1150,569,267,-1487,-479,-1383,-816,2928,1613,-733,383,-2289,-1017,-112,2736,-1670,-748,-21,232,-930,727,524,570,-1302,-311,976,388,1723,3100,-485,134,512,2522,5894,5307,870,223,-517,3610,-1178,-213,-1970,1466,-113,2440,1073,347,-1209,697,1103,564,-1385,-515,-1618,-947,86,794,1133,1711,-1129,-730,125,2751,-637,-2,-1217,-790] },
+      { label: "Player 5", mu: 1054, sd: 2534, col: INK.crimson, vals: [-704,-712,-1806,-2438,6039,6438,-3309,-159,774,-2202,1219,1714,-3427,-379,633,85,1787,2415,-3427,600,-753,-965,3583,3472,-150,-511,2688,1166,832,3063,-2054,-490,589,447,1585,4728,-1339,207,1876,3063,-1828,2659,1974,-201,6438,6438,-1330,188,-637,-681,-492,-1719,4325,3955,-3427,378,3121,1022,2524,2205,-3427,292,1225,-533,847,813,-3427,640,1307,23,4720,4764,1042,-102,2502,1251,3606,5221,-2578,672,789,1112,6193,4642,-1140,-588,1192,6438,1546,1410,-1959,1986,6438,6438,465,189,1237,-1029] },
+    ];
+    const EXPECT_MU = [-2200, -1000, 150, 1350, 2600];
+
+    let blend = 1.0, target = 1.0, animId = null;
+    const rng = mulberry32(777);
+    const jitters = PLAYERS.map(p => p.vals.map(() => (rng() - 0.5) * 16));
+    const synOffsets = PLAYERS.map(p => p.vals.map(() => randn(rng) * 240));
+
+    function render() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = INK.paper; ctx.fillRect(0, 0, w, h);
+
+      const padL = 96, padR = 128, padT = 24, padB = 40;
+      const plotW = w - padL - padR;
+      const xmin = -3600, xmax = 6600;
+      const toX = v => padL + ((v - xmin) / (xmax - xmin)) * plotW;
+
+      // Grid & zero hairline
+      [-3000, -1500, 0, 1500, 3000, 4500, 6000].forEach(tick => {
+        const x = toX(tick);
+        ctx.strokeStyle = tick === 0 ? "rgba(27,26,41,0.34)" : "rgba(27,26,41,0.08)";
+        ctx.lineWidth = tick === 0 ? 1.2 : 1;
+        ctx.beginPath(); ctx.moveTo(x, padT - 4); ctx.lineTo(x, h - padB); ctx.stroke();
+        ctx.font = "400 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink3;
+        ctx.textAlign = "center";
+        ctx.fillText((tick > 0 ? "+" : "") + tick.toLocaleString(), x, h - padB + 16);
+      });
+      ctx.fillStyle = INK.ink3;
+      ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+      ctx.fillText("Residual peak kinetic energy (mJ, actual minus note baseline)", padL + plotW * 0.5, h - 6);
+
+      const rowH = (h - padT - padB) / PLAYERS.length;
+      PLAYERS.forEach((p, idx) => {
+        const cy = padT + rowH * (idx + 0.5);
+        // Subtle row baseline
+        ctx.strokeStyle = "rgba(27,26,41,0.09)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+
+        // Dots
+        ctx.fillStyle = p.col;
+        p.vals.forEach((rv, j) => {
+          const ev = EXPECT_MU[idx] + synOffsets[idx][j];
+          const v = ev + (rv - ev) * blend;
+          const x = toX(Math.max(xmin, Math.min(xmax, v)));
+          ctx.globalAlpha = 0.42;
+          ctx.beginPath(); ctx.arc(x, cy + jitters[idx][j], 2.7, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Mean tick
+        const mu = EXPECT_MU[idx] + (p.mu - EXPECT_MU[idx]) * blend;
+        const mx = toX(mu);
+        ctx.strokeStyle = INK.ink; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(mx, cy - 12); ctx.lineTo(mx, cy + 12); ctx.stroke();
+
+        // Labels
+        ctx.textAlign = "right";
+        ctx.font = "500 12px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink;
+        ctx.fillText(p.label, padL - 12, cy + 4);
+
+        ctx.textAlign = "left";
+        ctx.font = "500 11.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = p.col;
+        const sdShow = Math.round(240 + (p.sd - 240) * blend);
+        ctx.fillText(`SD ${sdShow.toLocaleString()} mJ`, w - padR + 12, cy + 4);
+      });
+      ctx.textAlign = "left";
+
+      if (readout) {
+        readout.textContent = blend > 0.5
+          ? "Real data · 4.9× spread difference, overlapping centers"
+          : "Hypothetical · separate tight clumps (not what we found)";
+      }
+    }
+
+    document.querySelectorAll("#f2d-tabs .tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#f2d-tabs .tab-btn").forEach(x => x.classList.remove("is-active"));
+        b.classList.add("is-active");
+        target = b.dataset.mode === "real" ? 1.0 : 0.0;
+        if (animId) cancelAnimationFrame(animId);
+        function tick() {
+          blend += (target - blend) * 0.14;
+          render();
+          if (Math.abs(target - blend) > 0.005) animId = requestAnimationFrame(tick);
+          else { blend = target; render(); animId = null; }
+        }
+        animId = requestAnimationFrame(tick);
+      });
     });
     render();
   }
@@ -990,6 +1101,117 @@
     });
 
     render();
+    window.__redrawFig3 = render;
+  }
+
+  // ========================================================================
+  // FIGURE 2a: FIVE REAL PIANISTS OVERLAPPING DOT-ROWS (A2 RESIDUAL KE)
+  // ========================================================================
+  function initDotRows() {
+    const cv = setupCanvas("canvas-f2-dots");
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const readout = document.getElementById("f2d-readout");
+
+    const PLAYERS = [
+      { label: "Player 1", mu: -560, sd: 522, col: INK.teal, vals: [-1498,-1346,-805,-1116,214,491,-774,-795,-1062,-821,-568,-537,-218,-211,-760,-328,-552,-290,-977,-843,-779,-373,-833,-908,-1202,-937,-1159,-1244,-721,-353,-1277,-1525,-1233,-646,51,201,-661,-828,295,78,1274,515,-239,-559,-115,-179,-433,-767,-1088,-1258,-1263,-990,-348,-347,-477,-507,-900,-400,-29,-192,-535,-82,-35,-402,-649,-188,-792,-638,-301,141,-673,-665,-1193,-714,-861,-755,-905,-625,-818,-1035,-715,-967,-572,-424,-1134,-983,266,510,486,-133,-679,-1184,527,345,-578,-659,-921,-1222] },
+      { label: "Player 2", mu: -811, sd: 952, col: INK.teal, vals: [-449,-670,-490,-1128,-781,-843,-393,-988,-373,-1069,-1900,-1664,147,608,-1125,-118,1171,385,-1838,-2610,-336,-1614,-1271,-1126,-1125,241,-297,279,-307,2423,-576,-969,-1936,-1467,552,2226,-532,-386,-383,-720,-614,-275,-701,-128,-1451,-1263,-1145,-1028,-870,-1083,-1056,-2958,-1233,-2120,-1360,-1528,-1788,-292,-609,-959,-538,-634,408,-129,-2621,-32,203,-425,-1514,-1922,772,-2117,-1848,-1415,-436,575,10,-221,-1894,-1022,-913,-431,-936,522,-1581,-1959,-2449,-2129,-1291,-1537,-1144,-2301,-605] },
+      { label: "Player 3", mu: -955, sd: 1205, col: INK.plum, vals: [-1438,-1606,-2625,-2236,-1992,843,-1767,-2667,-826,-2845,1097,1251,-1680,-362,-1656,-2990,21,148,-2377,-3098,-1258,-161,-1081,-634,-1707,-467,-996,-1932,-529,-431,-2056,-2830,-2261,157,159,167,-1533,-1239,-385,-3097,528,756,105,-756,-667,-1078,1570,1642,-756,-1052,-1651,-2025,-1556,-665,-377,-2602,-1389,-2963,-544,79,-2825,66,-1252,-3076,1129,1222,-3135,-984,-1584,-1178,-1325,-1733,-3135,-277,-1302,-1195,-874,503,683,-2511,-1745,499,944,-166,-640,-662,-1095,1146,-85,28,-907,-755,-1999,-1309,-126,355,-1046,-940] },
+      { label: "Player 4", mu: 452, sd: 1693, col: INK.ochre, vals: [-967,-472,-1856,-1094,-465,-665,386,-1492,110,-1090,962,2788,490,-1003,3005,615,5617,5247,3541,2299,251,2840,32,1416,-98,2110,742,1035,224,-807,-363,-1150,569,267,-1487,-479,-1383,-816,2928,1613,-733,383,-2289,-1017,-112,2736,-1670,-748,-21,232,-930,727,524,570,-1302,-311,976,388,1723,3100,-485,134,512,2522,5894,5307,870,223,-517,3610,-1178,-213,-1970,1466,-113,2440,1073,347,-1209,697,1103,564,-1385,-515,-1618,-947,86,794,1133,1711,-1129,-730,125,2751,-637,-2,-1217,-790] },
+      { label: "Player 5", mu: 1054, sd: 2534, col: INK.crimson, vals: [-704,-712,-1806,-2438,6039,6438,-3309,-159,774,-2202,1219,1714,-3427,-379,633,85,1787,2415,-3427,600,-753,-965,3583,3472,-150,-511,2688,1166,832,3063,-2054,-490,589,447,1585,4728,-1339,207,1876,3063,-1828,2659,1974,-201,6438,6438,-1330,188,-637,-681,-492,-1719,4325,3955,-3427,378,3121,1022,2524,2205,-3427,292,1225,-533,847,813,-3427,640,1307,23,4720,4764,1042,-102,2502,1251,3606,5221,-2578,672,789,1112,6193,4642,-1140,-588,1192,6438,1546,1410,-1959,1986,6438,6438,465,189,1237,-1029] },
+    ];
+    const EXPECT_MU = [-2200, -1000, 150, 1350, 2600];
+
+    let blend = 1.0, target = 1.0, animId = null;
+    const rng = mulberry32(777);
+    const jitters = PLAYERS.map(p => p.vals.map(() => (rng() - 0.5) * 16));
+    const synOffsets = PLAYERS.map(p => p.vals.map(() => randn(rng) * 240));
+
+    function render() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = INK.paper; ctx.fillRect(0, 0, w, h);
+
+      const padL = 96, padR = 128, padT = 24, padB = 40;
+      const plotW = w - padL - padR;
+      const xmin = -3600, xmax = 6600;
+      const toX = v => padL + ((v - xmin) / (xmax - xmin)) * plotW;
+
+      // Grid & zero hairline
+      [-3000, -1500, 0, 1500, 3000, 4500, 6000].forEach(tick => {
+        const x = toX(tick);
+        ctx.strokeStyle = tick === 0 ? "rgba(27,26,41,0.34)" : "rgba(27,26,41,0.08)";
+        ctx.lineWidth = tick === 0 ? 1.2 : 1;
+        ctx.beginPath(); ctx.moveTo(x, padT - 4); ctx.lineTo(x, h - padB); ctx.stroke();
+        ctx.font = "400 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink3;
+        ctx.textAlign = "center";
+        ctx.fillText((tick > 0 ? "+" : "") + tick.toLocaleString(), x, h - padB + 16);
+      });
+      ctx.fillStyle = INK.ink3;
+      ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+      ctx.fillText("Residual peak kinetic energy (mJ, actual minus note baseline)", padL + plotW * 0.5, h - 6);
+
+      const rowH = (h - padT - padB) / PLAYERS.length;
+      PLAYERS.forEach((p, idx) => {
+        const cy = padT + rowH * (idx + 0.5);
+        // Subtle row baseline
+        ctx.strokeStyle = "rgba(27,26,41,0.09)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+
+        // Dots
+        ctx.fillStyle = p.col;
+        p.vals.forEach((rv, j) => {
+          const ev = EXPECT_MU[idx] + synOffsets[idx][j];
+          const v = ev + (rv - ev) * blend;
+          const x = toX(Math.max(xmin, Math.min(xmax, v)));
+          ctx.globalAlpha = 0.42;
+          ctx.beginPath(); ctx.arc(x, cy + jitters[idx][j], 2.7, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Mean tick
+        const mu = EXPECT_MU[idx] + (p.mu - EXPECT_MU[idx]) * blend;
+        const mx = toX(mu);
+        ctx.strokeStyle = INK.ink; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(mx, cy - 12); ctx.lineTo(mx, cy + 12); ctx.stroke();
+
+        // Labels
+        ctx.textAlign = "right";
+        ctx.font = "500 12px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink;
+        ctx.fillText(p.label, padL - 12, cy + 4);
+
+        ctx.textAlign = "left";
+        ctx.font = "500 11.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = p.col;
+        const sdShow = Math.round(240 + (p.sd - 240) * blend);
+        ctx.fillText(`SD ${sdShow.toLocaleString()} mJ`, w - padR + 12, cy + 4);
+      });
+      ctx.textAlign = "left";
+
+      if (readout) {
+        readout.textContent = blend > 0.5
+          ? "Real data · 4.9× spread difference, overlapping centers"
+          : "Hypothetical · separate tight clumps (not what we found)";
+      }
+    }
+
+    document.querySelectorAll("#f2d-tabs .tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#f2d-tabs .tab-btn").forEach(x => x.classList.remove("is-active"));
+        b.classList.add("is-active");
+        target = b.dataset.mode === "real" ? 1.0 : 0.0;
+        if (animId) cancelAnimationFrame(animId);
+        function tick() {
+          blend += (target - blend) * 0.14;
+          render();
+          if (Math.abs(target - blend) > 0.005) animId = requestAnimationFrame(tick);
+          else { blend = target; render(); animId = null; }
+        }
+        animId = requestAnimationFrame(tick);
+      });
+    });
+    render();
   }
 
   // ========================================================================
@@ -1002,7 +1224,7 @@
 
     const ARCH_DATA = [
       {
-        label: "P1 · Heavy Low-Whip Torso (n = 22)", col: INK.crimson, covShare: "73.2% cov share",
+        label: "P1 · Heavy Low-Whip Torso (n = 22)", col: INK.crimson, covShare: "71–76% gap in Σ",
         srcMu: [-0.88, 0.36], srcCov: [[2.05, 0.52], [0.52, 1.48]],
         refMu: [0.54, -0.26], refCov: [[0.56, -0.10], [-0.10, 0.48]],
         bars: [
@@ -1012,10 +1234,10 @@
           ["Teacher issues (vs. max)", 1.000, INK.plum],
           ["Felt mass (vs. max)", 1.000, INK.plum],
         ],
-        note: "<strong>Strict Pareto retrieval:</strong> Every non-frontier pianist matches strictly better peers inside P1 (<strong>0% worse</strong> across all 312 pairs cohort-wide). Low Q35 joint support (1 / 22) reflects sample size, not a proven physiological ceiling."
+        note: "<strong>Same-cell Pareto peers:</strong> Non-frontier pianists inside P1 match strictly better P1 peers (joint Q35 exemplars: <strong>1 / 22</strong>). Low count reflects sample size, not a physiological dead end."
       },
       {
-        label: "P2 · Light High-Whip Torso (n = 26)", col: INK.ochre, covShare: "73.2% cov share",
+        label: "P2 · Light High-Whip Torso (n = 26)", col: INK.ochre, covShare: "71–76% gap in Σ",
         srcMu: [-0.42, 0.26], srcCov: [[1.42, 0.35], [0.35, 1.12]],
         refMu: [0.34, -0.16], refCov: [[0.48, -0.06], [-0.06, 0.44]],
         bars: [
@@ -1028,7 +1250,7 @@
         note: "<strong>Lowest felt mass (0.87 g) &amp; highest whip (9.48):</strong> Lower active power (182.5 vs. 232.5) and fewer teacher flags (39.0 vs. 56.0) than P1. Q35 joint exemplars inside P2: <strong>2 / 26</strong>."
       },
       {
-        label: "P3 · Heavy Low-Whip Arm-Shared (n = 37)", col: INK.teal, covShare: "73.2% cov share",
+        label: "P3 · Heavy Low-Whip Arm-Shared (n = 37)", col: INK.teal, covShare: "71–76% gap in Σ",
         srcMu: [-0.28, -0.16], srcCov: [[1.02, -0.14], [-0.14, 0.88]],
         refMu: [0.22, 0.14], refCov: [[0.38, -0.08], [-0.08, 0.34]],
         bars: [
@@ -1041,7 +1263,7 @@
         note: "<strong>Largest routing group (n = 37):</strong> Shifting ~2% kinetic share to the upper arm lowers held-out KE/v² to 6,541 (−29% vs. P1). Q35 joint exemplars inside P3: <strong>3 / 37</strong>."
       },
       {
-        label: "P4 · Light High-Whip Arm-Shared (n = 25)", col: INK.plum, covShare: "73.2% cov share",
+        label: "P4 · Light High-Whip Arm-Shared (n = 25)", col: INK.plum, covShare: "71–76% gap in Σ",
         srcMu: [-0.40, 0.18], srcCov: [[1.32, -0.30], [-0.30, 1.08]],
         refMu: [0.32, -0.14], refCov: [[0.44, -0.12], [-0.12, 0.40]],
         bars: [
@@ -1175,6 +1397,117 @@
 
     buildParticles();
     updateSidePanel();
+    render();
+    window.__redrawFig3 = render;
+  }
+
+  // ========================================================================
+  // FIGURE 2a: FIVE REAL PIANISTS OVERLAPPING DOT-ROWS (A2 RESIDUAL KE)
+  // ========================================================================
+  function initDotRows() {
+    const cv = setupCanvas("canvas-f2-dots");
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const readout = document.getElementById("f2d-readout");
+
+    const PLAYERS = [
+      { label: "Player 1", mu: -560, sd: 522, col: INK.teal, vals: [-1498,-1346,-805,-1116,214,491,-774,-795,-1062,-821,-568,-537,-218,-211,-760,-328,-552,-290,-977,-843,-779,-373,-833,-908,-1202,-937,-1159,-1244,-721,-353,-1277,-1525,-1233,-646,51,201,-661,-828,295,78,1274,515,-239,-559,-115,-179,-433,-767,-1088,-1258,-1263,-990,-348,-347,-477,-507,-900,-400,-29,-192,-535,-82,-35,-402,-649,-188,-792,-638,-301,141,-673,-665,-1193,-714,-861,-755,-905,-625,-818,-1035,-715,-967,-572,-424,-1134,-983,266,510,486,-133,-679,-1184,527,345,-578,-659,-921,-1222] },
+      { label: "Player 2", mu: -811, sd: 952, col: INK.teal, vals: [-449,-670,-490,-1128,-781,-843,-393,-988,-373,-1069,-1900,-1664,147,608,-1125,-118,1171,385,-1838,-2610,-336,-1614,-1271,-1126,-1125,241,-297,279,-307,2423,-576,-969,-1936,-1467,552,2226,-532,-386,-383,-720,-614,-275,-701,-128,-1451,-1263,-1145,-1028,-870,-1083,-1056,-2958,-1233,-2120,-1360,-1528,-1788,-292,-609,-959,-538,-634,408,-129,-2621,-32,203,-425,-1514,-1922,772,-2117,-1848,-1415,-436,575,10,-221,-1894,-1022,-913,-431,-936,522,-1581,-1959,-2449,-2129,-1291,-1537,-1144,-2301,-605] },
+      { label: "Player 3", mu: -955, sd: 1205, col: INK.plum, vals: [-1438,-1606,-2625,-2236,-1992,843,-1767,-2667,-826,-2845,1097,1251,-1680,-362,-1656,-2990,21,148,-2377,-3098,-1258,-161,-1081,-634,-1707,-467,-996,-1932,-529,-431,-2056,-2830,-2261,157,159,167,-1533,-1239,-385,-3097,528,756,105,-756,-667,-1078,1570,1642,-756,-1052,-1651,-2025,-1556,-665,-377,-2602,-1389,-2963,-544,79,-2825,66,-1252,-3076,1129,1222,-3135,-984,-1584,-1178,-1325,-1733,-3135,-277,-1302,-1195,-874,503,683,-2511,-1745,499,944,-166,-640,-662,-1095,1146,-85,28,-907,-755,-1999,-1309,-126,355,-1046,-940] },
+      { label: "Player 4", mu: 452, sd: 1693, col: INK.ochre, vals: [-967,-472,-1856,-1094,-465,-665,386,-1492,110,-1090,962,2788,490,-1003,3005,615,5617,5247,3541,2299,251,2840,32,1416,-98,2110,742,1035,224,-807,-363,-1150,569,267,-1487,-479,-1383,-816,2928,1613,-733,383,-2289,-1017,-112,2736,-1670,-748,-21,232,-930,727,524,570,-1302,-311,976,388,1723,3100,-485,134,512,2522,5894,5307,870,223,-517,3610,-1178,-213,-1970,1466,-113,2440,1073,347,-1209,697,1103,564,-1385,-515,-1618,-947,86,794,1133,1711,-1129,-730,125,2751,-637,-2,-1217,-790] },
+      { label: "Player 5", mu: 1054, sd: 2534, col: INK.crimson, vals: [-704,-712,-1806,-2438,6039,6438,-3309,-159,774,-2202,1219,1714,-3427,-379,633,85,1787,2415,-3427,600,-753,-965,3583,3472,-150,-511,2688,1166,832,3063,-2054,-490,589,447,1585,4728,-1339,207,1876,3063,-1828,2659,1974,-201,6438,6438,-1330,188,-637,-681,-492,-1719,4325,3955,-3427,378,3121,1022,2524,2205,-3427,292,1225,-533,847,813,-3427,640,1307,23,4720,4764,1042,-102,2502,1251,3606,5221,-2578,672,789,1112,6193,4642,-1140,-588,1192,6438,1546,1410,-1959,1986,6438,6438,465,189,1237,-1029] },
+    ];
+    const EXPECT_MU = [-2200, -1000, 150, 1350, 2600];
+
+    let blend = 1.0, target = 1.0, animId = null;
+    const rng = mulberry32(777);
+    const jitters = PLAYERS.map(p => p.vals.map(() => (rng() - 0.5) * 16));
+    const synOffsets = PLAYERS.map(p => p.vals.map(() => randn(rng) * 240));
+
+    function render() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = INK.paper; ctx.fillRect(0, 0, w, h);
+
+      const padL = 96, padR = 128, padT = 24, padB = 40;
+      const plotW = w - padL - padR;
+      const xmin = -3600, xmax = 6600;
+      const toX = v => padL + ((v - xmin) / (xmax - xmin)) * plotW;
+
+      // Grid & zero hairline
+      [-3000, -1500, 0, 1500, 3000, 4500, 6000].forEach(tick => {
+        const x = toX(tick);
+        ctx.strokeStyle = tick === 0 ? "rgba(27,26,41,0.34)" : "rgba(27,26,41,0.08)";
+        ctx.lineWidth = tick === 0 ? 1.2 : 1;
+        ctx.beginPath(); ctx.moveTo(x, padT - 4); ctx.lineTo(x, h - padB); ctx.stroke();
+        ctx.font = "400 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink3;
+        ctx.textAlign = "center";
+        ctx.fillText((tick > 0 ? "+" : "") + tick.toLocaleString(), x, h - padB + 16);
+      });
+      ctx.fillStyle = INK.ink3;
+      ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+      ctx.fillText("Residual peak kinetic energy (mJ, actual minus note baseline)", padL + plotW * 0.5, h - 6);
+
+      const rowH = (h - padT - padB) / PLAYERS.length;
+      PLAYERS.forEach((p, idx) => {
+        const cy = padT + rowH * (idx + 0.5);
+        // Subtle row baseline
+        ctx.strokeStyle = "rgba(27,26,41,0.09)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+
+        // Dots
+        ctx.fillStyle = p.col;
+        p.vals.forEach((rv, j) => {
+          const ev = EXPECT_MU[idx] + synOffsets[idx][j];
+          const v = ev + (rv - ev) * blend;
+          const x = toX(Math.max(xmin, Math.min(xmax, v)));
+          ctx.globalAlpha = 0.42;
+          ctx.beginPath(); ctx.arc(x, cy + jitters[idx][j], 2.7, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Mean tick
+        const mu = EXPECT_MU[idx] + (p.mu - EXPECT_MU[idx]) * blend;
+        const mx = toX(mu);
+        ctx.strokeStyle = INK.ink; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(mx, cy - 12); ctx.lineTo(mx, cy + 12); ctx.stroke();
+
+        // Labels
+        ctx.textAlign = "right";
+        ctx.font = "500 12px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink;
+        ctx.fillText(p.label, padL - 12, cy + 4);
+
+        ctx.textAlign = "left";
+        ctx.font = "500 11.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = p.col;
+        const sdShow = Math.round(240 + (p.sd - 240) * blend);
+        ctx.fillText(`SD ${sdShow.toLocaleString()} mJ`, w - padR + 12, cy + 4);
+      });
+      ctx.textAlign = "left";
+
+      if (readout) {
+        readout.textContent = blend > 0.5
+          ? "Real data · 4.9× spread difference, overlapping centers"
+          : "Hypothetical · separate tight clumps (not what we found)";
+      }
+    }
+
+    document.querySelectorAll("#f2d-tabs .tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#f2d-tabs .tab-btn").forEach(x => x.classList.remove("is-active"));
+        b.classList.add("is-active");
+        target = b.dataset.mode === "real" ? 1.0 : 0.0;
+        if (animId) cancelAnimationFrame(animId);
+        function tick() {
+          blend += (target - blend) * 0.14;
+          render();
+          if (Math.abs(target - blend) > 0.005) animId = requestAnimationFrame(tick);
+          else { blend = target; render(); animId = null; }
+        }
+        animId = requestAnimationFrame(tick);
+      });
+    });
     render();
   }
 
@@ -1349,6 +1682,117 @@
 
     updateMeta();
     render();
+    window.__redrawFig3 = render;
+  }
+
+  // ========================================================================
+  // FIGURE 2a: FIVE REAL PIANISTS OVERLAPPING DOT-ROWS (A2 RESIDUAL KE)
+  // ========================================================================
+  function initDotRows() {
+    const cv = setupCanvas("canvas-f2-dots");
+    if (!cv) return;
+    const { ctx, w, h } = cv;
+    const readout = document.getElementById("f2d-readout");
+
+    const PLAYERS = [
+      { label: "Player 1", mu: -560, sd: 522, col: INK.teal, vals: [-1498,-1346,-805,-1116,214,491,-774,-795,-1062,-821,-568,-537,-218,-211,-760,-328,-552,-290,-977,-843,-779,-373,-833,-908,-1202,-937,-1159,-1244,-721,-353,-1277,-1525,-1233,-646,51,201,-661,-828,295,78,1274,515,-239,-559,-115,-179,-433,-767,-1088,-1258,-1263,-990,-348,-347,-477,-507,-900,-400,-29,-192,-535,-82,-35,-402,-649,-188,-792,-638,-301,141,-673,-665,-1193,-714,-861,-755,-905,-625,-818,-1035,-715,-967,-572,-424,-1134,-983,266,510,486,-133,-679,-1184,527,345,-578,-659,-921,-1222] },
+      { label: "Player 2", mu: -811, sd: 952, col: INK.teal, vals: [-449,-670,-490,-1128,-781,-843,-393,-988,-373,-1069,-1900,-1664,147,608,-1125,-118,1171,385,-1838,-2610,-336,-1614,-1271,-1126,-1125,241,-297,279,-307,2423,-576,-969,-1936,-1467,552,2226,-532,-386,-383,-720,-614,-275,-701,-128,-1451,-1263,-1145,-1028,-870,-1083,-1056,-2958,-1233,-2120,-1360,-1528,-1788,-292,-609,-959,-538,-634,408,-129,-2621,-32,203,-425,-1514,-1922,772,-2117,-1848,-1415,-436,575,10,-221,-1894,-1022,-913,-431,-936,522,-1581,-1959,-2449,-2129,-1291,-1537,-1144,-2301,-605] },
+      { label: "Player 3", mu: -955, sd: 1205, col: INK.plum, vals: [-1438,-1606,-2625,-2236,-1992,843,-1767,-2667,-826,-2845,1097,1251,-1680,-362,-1656,-2990,21,148,-2377,-3098,-1258,-161,-1081,-634,-1707,-467,-996,-1932,-529,-431,-2056,-2830,-2261,157,159,167,-1533,-1239,-385,-3097,528,756,105,-756,-667,-1078,1570,1642,-756,-1052,-1651,-2025,-1556,-665,-377,-2602,-1389,-2963,-544,79,-2825,66,-1252,-3076,1129,1222,-3135,-984,-1584,-1178,-1325,-1733,-3135,-277,-1302,-1195,-874,503,683,-2511,-1745,499,944,-166,-640,-662,-1095,1146,-85,28,-907,-755,-1999,-1309,-126,355,-1046,-940] },
+      { label: "Player 4", mu: 452, sd: 1693, col: INK.ochre, vals: [-967,-472,-1856,-1094,-465,-665,386,-1492,110,-1090,962,2788,490,-1003,3005,615,5617,5247,3541,2299,251,2840,32,1416,-98,2110,742,1035,224,-807,-363,-1150,569,267,-1487,-479,-1383,-816,2928,1613,-733,383,-2289,-1017,-112,2736,-1670,-748,-21,232,-930,727,524,570,-1302,-311,976,388,1723,3100,-485,134,512,2522,5894,5307,870,223,-517,3610,-1178,-213,-1970,1466,-113,2440,1073,347,-1209,697,1103,564,-1385,-515,-1618,-947,86,794,1133,1711,-1129,-730,125,2751,-637,-2,-1217,-790] },
+      { label: "Player 5", mu: 1054, sd: 2534, col: INK.crimson, vals: [-704,-712,-1806,-2438,6039,6438,-3309,-159,774,-2202,1219,1714,-3427,-379,633,85,1787,2415,-3427,600,-753,-965,3583,3472,-150,-511,2688,1166,832,3063,-2054,-490,589,447,1585,4728,-1339,207,1876,3063,-1828,2659,1974,-201,6438,6438,-1330,188,-637,-681,-492,-1719,4325,3955,-3427,378,3121,1022,2524,2205,-3427,292,1225,-533,847,813,-3427,640,1307,23,4720,4764,1042,-102,2502,1251,3606,5221,-2578,672,789,1112,6193,4642,-1140,-588,1192,6438,1546,1410,-1959,1986,6438,6438,465,189,1237,-1029] },
+    ];
+    const EXPECT_MU = [-2200, -1000, 150, 1350, 2600];
+
+    let blend = 1.0, target = 1.0, animId = null;
+    const rng = mulberry32(777);
+    const jitters = PLAYERS.map(p => p.vals.map(() => (rng() - 0.5) * 16));
+    const synOffsets = PLAYERS.map(p => p.vals.map(() => randn(rng) * 240));
+
+    function render() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = INK.paper; ctx.fillRect(0, 0, w, h);
+
+      const padL = 96, padR = 128, padT = 24, padB = 40;
+      const plotW = w - padL - padR;
+      const xmin = -3600, xmax = 6600;
+      const toX = v => padL + ((v - xmin) / (xmax - xmin)) * plotW;
+
+      // Grid & zero hairline
+      [-3000, -1500, 0, 1500, 3000, 4500, 6000].forEach(tick => {
+        const x = toX(tick);
+        ctx.strokeStyle = tick === 0 ? "rgba(27,26,41,0.34)" : "rgba(27,26,41,0.08)";
+        ctx.lineWidth = tick === 0 ? 1.2 : 1;
+        ctx.beginPath(); ctx.moveTo(x, padT - 4); ctx.lineTo(x, h - padB); ctx.stroke();
+        ctx.font = "400 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink3;
+        ctx.textAlign = "center";
+        ctx.fillText((tick > 0 ? "+" : "") + tick.toLocaleString(), x, h - padB + 16);
+      });
+      ctx.fillStyle = INK.ink3;
+      ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+      ctx.fillText("Residual peak kinetic energy (mJ, actual minus note baseline)", padL + plotW * 0.5, h - 6);
+
+      const rowH = (h - padT - padB) / PLAYERS.length;
+      PLAYERS.forEach((p, idx) => {
+        const cy = padT + rowH * (idx + 0.5);
+        // Subtle row baseline
+        ctx.strokeStyle = "rgba(27,26,41,0.09)"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(padL, cy); ctx.lineTo(w - padR, cy); ctx.stroke();
+
+        // Dots
+        ctx.fillStyle = p.col;
+        p.vals.forEach((rv, j) => {
+          const ev = EXPECT_MU[idx] + synOffsets[idx][j];
+          const v = ev + (rv - ev) * blend;
+          const x = toX(Math.max(xmin, Math.min(xmax, v)));
+          ctx.globalAlpha = 0.42;
+          ctx.beginPath(); ctx.arc(x, cy + jitters[idx][j], 2.7, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // Mean tick
+        const mu = EXPECT_MU[idx] + (p.mu - EXPECT_MU[idx]) * blend;
+        const mx = toX(mu);
+        ctx.strokeStyle = INK.ink; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(mx, cy - 12); ctx.lineTo(mx, cy + 12); ctx.stroke();
+
+        // Labels
+        ctx.textAlign = "right";
+        ctx.font = "500 12px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink;
+        ctx.fillText(p.label, padL - 12, cy + 4);
+
+        ctx.textAlign = "left";
+        ctx.font = "500 11.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = p.col;
+        const sdShow = Math.round(240 + (p.sd - 240) * blend);
+        ctx.fillText(`SD ${sdShow.toLocaleString()} mJ`, w - padR + 12, cy + 4);
+      });
+      ctx.textAlign = "left";
+
+      if (readout) {
+        readout.textContent = blend > 0.5
+          ? "Real data · 4.9× spread difference, overlapping centers"
+          : "Hypothetical · separate tight clumps (not what we found)";
+      }
+    }
+
+    document.querySelectorAll("#f2d-tabs .tab-btn").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#f2d-tabs .tab-btn").forEach(x => x.classList.remove("is-active"));
+        b.classList.add("is-active");
+        target = b.dataset.mode === "real" ? 1.0 : 0.0;
+        if (animId) cancelAnimationFrame(animId);
+        function tick() {
+          blend += (target - blend) * 0.14;
+          render();
+          if (Math.abs(target - blend) > 0.005) animId = requestAnimationFrame(tick);
+          else { blend = target; render(); animId = null; }
+        }
+        animId = requestAnimationFrame(tick);
+      });
+    });
+    render();
   }
 
   // ========================================================================
@@ -1470,8 +1914,23 @@
     initEquations();
     initChrome();
     initFig1();
+    initDotRows();
     initFig4();
     initFig5();
+
+    // Redraw collapsed-drawer equations & canvases cleanly on expand
+    document.querySelectorAll("details.math-note").forEach(d => {
+      d.addEventListener("toggle", () => {
+        if (d.open) {
+          requestAnimationFrame(() => {
+            window.dispatchEvent(new Event("resize"));
+            if (d.id === "drawer-lifting" && typeof window.__redrawFig3 === "function") {
+              window.__redrawFig3();
+            }
+          });
+        }
+      });
+    });
 
     fetch("data/figdata.json")
       .then(r => r.json())
