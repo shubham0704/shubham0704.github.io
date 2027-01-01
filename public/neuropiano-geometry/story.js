@@ -582,10 +582,10 @@
     if (!cvC || !cvP) return;
 
     const sites = [
-      { code: "C1", x: -0.78, y: 0.35, prior: 13 / 110, col: INK.crimson, baseW: 0.14 },
-      { code: "C2", x: -0.04, y: -0.06, prior: 47 / 110, col: INK.ochre, baseW: 0.09 },
-      { code: "C3", x: 0.32, y: 0.08, prior: 23 / 110, col: INK.teal, baseW: -0.04 },
-      { code: "C4", x: 0.72, y: -0.26, prior: 27 / 110, col: INK.plum, baseW: 0.05 },
+      { code: "P1", x: -0.78, y: 0.35, prior: 22 / 110, col: INK.crimson, baseW: 0.14 },
+      { code: "P2", x: -0.04, y: -0.06, prior: 26 / 110, col: INK.ochre, baseW: 0.09 },
+      { code: "P3", x: 0.32, y: 0.08, prior: 37 / 110, col: INK.teal, baseW: -0.04 },
+      { code: "P4", x: 0.72, y: -0.26, prior: 25 / 110, col: INK.plum, baseW: 0.05 },
     ];
     const pianists = fd && Array.isArray(fd.pianists) ? fd.pianists : [];
 
@@ -670,13 +670,13 @@
       const c3Tag = document.getElementById("f3-c3-tag");
       const ro = document.getElementById("f3-readout");
       if (c3Pct < 0.2) {
-        c3Tag.textContent = "C3 SWALLOWED (0 cells)";
+        c3Tag.textContent = "P3 SWALLOWED (0 cells)";
         c3Tag.style.color = INK.crimson;
-        ro.textContent = `Unscaled prior · α = ${alpha.toFixed(2)} · C3 vanishes into empty cell`;
+        ro.textContent = `Schematic · α = ${alpha.toFixed(2)} · P3 vanishes into empty cell`;
       } else {
-        c3Tag.textContent = `C3 alive (${c3Pct.toFixed(0)}% area)`;
+        c3Tag.textContent = `P3 alive (${c3Pct.toFixed(0)}% area)`;
         c3Tag.style.color = INK.teal;
-        ro.textContent = `${morph > 0.5 ? "Flat Power cells" : "Curved KL space"} · α = ${alpha.toFixed(2)} · C3 alive`;
+        ro.textContent = `${morph > 0.5 ? "Schematic Power cells" : "Schematic curved space"} · α = ${alpha.toFixed(2)} · P3 alive`;
       }
 
       // --- RIGHT CANVAS: 1D Parabola y = x^2 & Supporting Planes H_c(x) ---
@@ -778,182 +778,215 @@
   }
 
   // ========================================================================
-  // FIGURE 4: STRENUOUS OCTAVE FATIGUE (STILL BY DEFAULT, CALM STEPPING)
+  // FIGURE 4: 100% REAL VERIFIED DATA (HELD-OUT COST & NULL-CALIBRATED DRIFT)
   // ========================================================================
   function initFig4() {
     const cv = setupCanvas("canvas-f4");
     if (!cv) return;
     const { ctx, w, h } = cv;
 
-    const N = 48;
-    const rng = mulberry32(108);
-    const keC1 = Array.from({ length: N }, (_, i) => {
-      const f = i / (N - 1);
-      return 7400 * Math.pow(1 - 0.705 * f, 1.08) + (rng() - 0.5) * 420;
-    });
-    const keC4 = Array.from({ length: N }, (_, i) => {
-      const f = i / (N - 1);
-      return 3450 * (1 - 0.235 * f) + (rng() - 0.5) * 260;
-    });
-
-    let prog = 0.92, targetProg = 0.92, playing = false, animId = null;
-    const playBtn = document.getElementById("f4-play");
+    let view = "cost";
     const readout = document.getElementById("f4-readout");
     const tabs = Array.from(document.querySelectorAll("#f4-tabs .tab-btn"));
 
-    function render() {
+    const ROUTING = [
+      { code: "P1", sub: "Heavy Torso (n=22)", ke: 9158, pact: 232.5, iss: 56.0, col: INK.crimson },
+      { code: "P2", sub: "Light Torso (n=26)", ke: 8362, pact: 182.5, iss: 39.0, col: INK.ochre },
+      { code: "P3", sub: "Heavy Arm (n=37)",   ke: 6541, pact: 219.6, iss: 38.0, col: INK.teal },
+      { code: "P4", sub: "Light Arm (n=25)",   ke: 5676, pact: 185.8, iss: 34.5, col: INK.plum },
+    ];
+
+    const DRIFT = [
+      { group: "Arpeggio (eq. ~4 ch/3rd)", obs: 18.28, nul: 18.09, exc: -0.01, col: INK.teal },
+      { group: "Octave (A1 linear)",       obs: 12.83, nul: 8.37,  exc: 4.53,  col: INK.crimson },
+      { group: "Octave (1-hot register)",  obs: 13.07, nul: 8.89,  exc: 4.28,  col: INK.plum },
+    ];
+
+    function drawBarPanel(x0, x1, title, subtitle, maxV, ticks, items, valKey, fmt) {
+      const yTop = 58, yBot = h - 54;
+      const pw = x1 - x0, ph = yBot - yTop;
+
+      ctx.font = "600 12px 'IBM Plex Sans', sans-serif";
+      ctx.fillStyle = INK.ink;
+      ctx.fillText(title, x0, 22);
+      ctx.font = "400 10.5px 'IBM Plex Mono', monospace";
+      ctx.fillStyle = INK.ink3;
+      ctx.fillText(subtitle, x0, 39);
+
+      // Horizontal grid
+      ctx.strokeStyle = INK.rule; ctx.lineWidth = 1;
+      ticks.forEach(v => {
+        const y = yBot - (v / maxV) * ph;
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+        ctx.font = "400 10px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink3;
+        ctx.textAlign = "right";
+        ctx.fillText(v === 0 ? "0" : fmt(v), x0 - 8, y + 3);
+      });
+      ctx.textAlign = "left";
+
+      const slot = pw / items.length;
+      const bw = Math.min(72, slot * 0.56);
+      items.forEach((it, idx) => {
+        const cx = x0 + slot * (idx + 0.5);
+        const val = it[valKey];
+        const bh = Math.max(2, (Math.max(0, val) / maxV) * ph);
+        const bx = cx - bw / 2, by = yBot - bh;
+        ctx.fillStyle = it.col;
+        ctx.globalAlpha = 0.86;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.globalAlpha = 1;
+
+        ctx.textAlign = "center";
+        ctx.font = "500 11.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink;
+        ctx.fillText(fmt(val), cx, by - 7);
+
+        ctx.font = "600 11px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = it.col;
+        ctx.fillText(it.code, cx, yBot + 17);
+        ctx.font = "400 10px 'IBM Plex Sans', sans-serif";
+        ctx.fillStyle = INK.ink3;
+        ctx.fillText(it.sub, cx, yBot + 32);
+      });
+      ctx.textAlign = "left";
+    }
+
+    function renderCost() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = INK.paper; ctx.fillRect(0, 0, w, h);
+      drawBarPanel(
+        68, w * 0.47,
+        "Held-out Half-2 Kinetic Cost (KE / v²)",
+        "Non-circular: zero KE, power, or torque in Half-1 fit (q = 0.00012)",
+        10500, [0, 3000, 6000, 9000],
+        ROUTING, "ke", v => Math.round(v).toLocaleString()
+      );
+      // Hairline divider
+      ctx.strokeStyle = INK.rule; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(w * 0.51, 14); ctx.lineTo(w * 0.51, h - 16); ctx.stroke();
+
+      drawBarPanel(
+        w * 0.57, w - 24,
+        "External Conservatory Teacher Issues (n = 107)",
+        "Median visual flags · raw p = 0.021, q_BH = 0.093",
+        68, [0, 20, 40, 60],
+        ROUTING, "iss", v => v.toFixed(1)
+      );
+      readout.textContent = "Half-1 pure routing → Held-out Half-2 KE/v² (q = 0.00012) · −38% P1→P4";
+    }
+
+    function renderDrift() {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = INK.paper; ctx.fillRect(0, 0, w, h);
 
-      // Left 62%: KE/v^2 time course
-      const lx0 = 56, lx1 = w * 0.61, ly0 = 36, ly1 = h - 46;
-      const lw = lx1 - lx0, lh = ly1 - ly0;
+      // Left panel: Observed vs 50-shuffle chord-preserving permutation null
+      const lx0 = 56, lx1 = w * 0.56, yTop = 58, yBot = h - 54;
+      const lw = lx1 - lx0, ph = yBot - yTop, maxS = 22;
 
-      // Subtle Early & Late bands
-      ctx.fillStyle = "rgba(13,117,100,0.05)";
-      ctx.fillRect(lx0, ly0, lw * 0.33, lh);
-      ctx.fillStyle = "rgba(191,30,46,0.055)";
-      ctx.fillRect(lx0 + lw * 0.67, ly0, lw * 0.33, lh);
+      ctx.font = "600 12px 'IBM Plex Sans', sans-serif";
+      ctx.fillStyle = INK.ink;
+      ctx.fillText("Observed SKL vs. Equal-Count Permutation Null (N = 108)", lx0, 22);
+      ctx.font = "400 10.5px 'IBM Plex Mono', monospace";
+      ctx.fillStyle = INK.ink3;
+      ctx.fillText("Solid = observed · Hatched grey = 50-shuffle chord-preserving null (~4 ch/3rd)", lx0, 39);
 
-      ctx.font = "500 10px 'IBM Plex Mono', monospace";
-      ctx.fillStyle = INK.teal; ctx.fillText("EARLY THIRD", lx0 + 8, ly0 + 15);
-      ctx.fillStyle = INK.crimson; ctx.fillText("LATE THIRD (FATIGUE)", lx0 + lw * 0.67 + 8, ly0 + 15);
-
-      // Horizontal hairline grid
       ctx.strokeStyle = INK.rule; ctx.lineWidth = 1;
-      [0, 4000, 8000].forEach(v => {
-        const y = ly1 - (v / 8500) * lh;
+      [0, 5, 10, 15, 20].forEach(v => {
+        const y = yBot - (v / maxS) * ph;
         ctx.beginPath(); ctx.moveTo(lx0, y); ctx.lineTo(lx1, y); ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.font = "400 10px 'IBM Plex Mono', monospace";
         ctx.fillStyle = INK.ink3;
-        ctx.fillText(v === 0 ? "0" : `${v}`, 12, y + 3);
+        ctx.fillText(`${v}`, lx0 - 8, y + 3);
       });
-
-      const idxCur = Math.max(1, Math.floor(prog * (N - 1)));
-      function drawSeries(arr, col) {
-        // Ghost full trajectory
-        ctx.strokeStyle = col + "26"; ctx.lineWidth = 1.3; ctx.beginPath();
-        arr.forEach((v, i) => {
-          const x = lx0 + (i / (N - 1)) * lw, y = ly1 - (v / 8500) * lh;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        // Active trajectory up to cursor
-        ctx.strokeStyle = col; ctx.lineWidth = 2.3; ctx.beginPath();
-        for (let i = 0; i <= idxCur; i++) {
-          const x = lx0 + (i / (N - 1)) * lw, y = ly1 - (arr[i] / 8500) * lh;
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-
-        const cx = lx0 + (idxCur / (N - 1)) * lw, cy = ly1 - (arr[idxCur] / 8500) * lh;
-        ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = col; ctx.fill();
-        ctx.strokeStyle = INK.paper; ctx.lineWidth = 1.5; ctx.stroke();
-      }
-      drawSeries(keC1, INK.crimson);
-      drawSeries(keC4, INK.plum);
-
-      const curX = lx0 + (idxCur / (N - 1)) * lw;
-      ctx.strokeStyle = "rgba(27,26,41,0.4)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(curX, ly0); ctx.lineTo(curX, ly1); ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.font = "500 11.5px 'IBM Plex Sans', sans-serif";
-      ctx.fillStyle = INK.ink2; ctx.fillText("Normalized kinetic energy (KE / v²) across continuous octave strikes", lx0, 18);
-      ctx.fillStyle = INK.crimson; ctx.fillText("— C1 Expansive (−70.5% KE · 6.93 nats SKL)", lx0, h - 14);
-      ctx.fillStyle = INK.plum; ctx.fillText("— C4 High-Whip (−23.5% KE · 3.14 nats SKL)", lx0 + 295, h - 14);
-
-      // Right 35%: Strike-to-Strike Covariance Spread Σ(t) separated by 1px hairline
-      const rx = w * 0.65;
-      ctx.strokeStyle = INK.rule; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(rx - 18, 12); ctx.lineTo(rx - 18, h - 16); ctx.stroke();
-
-      ctx.font = "500 11.5px 'IBM Plex Sans', sans-serif";
-      ctx.fillStyle = INK.ink2; ctx.fillText("Strike-to-strike covariance spread Σ(t)", rx, 18);
-      ctx.font = "400 11px 'IBM Plex Mono', monospace";
-      ctx.fillStyle = INK.ink3; ctx.fillText("Dashed = early third · Solid = current window", rx, 36);
-
-      const shrinkC1 = 1 - 0.36 * prog;
-      const shrinkC4 = 1 - 0.06 * prog;
-      const cyE = h * 0.54;
-      const cx1 = rx + (w - rx) * 0.27;
-      const cx4 = rx + (w - rx) * 0.74;
-
-      drawEllipse(ctx, cx1, cyE, [[1.35, 0.28], [0.28, 0.92]], 54, 54, 1.0, INK.crimson + "55", null, 1.3, [4, 4]);
-      drawEllipse(ctx, cx1, cyE, [[1.35 * shrinkC1 * shrinkC1, 0.28 * shrinkC1], [0.28 * shrinkC1, 0.92 * shrinkC1 * shrinkC1]], 54, 54, 1.0, INK.crimson, INK.crimsonS, 2.0);
-
-      drawEllipse(ctx, cx4, cyE, [[0.86, -0.22], [-0.22, 0.96]], 54, 54, 1.0, INK.plum + "55", null, 1.3, [4, 4]);
-      drawEllipse(ctx, cx4, cyE, [[0.86 * shrinkC4 * shrinkC4, -0.22 * shrinkC4], [-0.22 * shrinkC4, 0.96 * shrinkC4 * shrinkC4]], 54, 54, 1.0, INK.plum, INK.plumS, 2.0);
-
-      ctx.textAlign = "center";
-      ctx.font = "600 12px 'IBM Plex Sans', sans-serif";
-      ctx.fillStyle = INK.crimson; ctx.fillText("C1 Expansive", cx1, cyE + 84);
-      ctx.font = "400 11.5px 'IBM Plex Sans', sans-serif";
-      ctx.fillStyle = INK.ink3; ctx.fillText(prog > 0.65 ? "77% freeze spread" : "Wide initial swing", cx1, cyE + 101);
-
-      ctx.font = "600 12px 'IBM Plex Sans', sans-serif";
-      ctx.fillStyle = INK.plum; ctx.fillText("C4 High-Whip", cx4, cyE + 84);
-      ctx.font = "400 11.5px 'IBM Plex Sans', sans-serif";
-      ctx.fillStyle = INK.ink3; ctx.fillText("Elastic & stable", cx4, cyE + 101);
       ctx.textAlign = "left";
 
-      const lbl = prog < 0.34 ? "Early third" : prog < 0.68 ? "Middle third" : "Late third (fatigue)";
-      readout.textContent = `${lbl} · C1 KE ≈ ${Math.round(keC1[idxCur]).toLocaleString()} vs. C4 ≈ ${Math.round(keC4[idxCur]).toLocaleString()}`;
+      const slot = lw / DRIFT.length, bw = 42, gap = 8;
+      DRIFT.forEach((d, i) => {
+        const cx = lx0 + slot * (i + 0.5);
+        const hObs = (d.obs / maxS) * ph, hNul = (d.nul / maxS) * ph;
+        ctx.fillStyle = d.col; ctx.globalAlpha = 0.88;
+        ctx.fillRect(cx - bw - gap / 2, yBot - hObs, bw, hObs);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "rgba(27,26,41,0.18)";
+        ctx.fillRect(cx + gap / 2, yBot - hNul, bw, hNul);
+        ctx.strokeStyle = "rgba(27,26,41,0.45)"; ctx.lineWidth = 1;
+        ctx.strokeRect(cx + gap / 2, yBot - hNul, bw, hNul);
+
+        ctx.textAlign = "center";
+        ctx.font = "500 10.5px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink;
+        ctx.fillText(d.obs.toFixed(1), cx - bw / 2 - gap / 2, yBot - hObs - 6);
+        ctx.fillStyle = INK.ink2;
+        ctx.fillText(d.nul.toFixed(1), cx + bw / 2 + gap / 2, yBot - hNul - 6);
+        ctx.font = "500 10.5px 'IBM Plex Sans', sans-serif";
+        ctx.fillStyle = INK.ink2;
+        ctx.fillText(d.group, cx, yBot + 20);
+      });
+      ctx.textAlign = "left";
+
+      // Divider
+      ctx.strokeStyle = INK.rule; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(w * 0.60, 14); ctx.lineTo(w * 0.60, h - 16); ctx.stroke();
+
+      // Right panel: Excess SKL (obs - null) in nats
+      const rx0 = w * 0.65, rx1 = w - 24, rw = rx1 - rx0, maxE = 6.0;
+      const yZero = yBot - (0.5 / maxE) * ph;
+      ctx.font = "600 12px 'IBM Plex Sans', sans-serif";
+      ctx.fillStyle = INK.ink;
+      ctx.fillText("Null-Calibrated Excess Drift (nats)", rx0, 22);
+      ctx.font = "400 10.5px 'IBM Plex Mono', monospace";
+      ctx.fillStyle = INK.ink3;
+      ctx.fillText("Arpeggio ≈ noise · Octaves p = 1.1e-12", rx0, 39);
+
+      ctx.strokeStyle = INK.rule;
+      [0, 2, 4, 6].forEach(v => {
+        const y = yZero - (v / 6.0) * (ph * 0.9);
+        ctx.beginPath(); ctx.moveTo(rx0, y); ctx.lineTo(rx1, y); ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.font = "400 10px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = INK.ink3;
+        ctx.fillText(`${v}`, rx0 - 8, y + 3);
+      });
+      ctx.strokeStyle = INK.ink2; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(rx0, yZero); ctx.lineTo(rx1, yZero); ctx.stroke();
+      ctx.textAlign = "left";
+
+      const rSlot = rw / DRIFT.length, rbw = 54;
+      DRIFT.forEach((d, i) => {
+        const cx = rx0 + rSlot * (i + 0.5);
+        const bh = Math.max(2, Math.abs(d.exc) / 6.0 * (ph * 0.9));
+        const by = d.exc >= 0 ? yZero - bh : yZero;
+        ctx.fillStyle = d.col; ctx.globalAlpha = 0.88;
+        ctx.fillRect(cx - rbw / 2, by, rbw, bh);
+        ctx.globalAlpha = 1;
+        ctx.textAlign = "center";
+        ctx.font = "600 11px 'IBM Plex Mono', monospace";
+        ctx.fillStyle = d.col;
+        const lbl = (d.exc >= 0 ? "+" : "") + d.exc.toFixed(2);
+        ctx.fillText(lbl, cx, d.exc >= 0 ? by - 7 : by + bh + 13);
+        ctx.font = "500 10px 'IBM Plex Sans', sans-serif";
+        ctx.fillStyle = INK.ink2;
+        const shortG = i === 0 ? "Arp (eq.)" : i === 1 ? "Oct A1" : "Oct 1-hot";
+        ctx.fillText(shortG, cx, yBot + 20);
+      });
+      ctx.textAlign = "left";
+      readout.textContent = "Excess SKL: Octave +4.53 (+4.28 reg-ctrl) vs. Arpeggio −0.01 nats";
     }
 
-    function stepTo(val) {
-      playing = false;
-      playBtn.textContent = "Play slowly";
-      targetProg = val;
-      if (animId) cancelAnimationFrame(animId);
-      function tick() {
-        prog += (targetProg - prog) * 0.12;
-        render();
-        if (Math.abs(targetProg - prog) > 0.004) animId = requestAnimationFrame(tick);
-        else { prog = targetProg; render(); animId = null; }
-      }
-      animId = requestAnimationFrame(tick);
+    function render() {
+      if (view === "cost") renderCost();
+      else renderDrift();
     }
 
     tabs.forEach(b => {
       b.addEventListener("click", () => {
         tabs.forEach(x => x.classList.remove("is-active"));
         b.classList.add("is-active");
-        stepTo(parseFloat(b.dataset.t));
-      });
-    });
-
-    playBtn.addEventListener("click", () => {
-      if (playing) {
-        playing = false;
-        playBtn.textContent = "Play slowly";
-        if (animId) cancelAnimationFrame(animId);
-        return;
-      }
-      playing = true;
-      playBtn.textContent = "Pause";
-      prog = 0.0;
-      if (animId) cancelAnimationFrame(animId);
-      function tick() {
-        if (!playing) return;
-        prog += 0.0028; // Slow, calm ~6 second sweep
-        if (prog >= 0.96) {
-          prog = 0.96;
-          playing = false;
-          playBtn.textContent = "Replay slowly";
-          tabs.forEach(x => x.classList.toggle("is-active", x.dataset.t === "0.92"));
-          render();
-          return;
-        }
-        tabs.forEach(x => {
-          const t = parseFloat(x.dataset.t);
-          x.classList.toggle("is-active", (prog < 0.34 && t < 0.3) || (prog >= 0.34 && prog < 0.68 && t > 0.3 && t < 0.7) || (prog >= 0.68 && t > 0.7));
-        });
+        view = b.dataset.view;
         render();
-        animId = requestAnimationFrame(tick);
-      }
-      animId = requestAnimationFrame(tick);
+      });
     });
 
     render();
@@ -969,56 +1002,56 @@
 
     const ARCH_DATA = [
       {
-        label: "C1 → C2 (Ceiling)", col: INK.crimson, covShare: "80.7% covariance-shaping",
-        srcMu: [-0.90, 0.38], srcCov: [[2.10, 0.55], [0.55, 1.50]],
-        refMu: [0.58, -0.28], refCov: [[0.55, -0.10], [-0.10, 0.48]],
+        label: "P1 · Heavy Low-Whip Torso (n = 22)", col: INK.crimson, covShare: "73.2% cov share",
+        srcMu: [-0.88, 0.36], srcCov: [[2.05, 0.52], [0.52, 1.48]],
+        refMu: [0.54, -0.26], refCov: [[0.56, -0.10], [-0.10, 0.48]],
         bars: [
-          ["Kinetic surge ΔT", 0.94, INK.crimson],
-          ["Active internal power", 0.68, INK.crimson],
-          ["Elbow–finger whip ρ", 0.61, INK.ochre],
-          ["Engaged inertial mass", 0.54, INK.plum],
-          ["Elbow torque", 0.52, INK.plum],
+          ["Torso energy share", 0.922, INK.crimson],
+          ["Held-out KE / v² (vs. max)", 1.000, INK.crimson],
+          ["Active |P_act| / v² (vs. max)", 1.000, INK.ochre],
+          ["Teacher issues (vs. max)", 1.000, INK.plum],
+          ["Felt mass (vs. max)", 1.000, INK.plum],
         ],
-        note: "<strong>Energetic ceiling detected:</strong> 0 of 13 C1 pianists achieve low energy and low Octave fatigue across every cutoff (100% of 1,000 bootstraps). Reducing strain requires shifting strategy toward C2 (−48% KE, −65% Octave drift)."
+        note: "<strong>Strict Pareto retrieval:</strong> Every non-frontier pianist matches strictly better peers inside P1 (<strong>0% worse</strong> across all 312 pairs cohort-wide). Low Q35 joint support (1 / 22) reflects sample size, not a proven physiological ceiling."
       },
       {
-        label: "C2 → C2 (Within-style polish)", col: INK.ochre, covShare: "79.3% covariance-shaping",
+        label: "P2 · Light High-Whip Torso (n = 26)", col: INK.ochre, covShare: "73.2% cov share",
         srcMu: [-0.42, 0.26], srcCov: [[1.42, 0.35], [0.35, 1.12]],
         refMu: [0.34, -0.16], refCov: [[0.48, -0.06], [-0.06, 0.44]],
         bars: [
-          ["Gravitational arm drop ΔVg", 0.61, INK.ochre],
-          ["Kinetic surge ΔT", 0.45, INK.crimson],
-          ["Engaged inertial mass", 0.43, INK.plum],
-          ["Torso energy share", 0.41, INK.teal],
-          ["Active internal power", 0.39, INK.plum],
+          ["Torso energy share", 0.917, INK.ochre],
+          ["Held-out KE / v² (vs. max)", 0.913, INK.crimson],
+          ["Active |P_act| / v² (vs. max)", 0.785, INK.teal],
+          ["Teacher issues (vs. max)", 0.696, INK.plum],
+          ["Felt mass (vs. max)", 0.530, INK.teal],
         ],
-        note: "<strong>Within-style polish:</strong> C2 holds lower-effort peers inside the exact same style (−28% KE, −41% Octave drift) by harnessing gravity-assisted arm drop and trimming excess strike variance."
+        note: "<strong>Lowest felt mass (0.87 g) &amp; highest whip (9.48):</strong> Lower active power (182.5 vs. 232.5) and fewer teacher flags (39.0 vs. 56.0) than P1. Q35 joint exemplars inside P2: <strong>2 / 26</strong>."
       },
       {
-        label: "C3 → C3 (Within-style polish)", col: INK.teal, covShare: "68.4% covariance-shaping",
+        label: "P3 · Heavy Low-Whip Arm-Shared (n = 37)", col: INK.teal, covShare: "73.2% cov share",
         srcMu: [-0.28, -0.16], srcCov: [[1.02, -0.14], [-0.14, 0.88]],
         refMu: [0.22, 0.14], refCov: [[0.38, -0.08], [-0.08, 0.34]],
         bars: [
-          ["Engaged inertial mass", 0.67, INK.teal],
-          ["Gravitational arm drop ΔVg", 0.47, INK.ochre],
-          ["Upper-arm share", 0.42, INK.plum],
-          ["Kinetic surge ΔT", 0.35, INK.crimson],
-          ["Elbow–finger whip ρ", 0.31, INK.plum],
+          ["Torso energy share", 0.899, INK.teal],
+          ["Held-out KE / v² (vs. max)", 0.714, INK.teal],
+          ["Active |P_act| / v² (vs. max)", 0.945, INK.ochre],
+          ["Teacher issues (vs. max)", 0.679, INK.plum],
+          ["Felt mass (vs. max)", 0.780, INK.plum],
         ],
-        note: "<strong>Within-style polish:</strong> Quiet-Trunk artists already minimize waste; refinement trims engaged inertial mass and sharpens gravity drop while staying inside C3 (−30% KE, −34% drift)."
+        note: "<strong>Largest routing group (n = 37):</strong> Shifting ~2% kinetic share to the upper arm lowers held-out KE/v² to 6,541 (−29% vs. P1). Q35 joint exemplars inside P3: <strong>3 / 37</strong>."
       },
       {
-        label: "C4 → C4 (Within-style polish)", col: INK.plum, covShare: "81.3% covariance-shaping",
+        label: "P4 · Light High-Whip Arm-Shared (n = 25)", col: INK.plum, covShare: "73.2% cov share",
         srcMu: [-0.40, 0.18], srcCov: [[1.32, -0.30], [-0.30, 1.08]],
         refMu: [0.32, -0.14], refCov: [[0.44, -0.12], [-0.12, 0.40]],
         bars: [
-          ["Engaged inertial mass", 0.53, INK.plum],
-          ["Elbow–finger whip ρ", 0.47, INK.ochre],
-          ["Torso energy share", 0.45, INK.teal],
-          ["Active internal power", 0.41, INK.crimson],
-          ["Kinetic surge ΔT", 0.39, INK.crimson],
+          ["Torso energy share", 0.899, INK.teal],
+          ["Held-out KE / v² (vs. max)", 0.620, INK.teal],
+          ["Active |P_act| / v² (vs. max)", 0.799, INK.teal],
+          ["Teacher issues (vs. max)", 0.616, INK.plum],
+          ["Felt mass (vs. max)", 0.598, INK.plum],
         ],
-        note: "<strong>Within-style polish:</strong> High-Whip peers refine whip coupling and reduce engaged mass without abandoning elbow-driven kinematics (−33% KE, −62% drift)."
+        note: "<strong>Lowest held-out cost (5,676, −38% vs. P1) &amp; teacher flags (34.5):</strong> Combines arm-shared routing (8.8%) with high elbow–PIP whip (9.44). Q35 joint exemplars inside P4: <strong>7 / 25</strong>."
       }
     ];
 
@@ -1190,10 +1223,10 @@
     const cx = w * 0.5, cy = h * 0.52, scX = 215, scY = 148;
 
     const VIEW_INFO = {
-      arp:   ["Within-arpeggio Top-1: 57.3% (63× chance)", "Arpeggio 6D space", INK.teal, "Within a single passage, 6D Gaussian codes identify performers at <strong>57.3% Top-1 / 77.3% Top-5</strong>. Switch to Octaves to see what happens when the repertoire changes."],
-      oct:   ["Zero-shot cross-piece Top-1: 1.9%", "Octave 6D space (rewired)", INK.crimson, "Direct dynamic identification collapses to <strong>1.9%</strong> (near 0.9% chance), while ochre peer chords (Mantel ρ = 0.243, Fused GW 13.9% Top-5) and seated grounding (13.1%) endure."],
+      arp:   ["Within-arpeggio Raw 11D Top-1: 53.6% (59× chance)", "Arpeggio 11D space", INK.teal, "Within a single passage, leak-free Raw 11D Gaussian codes identify performers at <strong>53.6% Top-1 / 73.6% Top-5</strong> under A2 (42.7% / 69.1% under task-only A1). Switch to Octaves to see what happens when the repertoire changes."],
+      oct:   ["Zero-shot cross-piece Top-1: 1.9%", "Octave space (rewired)", INK.crimson, "Direct dynamic identification collapses to <strong>1.9%</strong> (near 0.9% chance), while ochre peer chords (Mantel ρ = 0.243, Fused GW 13.9% Top-5) and seated grounding (13.1%) endure."],
       ortho: ["5-fold Global O(6) Top-1: 0.9%", "Global O(6) Procrustes", INK.crimson, "Rotating the entire 6D space via Global O(6) Procrustes yields <strong>0.9% Top-1 / 5.6% Top-5</strong>—ruling out a simple global coordinate rotation."],
-      atlas: ["5-fold Local C1–C4 Atlas Top-1: 1.9%", "Local C1–C4 orthogonal atlas", INK.crimson, "Even rotating each style cluster independently (Latent-PG, Lee 2026) stays at <strong>1.9% Top-1 / 6.5% Top-5</strong>—proving genuine task-coupled upper-body reorganization."],
+      atlas: ["5-fold Local Atlas Top-1: 1.9%", "Local orthogonal atlas", INK.crimson, "Even rotating each style cluster independently (Latent-PG, Lee 2026) stays at <strong>1.9% Top-1 / 6.5% Top-5</strong>—proving genuine task-coupled upper-body reorganization."],
     };
 
     function targetFor(v) {
@@ -1255,7 +1288,7 @@
       ctx.globalAlpha = 1;
 
       if (hoverIdx >= 0) {
-        const clNames = ["C1 Expansive", "C2 Balanced", "C3 Quiet-Trunk", "C4 High-Whip"];
+        const clNames = ["P1 Heavy Torso", "P2 Light Torso", "P3 Heavy Arm", "P4 Light Arm"];
         ctx.font = "500 11px 'IBM Plex Mono', monospace";
         ctx.fillStyle = INK.ink;
         ctx.fillText(`Pianist #${hoverIdx + 1} · ${clNames[pianists[hoverIdx].cluster]}`, 12, h - 12);
